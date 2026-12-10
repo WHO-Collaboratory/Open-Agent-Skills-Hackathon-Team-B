@@ -9,6 +9,8 @@
 #   {"cols": ["a", "b"]}                   those columns, as a table
 #   {"sheet_df": true}                     the whole sheet, as a table
 #   {"ref": {"sheet": "s", "column": "c"}} the distinct values of another sheet's column
+#   {"sheet_col": {"sheet": "s", "column": "c"}} another sheet's whole column, row by row
+#                                          (for a block that must line up with "ref" values)
 #   {"geojson": {"path": "p", "property": "ward"}}  a property of every feature of a map file;
 #                                          with "property": ["ward", "health_zone"], pairs "a|b"
 #   {"dictionary_columns": true}           the columns the data dictionary lists for the sheet
@@ -41,12 +43,15 @@ identifying <- vapply(Filter(function(c) c$kind %in% c("id", "name") || isTRUE(c
 .norm_count <- function(x) gsub("[[:punct:][:space:]]+", "", tolower(trimws(x)))
 resolve <- function(a, sheet, column = NULL) {
   df <- wb$text[[sheet]]
-  if (!is.list(a) || is.null(names(a))) return(if (is.list(a)) unlist(a) else a)
+  if (!is.list(a)) return(a)
+  if (is.null(names(a)))                      # a JSON array: keep arrays of arrays (blocks) as a list
+    return(if (any(vapply(a, is.list, TRUE))) lapply(a, unlist) else unlist(a))
   if (identical(a[["col"]], "$column")) a[["col"]] <- column
   if (!is.null(a[["col"]]))  { stopifnot(a[["col"]] %in% names(df)); return(df[[a[["col"]]]]) }
   if (!is.null(a[["cols"]])) return(df[, unlist(a[["cols"]]), drop = FALSE])
   if (isTRUE(a[["sheet_df"]])) return(df)
   if (!is.null(a[["ref"]]))  return(unique(na.omit(wb$text[[a[["ref"]][["sheet"]]]][[a[["ref"]][["column"]]]])))
+  if (!is.null(a[["sheet_col"]])) return(wb$text[[a[["sheet_col"]][["sheet"]]]][[a[["sheet_col"]][["column"]]]])
   if (!is.null(a[["geojson"]])) {
     g <- fromJSON(a[["geojson"]][["path"]], simplifyVector = FALSE)
     pr <- unlist(a[["geojson"]][["property"]])

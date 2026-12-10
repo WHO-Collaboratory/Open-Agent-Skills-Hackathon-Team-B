@@ -57,7 +57,8 @@ proves it complete and consistent.
 - `checks[].args`: arguments of the helper. References to data are written
   as described at the top of `scripts/dq_run.R` (`col`, `cols`, `sheet_df`,
   `ref`, `geojson`, `dictionary_columns`, `wb`, `count_rows`, `count_where`,
-  `count_distinct`, `sum`). Anything else is passed as written.
+  `count_distinct`, `sum`, `sheet_col`). Anything else is passed as written;
+  a list of lists (such as `blocks`) stays a list of lists.
 - `helper: "custom"`: for a check no helper covers. Define
   `function_name <- function(wb, sheet)` in `dq_custom.R`, returning
   `list(rows = <data row numbers>, examples = "...")` or `list(n = , examples = )`.
@@ -65,7 +66,24 @@ proves it complete and consistent.
   names or ids in `examples`.
 - `not_applicable`: column-level gaps name a column; sheet-level gaps have
   `"column": null`; a workbook without anything to compare with the briefing
-  uses `{"dimension": "D11", "sheet": "*", "column": null}`.
+  uses `{"dimension": "D11", "sheet": "*", "column": null}`. A required check
+  (below) that does not apply uses `"requirement"` in place of `"dimension"`:
+  `{"requirement": "typo", "sheet": "contacts", "column": "to", "reason": "..."}`.
+
+## Required checks
+
+Besides one check per column and dimension, these specific checks are
+required. `check_dq.py` fails without them or a not-applicable entry.
+
+| Requirement | For | Helper |
+|---|---|---|
+| `spike` | every `date` column | `dq_spike` (on a summary table, with `weight` = its count column) |
+| `typo` | every `id` and `name` column | `dq_dup_disagree` with `column`, or `dq_near_miss` with that column as `x` |
+| `staged_duplicates` | every sheet with an `id` or `name` column (`"column": null`) | `dq_near_dup` with two or more `blocks` |
+
+A `dq_dup_disagree` check must use exactly the same arguments as a
+`dq_near_dup` check on its sheet (apart from `column`), so it looks inside
+the duplicate groups that check reports.
 
 ## Helpers (scripts/dq_helpers.R)
 
@@ -84,7 +102,10 @@ proves it complete and consistent.
 | `dq_requires` | D05, D07 | `has`, `needs` |
 | `dq_dup_exact` | D06 | `df` |
 | `dq_dup_key` | D06 | `df`, `key` |
-| `dq_near_dup` | D06 | `df`, `name`, `block`, `threshold` (0.8), `ignore` |
+| `dq_near_dup` | D06 | `df`, `blocks` (list of column lists, tried in order), `name`, `key`, `min_shared` (6), `threshold` (0.8), `synonyms` (column -> label -> other spellings), `numeric` (columns to read as numbers, e.g. age with units), `ignore` |
+| `dq_dup_disagree` | D02 | as `dq_near_dup`, plus `column` |
+| `dq_near_miss` | D08 | `x`, `ref`, `max_dist` (1), `min_len` (5), `x_block`, `ref_block` (use `sheet_col` for a block from another sheet) |
+| `dq_spike` | D09 | `x`, `weight`, `half_window` (3), `z` (4), `min_ratio` (0.25) |
 | `dq_date_order` | D07 | `earlier`, `later` |
 | `dq_pair_lookup` | D07, D08 | `x`, `y`, `ref_pairs` (a geojson reference with two properties) |
 | `dq_lookup` | D08 | `x`, `ref` |
@@ -101,6 +122,10 @@ proves it complete and consistent.
   `not_applicable` with a reason.
 - Well-formed: unique ids, valid dimensions, sheets and columns that exist,
   helpers that exist, a rule and a severity on every check.
+- Required checks present (above), with sensible parameters: similarity
+  threshold in (0, 1]; `min_shared` from 3 to the number of columns compared;
+  `half_window` at least 2; `max_dist` 1 or 2.
+- References to other sheets name columns that exist.
 - Consistent: number ranges on one column overlap; allowed-value lists on one
   column share a value; no allowed date is after `data_end`; per sheet, all
   date ranges and date orders can hold for one record at once.

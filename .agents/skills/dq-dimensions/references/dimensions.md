@@ -36,8 +36,14 @@ Check these for every column of the kinds listed.
   dates as text in one row and as date cells in another.
 - Leading or trailing spaces.
 
+- Typing errors in names and ids: a letter replaced or two characters
+  swapped. Look for them where the right value is visible: between copies of
+  the same record (`dq_dup_disagree`) and against another sheet that lists
+  the same people (`dq_near_miss`, D08). **Required** for every `id` and
+  `name` column, or not applicable with a reason.
+
 Kinds: id, name, category, number, count, date, coordinate.
-Helpers: `dq_variants`, `dq_formats`, `dq_whitespace`, `dq_not_numeric`, `dq_bad_date`.
+Helpers: `dq_variants`, `dq_formats`, `dq_whitespace`, `dq_not_numeric`, `dq_bad_date`, `dq_dup_disagree`.
 
 ### D03 Validity
 *Is each value allowed?*
@@ -66,9 +72,13 @@ Helpers: `dq_missing`.
   report).
 - Heaping on round numbers (ages ending in 0 or 5).
 - Sudden jumps in a count from one day to the next.
+- **Heaping on one date**: far more records on one day than on the days
+  around it, from batch entry or a default date filled in for many records
+  (`dq_spike`; for a summary table, weight by its count column). **Required**
+  for every `date` column, or not applicable with a reason.
 
 Kinds: number, count, share, date (as delays between two dates).
-Helpers: `dq_outlier`, `dq_range` with a plausible rather than possible range.
+Helpers: `dq_outlier`, `dq_range` with a plausible rather than possible range, `dq_spike`.
 
 ### D12 Personal data
 *Does the column identify a person?*
@@ -103,7 +113,12 @@ Helpers: `dq_requires`.
 *Is each record in the data once?*
 - Exact duplicate rows.
 - Near duplicates: the same person entered twice, with a misspelt name, a
-  missing id, or blanks in different cells.
+  missing id, or blanks in different cells. Search in stages
+  (`dq_near_dup`): first rows sharing an id, then a name and place, then
+  place and date, then combinations of several fields, so that a copy whose
+  id or name is blank or misspelt is still found. Compare values after
+  removing differences of writing (case, spacing, synonyms, units). **Required**
+  for every sheet that holds people, or not applicable with a reason.
 - One id shared by different people.
 
 Helpers: `dq_dup_exact`, `dq_dup_key`, `dq_near_dup`.
@@ -127,7 +142,11 @@ Helpers: `dq_date_order`, `dq_requires`, `dq_lookup` on a pair of columns.
   doses given against people recorded as vaccinated, population by ward
   against the map file).
 
-Helpers: `dq_lookup`, `dq_total`.
+- Names on one sheet that are one letter away from a name on the sheet that
+  should list them (`dq_near_miss`, compared within the same ward where both
+  sheets have one).
+
+Helpers: `dq_lookup`, `dq_total`, `dq_near_miss`.
 
 ### D10 Timeliness and truncation
 *Does the data cover the period it claims to, and how late does it arrive?*

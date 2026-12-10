@@ -219,36 +219,136 @@ dq_dup_key <- function(df, key, normalise = TRUE) {
        " of them with conflicting values in other columns"), value_free = TRUE)
 }
 
-# Candidate near-duplicates: rows in the same block (e.g. same ward and onset
-# date) whose names are similar (>= threshold, edit-distance similarity that
-# counts swapped letters as one edit) and that agree on every other column
-# where both have a value. Flags pairs only; decides nothing.
-dq_near_dup <- function(df, name, block, threshold = 0.8, ignore = character()) {
-  keep <- complete.cases(df[block]) & !.blank(df[[name]])
-  idx <- which(keep)
-  b <- do.call(paste, c(df[idx, block, drop = FALSE], sep = "\r"))
-  cmp <- setdiff(names(df), c(name, ignore))
-  pairs <- list(); sims <- numeric()
-  for (g in split(idx, b)) {
-    if (length(g) < 2 || length(g) > 500) next
-    nm <- tolower(df[[name]][g])
-    s <- stringsimmatrix(nm, nm, method = "osa")
-    hit <- which(s >= threshold & upper.tri(s), arr.ind = TRUE)
-    for (h in seq_len(nrow(hit))) {
-      i <- g[hit[h, 1]]; j <- g[hit[h, 2]]
-      a <- unlist(df[i, cmp]); c2 <- unlist(df[j, cmp])
-      if (all(.blank(a) | .blank(c2) | a == c2)) {
-        pairs[[length(pairs) + 1]] <- c(i, j); sims <- c(sims, s[hit[h, 1], hit[h, 2]])
+# ---- shared by the duplicate checks: values compared after removing differences of writing
+.dq_cache <- new.env()
+.canon_key <- function(k) sub("^0+", "", sub("\\.0+$", "", gsub("^[A-Za-z]+-", "", trimws(k))))
+.canon <- function(df, synonyms = NULL, numeric = character(), key = NULL) {
+  out <- lapply(names(df), function(cl) {
+    x <- df[[cl]]; b <- .blank(x)
+    if (!is.null(key) && cl == key) v <- .canon_key(x)
+    else if (cl %in% numeric) v <- sub("^\\s*(-?[0-9.]+).*$", "\\1", x)
+    else {
+      d <- dq_as_date(x)
+      v <- if (sum(!is.na(d)) >= 0.9 * max(1, sum(!b))) format(d, "%Y-%m-%d") else .norm(x)
+      syn <- synonyms[[cl]]
+      if (!is.null(syn)) {
+        m <- setNames(.norm(rep(names(syn), lengths(syn))), .norm(unlist(syn, use.names = FALSE)))
+        m <- c(m, setNames(.norm(names(syn)), .norm(names(syn))))
+        hit <- v %in% names(m); v[hit] <- m[v[hit]]
       }
     }
+    v[b] <- NA; v
+  })
+  as.data.frame(setNames(out, names(df)), stringsAsFactors = FALSE)
+}
+.swap1 <- function(a, b) {     # equal, or one adjacent swap, or one edit apart
+  !is.na(a) & !is.na(b) & (a == b | stringdist(a, b, method = "osa") <= 1)
+}
+
+# Staged near-duplicate search. Rows are compared only within a block (rows that
+# share the block's columns, after removing differences of writing); a pair is a
+# duplicate when it agrees on every column where both rows have a value (names
+# may differ by a typo: similarity >= threshold; keys by one edit or swap) and
+# both rows have a value in at least `min_shared` columns. Blocks are tried in
+# order; matches are chained into groups. Flags only; merges nothing.
+# Affected rows: every row of a group after its first (the extra copies).
+dq_near_dup <- function(df, blocks, name = NULL, key = NULL, min_shared = 6, threshold = 0.8,
+                        synonyms = NULL, numeric = character(), ignore = character(), max_block = 400) {
+  ck <- paste(nrow(df), paste(names(df), collapse = ","), deparse(list(blocks, name, key, min_shared,
+              threshold, synonyms, numeric, ignore)), collapse = "")
+  if (!is.null(.dq_cache[[ck]])) return(.dq_cache[[ck]])
+  cv <- .canon(df, synonyms, numeric, key)
+  cmp <- setdiff(names(df), ignore)
+  M <- as.matrix(cv[cmp]); has <- !is.na(M)
+  nm <- if (!is.null(name)) tolower(trimws(df[[name]])) else NULL
+  jn <- match(name, cmp); jk <- match(key, cmp); other <- setdiff(seq_along(cmp), c(jn, jk))
+  parent <- seq_len(nrow(df))
+  find <- function(i) { while (parent[i] != i) i <- parent[i]; i }
+  agree <- function(i, j) {
+    both <- has[i, ] & has[j, ]
+    if (sum(both) < min_shared) return(FALSE)
+    o <- other[both[other]]
+    if (any(M[i, o] != M[j, o])) return(FALSE)
+    if (!is.na(jn) && both[jn] && stringsim(nm[i], nm[j], method = "osa") < threshold) return(FALSE)
+    if (!is.na(jk) && both[jk] && !.swap1(M[i, jk], M[j, jk])) return(FALSE)
+    TRUE
   }
-  rows <- sort(unique(unlist(pairs)))
-  exact_name <- sum(sims == 1)
-  list(rows = rows, pairs = pairs,
-       examples = paste0(length(pairs), " candidate pairs (", exact_name, " with identical names, ",
-                         length(pairs) - exact_name, " with similar names); similarity ",
-                         if (length(sims)) paste(round(range(sims), 2), collapse = " to ") else "-"),
-       value_free = TRUE)
+  per_stage <- integer(); skipped <- 0
+  for (bl in blocks) {
+    bl <- unlist(bl); merged <- 0
+    ok <- complete.cases(cv[bl]); idx <- which(ok)
+    grp <- split(idx, do.call(paste, c(cv[idx, bl, drop = FALSE], sep = "\r")))
+    for (g in grp) {
+      if (length(g) < 2) next
+      if (length(g) > max_block) { skipped <- skipped + 1; next }
+      cand <- if (!is.null(name) && !(name %in% bl)) {       # pre-filter on name similarity
+        s <- stringsimmatrix(ifelse(is.na(nm[g]), "", nm[g]), ifelse(is.na(nm[g]), "", nm[g]), method = "osa")
+        miss <- is.na(nm[g]); s[miss, ] <- 1; s[, miss] <- 1
+        which(s >= threshold & upper.tri(s), arr.ind = TRUE)
+      } else which(upper.tri(diag(length(g))), arr.ind = TRUE)
+      for (h in seq_len(nrow(cand))) {
+        i <- g[cand[h, 1]]; j <- g[cand[h, 2]]
+        a <- find(i); b <- find(j)
+        if (a != b && agree(i, j)) { parent[a] <- b; merged <- merged + 1 }
+      }
+    }
+    per_stage <- c(per_stage, merged)
+  }
+  roots <- vapply(seq_along(parent), find, 1L)
+  extra <- which(duplicated(roots))
+  res <- list(rows = extra, groups = roots, value_free = TRUE,
+              examples = paste0(length(extra), " extra copies in ", length(unique(roots[extra])), " groups; merged per stage: ",
+                                paste0("[", vapply(blocks, function(b) paste(unlist(b), collapse = "+"), ""), "] ",
+                                       per_stage, collapse = ", "),
+                                if (skipped) paste0("; ", skipped, " blocks over ", max_block, " rows skipped") else ""))
+  assign(ck, res, envir = .dq_cache)
+  res
+}
+
+# Within the duplicate groups found by dq_near_dup (same arguments), groups whose
+# copies disagree on `column`: one copy carries a typing error (a misspelt name,
+# an id with two characters swapped). Which copy is wrong cannot be told from
+# the copies alone, so all copies of such a group are affected; the count is
+# the number of groups, i.e. the number of errors to resolve.
+dq_dup_disagree <- function(df, column, blocks, name = NULL, key = NULL, min_shared = 6, threshold = 0.8,
+                            synonyms = NULL, numeric = character(), ignore = character(), max_block = 400) {
+  nd <- dq_near_dup(df, blocks, name, key, min_shared, threshold, synonyms, numeric, ignore, max_block)
+  v <- if (!is.null(key) && column == key) .canon_key(df[[column]]) else tolower(trimws(df[[column]]))
+  v[.blank(df[[column]])] <- NA
+  g <- nd$groups; multi <- g %in% g[duplicated(g)]
+  rows <- integer(); ngrp <- 0; swaps <- 0
+  for (grp in split(which(multi & !is.na(v)), g[multi & !is.na(v)])) {
+    u <- unique(v[grp]); if (length(u) < 2) next
+    ngrp <- ngrp + 1; rows <- c(rows, grp)
+    swaps <- swaps + any(nchar(u[1]) == nchar(u[-1]) & stringdist(u[1], u[-1], method = "osa") == 1 &
+                         stringdist(u[1], u[-1], method = "lv") == 2)
+  }
+  list(n = ngrp, rows = sort(rows), n_checked = length(unique(g[multi])), value_free = TRUE,
+       examples = paste0(ngrp, " duplicate groups whose copies differ in ", column,
+                         if (swaps) paste0(" (", swaps, " by two swapped characters)") else "",
+                         "; one copy in each is misspelt"))
+}
+
+# Values not found in a reference list but within `max_dist` edits of a value in
+# it: probably misspelt. Use for names that should match names on another
+# sheet. With `x_block` and `ref_block` (e.g. the ward on each side), a value is
+# compared only with reference values from the same block: faster, and fewer
+# different people with similar names.
+dq_near_miss <- function(x, ref, max_dist = 1, min_len = 5, x_block = NULL, ref_block = NULL) {
+  k <- tolower(trimws(x)); r <- tolower(trimws(ref))
+  xb <- if (is.null(x_block)) rep("", length(x)) else .norm(x_block)
+  rb <- if (is.null(ref_block)) rep("", length(ref)) else .norm(ref_block)
+  rows <- integer(); nval <- 0
+  for (b in unique(xb[!.blank(x)])) {
+    rr <- unique(r[rb == b & !.blank(ref)])
+    if (!length(rr)) next
+    sel <- which(xb == b & !.blank(x) & !(k %in% rr) & nchar(k) >= min_len)
+    u <- unique(k[sel]); hit <- u[!is.na(amatch(u, rr, method = "osa", maxDist = max_dist))]
+    nval <- nval + length(hit); rows <- c(rows, sel[k[sel] %in% hit])
+  }
+  list(rows = sort(rows), value_free = TRUE,
+       examples = paste0(nval, " distinct values within ", max_dist, " edit of a reference value",
+                         if (!is.null(x_block)) " in the same block" else "", ", in ", length(rows), " rows"))
 }
 
 # ------------------------------------------------------------------ D08 / D11 against references
@@ -285,6 +385,36 @@ dq_delay <- function(from, to, max_days = 30) {
   q <- quantile(d, c(.5, .9, .99), na.rm = TRUE)
   list(rows = bad, examples = paste0("delay median ", q[1], ", 90th pct ", q[2], ", 99th pct ", q[3],
        " days; ", length(bad), " over ", max_days), value_free = TRUE)
+}
+
+# Days with far more records (or, with `weight`, a far larger total) than the
+# days around them: batch entry, a default date, a date filled in for many
+# records at once. Expected count = straight line through the `half_window` days
+# on each side; a day is flagged when it exceeds that by more than `z` times the
+# square root of the expected count and by more than `min_ratio` of it. The first
+# and last two days have no days on one side and are not assessed.
+# Affected count = the estimated excess records on flagged days.
+dq_spike <- function(x, weight = NULL, half_window = 3, z = 4, min_ratio = 0.25) {
+  d <- dq_as_date(x); ok <- !is.na(d)
+  w <- if (is.null(weight)) rep(1, length(x)) else suppressWarnings(as.numeric(weight))
+  if (!any(ok)) return(list(n = 0, examples = "no dates", value_free = TRUE))
+  days <- seq(min(d[ok]), max(d[ok]), by = 1)
+  cnt <- vapply(split(w[ok], factor(d[ok], levels = days)), sum, 0)
+  flag <- character(); excess <- 0; ex <- character()
+  for (i in seq_along(days)) {
+    nb <- setdiff(max(1, i - half_window):min(length(days), i + half_window), i)
+    if (sum(nb < i) < 2 || sum(nb > i) < 2) next   # needs days on both sides: edges are not assessed
+    fit <- lm(cnt[nb] ~ nb); e <- max(1, predict(fit, data.frame(nb = i)))
+    if (cnt[i] - e > max(z * sqrt(e), min_ratio * e)) {
+      flag <- c(flag, format(days[i])); excess <- excess + (cnt[i] - e)
+      ex <- c(ex, sprintf("%s: %s, about %s expected", days[i], format(round(cnt[i]), big.mark = ","),
+                          format(round(e), big.mark = ",")))
+    }
+  }
+  rows <- which(ok & format(d) %in% flag)
+  list(n = round(excess), rows = rows, value_free = TRUE,
+       examples = paste0(if (length(flag)) paste(ex, collapse = "; ") else "no day stands out",
+                         " (first and last two days not assessed)"))
 }
 
 # ------------------------------------------------------------------ D12 personal data

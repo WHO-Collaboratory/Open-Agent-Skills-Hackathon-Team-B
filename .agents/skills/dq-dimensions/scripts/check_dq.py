@@ -11,6 +11,9 @@ What it checks
   Coverage     every column is checked on every dimension that applies to its
                kind, and every sheet on every sheet-level dimension, or the gap
                is marked not applicable with a reason.
+  Required     every date column has a spike check, every id and name column a
+               typo check, every sheet of people a staged near-duplicate check,
+               or a not-applicable reason; their parameters are sensible.
   Consistency  the rules do not contradict each other: number ranges overlap,
                allowed-value lists for one column share a value, no allowed date
                lies after the extract, and the date ranges and date orders of
@@ -50,6 +53,19 @@ COLUMN_DIMS = {  # column-level dimension -> kinds it applies to (references/dim
     "D12": {"id", "name"},
 }
 SHEET_DIMS = ["D01", "D05", "D06", "D07", "D08", "D10"]
+# Specific checks every relevant column must have (or a not-applicable entry with
+# "requirement": <name> and a reason). Column found through the helper's arguments.
+REQUIRED = {
+    "spike": ({"date"}, {"dq_spike"},
+              "is checked for days with far more records than the days around them (dq_spike)"),
+    "typo": ({"id", "name"}, {"dq_dup_disagree", "dq_near_miss"},
+             "is checked for typing errors (dq_dup_disagree within duplicates, or dq_near_miss against a reference)"),
+}
+# helper -> arguments that name columns of the check's sheet
+COLUMN_ARGS = {"dq_near_dup": ["blocks", "name", "key", "numeric", "ignore"],
+               "dq_dup_disagree": ["blocks", "name", "key", "numeric", "ignore", "column"],
+               "dq_dup_key": ["key"]}
+DUP_ARGS = ["blocks", "name", "key", "min_shared", "threshold", "synonyms", "numeric", "ignore", "max_block"]
 KINDS = set().union(*COLUMN_DIMS.values())
 VALUE_FREE_NOTE = "values not shown"
 SEV = {"high": 0, "medium": 1, "low": 2}
@@ -104,12 +120,38 @@ def arg_cols(args):
                 out.append(v)
             elif k == "cols" and isinstance(v, list):
                 out += v
-            elif k not in ("ref", "geojson", "count_where", "count_distinct", "sum"):
+            elif k not in ("ref", "sheet_col", "geojson", "count_where", "count_distinct", "sum"):
                 out += arg_cols(v)
     elif isinstance(args, list):
         for v in args:
             out += arg_cols(v)
     return out
+
+
+def other_refs(args):
+    """(sheet, column) pairs a check reads from other sheets."""
+    out = []
+    if isinstance(args, dict):
+        for k, v in args.items():
+            if k in ("ref", "sheet_col") and isinstance(v, dict) and "sheet" in v:
+                out.append((v["sheet"], v["column"]))
+            elif k in ("count_where", "count_distinct", "sum") and isinstance(v, dict) and "sheet" in v:
+                out.append((v["sheet"], v["column"]))
+            else:
+                out += other_refs(v)
+    elif isinstance(args, list):
+        for v in args:
+            out += other_refs(v)
+    return out
+
+
+def check_column(ck):
+    """The column of its own sheet a single-column check is about, or None."""
+    a = ck.get("args") or {}
+    if ck.get("helper") == "dq_dup_disagree":
+        return a.get("column")
+    x = a.get("x")
+    return x.get("col") if isinstance(x, dict) else None
 
 
 def build(spec, findings, dict_pairs, helpers, custom_fns, id_vals):
@@ -168,7 +210,15 @@ def build(spec, findings, dict_pairs, helpers, custom_fns, id_vals):
         fe = ck.get("for_each")
         if isinstance(fe, list):
             refs += fe
+        for an in COLUMN_ARGS.get(h, []):
+            v = (ck.get("args") or {}).get(an)
+            for item in (v if isinstance(v, list) else [v]):
+                refs += [x for x in (item if isinstance(item, list) else [item]) if isinstance(x, str)]
         bad = [c for c in refs if (sh, c) not in dict_cols]
+        other = [r_ for r_ in other_refs(ck.get("args", {})) if r_ not in dict_cols]
+        rule(f"{cid}.references_exist", z3.BoolVal(not other),
+             f"{cid}: every column it reads on another sheet exists" +
+             (f" (not found: {', '.join(a + '.' + b for a, b in other)})" if other else ""))
         rule(f"{cid}.columns_exist", z3.BoolVal(not bad),
              f"{cid}: every column it reads is in its sheet" + (f" (not found: {', '.join(bad)})" if bad else ""))
 
@@ -191,6 +241,57 @@ def build(spec, findings, dict_pairs, helpers, custom_fns, id_vals):
                  f"sheet {sh} is checked for {DIMS[d]} ({d}) or marked not applicable with a reason")
     rule("COV.D11", z3.BoolVal(any(ck.get("dimension") == "D11" for ck in checks) or ("D11", "*", None) in na_set),
          "the data is compared with the briefing (D11), or that is marked not applicable")
+
+    # ---- required checks: spikes in dates, typos in names and ids, staged duplicates
+    na_req = {(n.get("requirement"), n.get("sheet"), n.get("column"))
+              for n in na if n.get("requirement") and str(n.get("reason", "")).strip()}
+    have_req = set()
+    for ck in checks:
+        for req, (_, helpers_, _) in REQUIRED.items():
+            if ck.get("helper") in helpers_:
+                col = check_column(ck)
+                cols_ = [c for _, cs in expand(ck, dict_cols) for c in cs] if col == "$column" else [col]
+                have_req |= {(req, ck["sheet"], c) for c in cols_ if c}
+    for (sh, c), k in kind.items():
+        for req, (kinds, _, text) in REQUIRED.items():
+            if k in kinds:
+                rule(f"REQ.{req}.{sh}.{c}", z3.BoolVal((req, sh, c) in have_req or (req, sh, c) in na_req),
+                     f"{sh}.{c} ({k}) {text}, or this is marked not applicable with a reason")
+    record_sheets = sorted({sh for (sh, _), k in kind.items() if k in ("id", "name")})
+    for sh in record_sheets:
+        staged = [ck for ck in checks if ck["sheet"] == sh and ck.get("helper") == "dq_near_dup"
+                  and len((ck.get("args") or {}).get("blocks") or []) >= 2]
+        rule(f"REQ.staged_duplicates.{sh}",
+             z3.BoolVal(bool(staged) or ("staged_duplicates", sh, None) in na_req),
+             f"sheet {sh} holds people, so it has a staged near-duplicate check (dq_near_dup with two or more "
+             f"blocks), or this is marked not applicable with a reason")
+    # ---- parameters of the new checks are sensible (Z3 checks each bound)
+    for ck in checks:
+        a, cid, h = ck.get("args") or {}, ck["id"], ck.get("helper")
+        if h in ("dq_near_dup", "dq_dup_disagree"):
+            thr, ms = z3.Real(f"{cid}__threshold"), z3.Int(f"{cid}__min_shared")
+            fact(thr == z3.RealVal(str(a.get("threshold", 0.8))), ms == int(a.get("min_shared", 6)))
+            n_cmp = len([c for s_, c in dict_pairs if s_ == ck["sheet"]]) - len(a.get("ignore") or [])
+            rule(f"{cid}.threshold_in_0_1", z3.And(thr > 0, thr <= 1), f"{cid}: name similarity threshold is in (0, 1]")
+            rule(f"{cid}.min_shared_sensible", z3.And(ms >= 3, ms <= n_cmp),
+                 f"{cid}: min_shared is at least 3 and at most the {n_cmp} columns compared")
+        if h == "dq_dup_disagree":
+            same = [o for o in checks if o.get("helper") == "dq_near_dup" and o["sheet"] == ck["sheet"]
+                    and all((o.get("args") or {}).get(k) == a.get(k) for k in DUP_ARGS)]
+            rule(f"{cid}.same_groups_as_a_duplicate_check", z3.BoolVal(bool(same)),
+                 f"{cid}: uses exactly the arguments of a dq_near_dup check on the same sheet, so it looks inside "
+                 f"the duplicate groups that check reports")
+        if h == "dq_spike":
+            hw, zz, mr = z3.Int(f"{cid}__half_window"), z3.Real(f"{cid}__z"), z3.Real(f"{cid}__min_ratio")
+            fact(hw == int(a.get("half_window", 3)), zz == z3.RealVal(str(a.get("z", 4))),
+                 mr == z3.RealVal(str(a.get("min_ratio", 0.25))))
+            rule(f"{cid}.spike_parameters", z3.And(hw >= 2, zz > 0, mr >= 0),
+                 f"{cid}: half_window >= 2 days, z > 0, min_ratio >= 0")
+        if h == "dq_near_miss":
+            md = z3.Int(f"{cid}__max_dist")
+            fact(md == int(a.get("max_dist", 1)))
+            rule(f"{cid}.max_dist_1_or_2", z3.And(md >= 1, md <= 2),
+                 f"{cid}: max_dist is 1 or 2 edits (more would match different people)")
 
     # ---- consistency: ranges, allowed values, dates (Z3 solves these)
     num_var = {}
@@ -256,7 +357,7 @@ def build(spec, findings, dict_pairs, helpers, custom_fns, id_vals):
     rule("FND.no_finding_without_check", z3.BoolVal(not extra),
          "every finding belongs to a check" + (f" (unknown: {', '.join(extra[:8])})" if extra else ""))
     rule("FND.one_finding_per_check", z3.BoolVal(len(fids) == len(set(fids))), "no check has two findings")
-    count_like = {ck["id"] for ck in checks if ck.get("helper") in ("dq_total", "dq_structure", "custom")}
+    count_like = {ck["id"] for ck in checks if ck.get("helper") in ("dq_total", "dq_structure", "custom", "dq_spike")}
     id_cols = {(sh, c) for (sh, c), k in kind.items() if k in ("id", "name")} | \
               {(c["sheet"], c["column"]) for c in cols if c.get("identifying")}
     for f in findings:
@@ -277,7 +378,8 @@ def build(spec, findings, dict_pairs, helpers, custom_fns, id_vals):
 def render(spec, findings, rules, ck_hash, args):
     dims_of = {ck["id"]: ck for ck in spec["checks"]}
     kind = {(c["sheet"], c["column"]): c["kind"] for c in spec["columns"]}
-    na = {(n["dimension"], n["sheet"], n.get("column")): n["reason"] for n in spec.get("not_applicable", [])}
+    na = {(n.get("dimension") or n.get("requirement"), n["sheet"], n.get("column")): n["reason"]
+          for n in spec.get("not_applicable", [])}
     base = lambda fid: dims_of[fid.split(":")[0]]
     ctx = spec["context"]
     pres = [f for f in findings if f["status"] == "present"]
@@ -285,7 +387,9 @@ def render(spec, findings, rules, ck_hash, args):
            f"Data up to {ctx['data_end']}; study period from {ctx['study_start']}. "
            f"Nothing in the data has been changed.", "",
            f"**Z3 check: PASS.** {len(rules)} rules hold (Z3 {z3.get_version_string()}): every column is checked on "
-           f"every dimension that applies to it or marked not applicable, the rules do not contradict each other, "
+           f"every dimension that applies to it or marked not applicable; dates are checked for spikes, names and ids "
+           f"for typos, and sheets of people for staged duplicates, or marked not applicable; the rules do not "
+           f"contradict each other; "
            f"and no finding shows identifying values. Checked: `dq_checks.json` (sha256 `{ck_hash[:16]}`); "
            f"formalisation in `dq_checks.smt2`.", "",
            f"**{len(findings)} checks, {len(pres)} problems present.**", "",

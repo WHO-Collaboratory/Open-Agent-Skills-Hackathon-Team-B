@@ -59,12 +59,20 @@ while exploring: refer to rows by Excel row number.
      (wards, hospitals, people) is looked up there; every total that should
      match another sheet is compared.
    - D11: one `dq_total` check per figure from step 1.
+   - Required checks (see `references/checks_schema.md`): every date column
+     gets `dq_spike`; every id and name column a typo check (`dq_dup_disagree`
+     within duplicates, `dq_near_miss` against another sheet listing the same
+     people, within the same ward); every sheet of people a staged
+     `dq_near_dup` (blocks: the id; name and place; place and onset date; then
+     combinations of five or six fields), comparing values after the same
+     synonyms and units as the D02 checks.
    - Where a dimension does not apply, add it to `not_applicable` with a reason.
    - For a check no helper covers, write a function in
      `outputs/02_quality/dq_custom.R` (see the schema).
 5. **Run the checks:**
    `Rscript .agents/skills/dq-dimensions/scripts/dq_run.R outputs/02_quality/dq_checks.json outputs/02_quality/dq_custom.R`
    It writes `dq_findings.csv`. If a check fails to run, fix its arguments.
+   It takes about a minute on a line list of 50,000 rows.
 6. **Run the Z3 check:**
    `python .agents/skills/dq-dimensions/scripts/check_dq.py --checks outputs/02_quality/dq_checks.json --findings outputs/02_quality/dq_findings.csv --custom outputs/02_quality/dq_custom.R`
    - PASS (exit 0): `dq_profile.md` is written. Go to step 7.
@@ -92,6 +100,8 @@ In `outputs/02_quality/`:
 - `dq_z3_report.json` says PASS and `dq_profile.md` exists.
 - Every column of the data dictionary appears in the grid with no blank cell.
 - Every figure the briefing gives is compared with the data (D11).
+- Every date column has a spike check, every name and id column a typo check,
+  and every sheet of people a staged duplicate check, or a stated reason why not.
 - No name or id appears in any output file or in the chat.
 - The data files are unchanged.
 
@@ -100,5 +110,11 @@ In `outputs/02_quality/`:
   problem of a kind not listed will not be found.
 - Near-duplicate pairs are candidates. A person decides whether they are the
   same person before anything is merged.
+- Typing errors are found only where the right value is visible somewhere:
+  in another copy of the same record, or on another sheet. A misspelt name or
+  an id with swapped digits in a record that appears once, and nowhere else,
+  cannot be found from the data.
+- A spike check cannot judge the first and last two days of a series, and a
+  flagged day can be a real surge: it is a question for a person, not an error.
 - Synonyms and allowed values are choices. A person checks them, and answers
   the questions in the profile, before the cleaning skill uses the profile.
