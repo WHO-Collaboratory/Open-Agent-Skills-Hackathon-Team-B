@@ -1,0 +1,9 @@
+{
+  "comment": "Local subset of https://w3id.org/ro/crate/1.2/context: only the mappings that differ from schema.org for the terms skills/fair-package writes. Used by framework/semantic/kg.py so that reading a crate needs no network access. Every other term resolves to schema.org through @vocab, as in the full context.",
+  "@context": {
+    "@vocab": "http://schema.org/",
+    "File": "http://schema.org/MediaObject",
+    "conformsTo": { "@id": "http://purl.org/dc/terms/conformsTo", "@type": "@id" },
+    "sha256": "https://w3id.org/ro/terms/workflow-run#sha256"
+  }
+}

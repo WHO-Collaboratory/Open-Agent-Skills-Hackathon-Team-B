@@ -11,7 +11,7 @@ All sheet names, column names, date bounds, and thresholds must come from the cu
     "study_start": "YYYY-MM-DD",
     "data_end": "YYYY-MM-DD",
     "policy": "flag_only",
-    "dq_checks": "outputs/02_quality/dq_checks.json"
+    "dq_checks": "outputs/04_quality/dq_checks.json"
   },
   "identifying_columns": [
     {"sheet": "<sheet_name>", "column": "<id_or_name_column>"}

@@ -3,8 +3,8 @@
 
 Usage (from the project root):
     python .agents/skills/dq-data-clean/scripts/run_data_clean.py \
-        --plan outputs/05_clean_data/data_cleaning_plan.json \
-        [--outdir outputs/05_clean_data]
+        --plan outputs/07_clean_data/data_cleaning_plan.json \
+        [--outdir outputs/07_clean_data]
 
 Guarantees:
   - Enforces hard prerequisite gates: dq-dimensions PASS (and dq-date-clean PASS

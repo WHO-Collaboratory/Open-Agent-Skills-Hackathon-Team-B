@@ -2,15 +2,15 @@
 
 One JSON file declares every approved date-cleaning rule, its scope, and its written rationale (`reason`). `scripts/run_date_clean.py` executes it without altering the raw workbook, and `scripts/check_date_clean.py` verifies immutability, zero imputation, complete change-log accounting, post-cleaning temporal validity, and privacy with Z3 before writing `date_cleaning_report.md`.
 
-All sheet names, column names, rule IDs, and rationale must come from the current dataset's `outputs/03_dates/date_rules.json` and human review—never hardcode names or calendar dates from another scenario.
+All sheet names, column names, rule IDs, and rationale must come from the current dataset's `outputs/05_date_flags/date_rules.json` and human review—never hardcode names or calendar dates from another scenario.
 
 ```json
 {
   "context": {
     "workbook": "<path/to/raw_workbook.xlsx>",
-    "dq_dir": "outputs/02_quality",
-    "date_rules": "outputs/03_dates/date_rules.json",
-    "flags_dir": "outputs/03_dates",
+    "dq_dir": "outputs/04_quality",
+    "date_rules": "outputs/05_date_flags/date_rules.json",
+    "flags_dir": "outputs/05_date_flags",
     "policy": "clean_into_labeled_columns",
     "clean_suffix": "__clean",
     "allow_imputation": false

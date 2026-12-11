@@ -3,8 +3,8 @@
 
 Usage (from the project root):
     python .agents/skills/dq-date-clean/scripts/check_date_clean.py \
-        --plan outputs/04_clean_dates/date_cleaning_plan.json \
-        [--outdir outputs/04_clean_dates]
+        --plan outputs/06_clean_dates/date_cleaning_plan.json \
+        [--outdir outputs/06_clean_dates]
 
 What it proves with Z3:
   Prerequisites  dq-dimensions and dq-date-flags both completed and passed Z3

@@ -129,3 +129,11 @@ Save all deliverables in an output folder (default: `outputs/time_to_clinical_pr
 - **Efron, B., & Tibshirani, R. J.** (1993). *An Introduction to the Bootstrap*. Chapman & Hall/CRC. *(Non-parametric bootstrap confidence intervals for MLE delay parameters.)*
 - **Kruskal, W. H., & Wallis, W. A.** (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621. *(Non-parametric multi-group test for skewed delay distributions across geographic or age strata.)*
 - **Mann, H. B., & Whitney, D. R.** (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60. *(Non-parametric two-group comparison for skewed clinical delays.)*
+
+
+## Assumptions Checklist
+Record all clinical-delay assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) alongside `parametric_delay_fits.csv` and verify:
+- [ ] **Composite reporting delay (`origin: Data-dictated`)**: `date_reporting` combines care-seeking and administrative reporting lag rather than pure outpatient presentation (`handling: Limitation`).
+- [ ] **Stationarity & dynamical growth bias (`origin: Analyst choice`)**: Right-truncated MLE conditions on observed onsets without backward growth-rate tilt; use `delay-distribution` when double interval censoring or rapid-growth tilt is critical (`handling: Sensitivity`).
+- [ ] **Single-day interval censoring (`origin: Analyst choice`)**: `[d, d+1)` single-day censoring approximates double interval censoring and can bias 0–1 day delays (`handling: Sensitivity`).
+- [ ] **Untruncated buffer & MCAR missingness (`origin: Analyst choice`)**: Buffer $d_{\max}$ (14–21d) covers 95–99% of delays; missing onset/report dates assumed MCAR; negative delays classified as pre-symptomatic screening vs data errors (`handling: Sensitivity`).

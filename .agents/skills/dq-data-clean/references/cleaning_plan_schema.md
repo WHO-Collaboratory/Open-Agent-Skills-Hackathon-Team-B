@@ -8,8 +8,8 @@ All sheet names, column names, allowed lists, synonyms, blocking keys, and targe
 {
   "context": {
     "workbook": "<path/to/raw_workbook.xlsx>",
-    "dq_dir": "outputs/02_quality",
-    "clean_dates_dir": "outputs/04_clean_dates",
+    "dq_dir": "outputs/04_quality",
+    "clean_dates_dir": "outputs/06_clean_dates",
     "aims_json": "outputs/01_aims/aims.json",
     "policy": "clean_into_new_files_only",
     "allow_imputation": false,
@@ -179,4 +179,4 @@ All sheet names, column names, allowed lists, synonyms, blocking keys, and targe
    - Every change-log entry cites a declared `rule_id` and non-empty `reason`.
 6. **Privacy (`PRV.*`)**:
    - Zero identifying columns (`id`, `name`, or marked `identifying`) appear in ANY exported CSV header.
-   - Zero names or alphanumeric identifiers from the raw workbook leak into ANY exported CSV or JSON file in `outputs/05_clean_data/`.
+   - Zero names or alphanumeric identifiers from the raw workbook leak into ANY exported CSV or JSON file in `outputs/07_clean_data/`.

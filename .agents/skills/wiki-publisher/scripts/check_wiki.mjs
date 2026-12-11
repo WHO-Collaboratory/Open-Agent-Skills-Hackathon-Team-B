@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ==============================================================================
-// Automated 10-Criterion Verification Script for Skill: wiki-publisher
-// Maps 1-to-1 to Success Criteria W1-W10 in SKILL.md. Exits 0 iff 10/10 PASS.
+// Automated 12-Criterion Verification Script for Skill: wiki-publisher
+// Maps 1-to-1 to Success Criteria W1-W12 in SKILL.md. Exits 0 iff 12/12 PASS.
 // ==============================================================================
 
 import fs from 'node:fs';

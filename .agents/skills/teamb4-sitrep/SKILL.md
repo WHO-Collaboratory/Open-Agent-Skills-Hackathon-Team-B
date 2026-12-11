@@ -182,3 +182,12 @@ This skill's own counts need the processed workbook: it does not clean raw data,
 - every suggested action;
 - that nothing identifies an individual, especially in small wards;
 - in the Dashboard and the other tabs: every risk score and level (they are suggestions made by rules, not an agreed assessment), the scenario wording, each link to an outside page, actions taken from a log, every `<!-- REVIEW: -->` note, and disease-library text (background, advice, travel position). A DON, RRA or EIS posting needs clearance by the responsible WHO team before release.
+
+
+## Assumptions Checklist
+Record and verify all reporting assumptions alongside `check_report.py` / `check_numbers.py` before releasing the HTML SitRep:
+- [ ] **Processed input & cut-off hygiene (`origin: Data-dictated`)**: Processed workbook is verified and the data cut-off date is stated prominently on every tab (`handling: Sensitivity`).
+- [ ] **Reporting-delay decline fallacy guard (`origin: Data-dictated`)**: Incomplete recent onset days are flagged visually and textually so reporting delays are never described as an epidemic decline (`handling: Bias-Analysis`).
+- [ ] **Dual CFR & pending-outcome caveats (`origin: Analyst choice`)**: Naive CFRs among all confirmed and resolved cases are clearly qualified as bounded descriptive ratios; delegate delay-adjusted CFR/IFR to `severity-estimation` (`handling: Limitation`).
+- [ ] **No unverified modelling claims (`origin: Operational`)**: This skill computes no $R_t$, forecast, adjusted severity or vaccine-effectiveness figure itself. Such a figure appears only when taken from the outputs of the skills that estimate it (`rt-estimation`, `forecasting`, `severity-estimation`, `intervention-effectiveness`), cited with `data-source`, with its interval, its stated limits and any review verdict (`handling: Limitation`).
+- [ ] **Bed proxy & privacy (`origin: Operational`)**: Clinical outcome-based bed proxies are qualified against live facility returns; zero PII or unsafe small-cell disclosures appear in any tab (`handling: Sensitivity`).

@@ -9,7 +9,7 @@ Where this page says "must", a script that does otherwise is wrong and has to be
 | Setting | Default | Meaning |
 |---|---|---|
 | mode | required | `scan`, `redact`, `verify` or `decrypt` (section 10) |
-| source | `data-scenario-B/raw/extracted_files` | A dataset folder, or a folder of dataset folders |
+| source | `outputs/09_pii` | A dataset folder, or a folder of dataset folders, holding copies made for redaction (from `outputs/08_dedup` in pipeline mode, from `outputs/02_extract` standalone). The script never redacts files in `outputs/02_extract` or `data-scenario-B/` |
 | key file | `$PII_VAULT_KEY_FILE`, else `~/.pii-vault/<project folder name>.key` | The vault key (section 5). Must be outside the project folder |
 | out | none | `decrypt` only: where restored files go. Must be outside the project folder |
 

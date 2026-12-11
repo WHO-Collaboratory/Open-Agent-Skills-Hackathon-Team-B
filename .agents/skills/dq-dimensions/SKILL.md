@@ -13,8 +13,8 @@ description: Before any data cleaning, lists every way an outbreak dataset could
   or workspace), for the study dates and any figures the data should match.
 - Optional: `outputs/01_aims/aims.json` from the `picot-aims` skill. If it
   exists, take `study_start`, `data_end` and every `validation_target` from it.
-- Optional: confirmed mapping configs in `file_mappings/*.json` and
-  `file_mappings/_reference_datasets.json` from `data-mapping-configs` (if
+- Optional: confirmed mapping configs in `outputs/03_mapping/*.json` and
+  `outputs/03_mapping/_reference_datasets.json` from `data-mapping-configs` (if
   present, use them to cross-check column kinds, PII flags, and reference lookups).
 - Optional: reference or boundary files the data refers to (e.g. `*.geojson`).
 
@@ -33,7 +33,7 @@ description: Before any data cleaning, lists every way an outbreak dataset could
 ## Instructions
 
 Work through the steps in order. After each step tell the user in two or
-three lines what it found. Write everything to `outputs/02_quality/`.
+three lines what it found. Write everything to `outputs/04_quality/`.
 **Change nothing in the data**: this skill finds problems, it does not fix
 them. **Never print a name or an id** in the chat or in any file, including
 while exploring: refer to rows by Excel row number.
@@ -43,7 +43,7 @@ while exploring: refer to rows by Excel row number.
    `data_end` and every figure the data should match (record counts, cases by
    class, deaths, population).
 2. **Look at every column.** Run
-   `Rscript .agents/skills/dq-dimensions/scripts/dq_overview.R <workbook> outputs/02_quality/overview.md`
+   `Rscript .agents/skills/dq-dimensions/scripts/dq_overview.R <workbook> outputs/04_quality/overview.md`
    and read it. It shows values for most columns and only value shapes for
    mostly-unique columns (names, ids).
 3. **Give every column a kind** (`id`, `name`, `category`, `number`,
@@ -51,7 +51,7 @@ while exploring: refer to rows by Excel row number.
    dictionary and the overview.
 4. **Write the checks, dimension by dimension.** For D01 to D12 in order,
    write the checks for every column or sheet the dimension applies to, into
-   `outputs/02_quality/dq_checks.json` (format: `references/checks_schema.md`).
+   `outputs/04_quality/dq_checks.json` (format: `references/checks_schema.md`).
    - Use `for_each` to run one check on many columns.
    - Allowed values come from the data dictionary, the briefing, a reference
      sheet or a map file, not from the values you happen to see.
@@ -64,12 +64,12 @@ while exploring: refer to rows by Excel row number.
    - D11: one `dq_total` check per figure from step 1.
    - Where a dimension does not apply, add it to `not_applicable` with a reason.
    - For a check no helper covers, write a function in
-     `outputs/02_quality/dq_custom.R` (see the schema).
+     `outputs/04_quality/dq_custom.R` (see the schema).
 5. **Run the checks:**
-   `Rscript .agents/skills/dq-dimensions/scripts/dq_run.R outputs/02_quality/dq_checks.json outputs/02_quality/dq_custom.R`
+   `Rscript .agents/skills/dq-dimensions/scripts/dq_run.R outputs/04_quality/dq_checks.json outputs/04_quality/dq_custom.R`
    It writes `dq_findings.csv`. If a check fails to run, fix its arguments.
 6. **Run the Z3 check:**
-   `python .agents/skills/dq-dimensions/scripts/check_dq.py --checks outputs/02_quality/dq_checks.json --findings outputs/02_quality/dq_findings.csv --custom outputs/02_quality/dq_custom.R`
+   `python .agents/skills/dq-dimensions/scripts/check_dq.py --checks outputs/04_quality/dq_checks.json --findings outputs/04_quality/dq_findings.csv --custom outputs/04_quality/dq_custom.R`
    - PASS (exit 0): `dq_profile.md` is written. Go to step 7.
    - FAIL (exit 1): every broken rule is listed. Add the missing checks or
      reasons, resolve contradicting rules, rerun step 5, then step 6. Never
@@ -81,7 +81,7 @@ while exploring: refer to rows by Excel row number.
    generated from the checked files.
 
 ## Outputs
-In `outputs/02_quality/`:
+In `outputs/04_quality/`:
 - `overview.md`: the first look at every column.
 - `dq_checks.json` (and `dq_custom.R` if needed): every check, formally.
 - `dq_findings.csv`: one row per check: present or absent, count, percentage,
@@ -105,3 +105,12 @@ In `outputs/02_quality/`:
   same person before anything is merged.
 - Synonyms and allowed values are choices. A person checks them, and answers
   the questions in the profile, before the cleaning skill uses the profile.
+
+
+## Assumptions Checklist
+Record all profiling assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `dq_profile.md` / `dq_checks.json` and verify:
+- [ ] **Column `kind` taxonomy (`origin: Analyst choice`)**: Every column's assigned `kind` (`id`, `name`, `category`, `date`, `numeric`) reflects true semantics (`handling: Sensitivity`).
+- [ ] **Synonym equivalences (`origin: Analyst choice`)**: Proposed category synonyms (e.g. `"alive"` = `"recovered"`) are flagged for domain confirmation rather than assumed identical (`handling: Limitation`).
+- [ ] **Authoritative allowed-value lists (`origin: Data-dictated`)**: Allowed values come from the data dictionary, briefing, or spatial boundaries without inventing categories (`handling: Sensitivity`).
+- [ ] **Near-duplicate threshold (`origin: Analyst choice`)**: Blocking keys and string-distance bounds balance false merges vs missed duplicates (`handling: Sensitivity`).
+- [ ] **Reconciliation benchmarks (`origin: Literature/External`)**: D11 cross-sheet and briefing totals represent authoritative benchmarks (`handling: Limitation`).

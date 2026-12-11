@@ -146,3 +146,11 @@ Save all outputs in a dedicated output folder (e.g., `outputs/epicurves/` or the
   - Validate that the chosen X-axis date(s), time unit, and right-truncation cutoff window are appropriate for the target decision-makers.
   - Review location and outcome stratifications for small-cell privacy concerns (e.g., wards with `< 5` cases or deaths) and confirm no PII appears anywhere in the figures or decision log.
   - `[Added by AI]` Verify that narrative interpretation does not mistakenly present right-truncated onset declines as an epidemic peak or intervention success.
+
+
+## Assumptions Checklist
+Record all epicurve assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `decision_log.md` and verify:
+- [ ] **Onset vs reporting date choice (`origin: Analyst choice`)**: Missingness threshold (`< 20%`) for preferring onset date documented; missing-date cases may be MNAR (`handling: Sensitivity`).
+- [ ] **Stationary right-truncation window (`origin: Data-dictated`)**: Shaded incomplete window (P75–P90 of onset-to-report lag) assumes stationary reporting lag; delegate full delay correction to `nowcasting` (`handling: Limitation`).
+- [ ] **Time-unit & epiweek convention (`origin: Analyst choice`)**: Daily vs weekly aggregation and ISO (Mon-start) vs MMWR (Sun-start) convention stated (`handling: Sensitivity`).
+- [ ] **Surveillance artefacts vs transmission (`origin: Data-dictated`)**: Stacked suspected cases reflect pending lab backlog, and apparent dips/spikes are checked for testing/reporting artefacts (`handling: Bias-Analysis`).

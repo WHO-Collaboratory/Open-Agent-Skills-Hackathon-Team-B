@@ -1,7 +1,7 @@
 # dq_run.R: run every check in dq_checks.json and write dq_findings.csv.
 #
 # Usage, from the project root:
-#   Rscript .agents/skills/dq-dimensions/scripts/dq_run.R outputs/02_quality/dq_checks.json [outputs/02_quality/dq_custom.R]
+#   Rscript .agents/skills/dq-dimensions/scripts/dq_run.R outputs/04_quality/dq_checks.json [outputs/04_quality/dq_custom.R]
 #
 # Each check names a helper from dq_helpers.R and its arguments. An argument is
 # either a plain value or one of these references, resolved against the check's sheet:

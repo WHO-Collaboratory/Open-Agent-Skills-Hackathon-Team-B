@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scenario B — Skill Pipeline &amp; Interoperability Graph</title>
+  <style>
+    /* 100% self-contained cross-browser CSS (Chrome, Safari, Firefox, Edge — online & offline) */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root, [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --info: #0369a1;
+      --info-bg: #e0f2fe;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --border-soft: #273449;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #4ade80;
+      --success-bg: #14532d;
+      --warning: #fbbf24;
+      --warning-bg: #451a03;
+      --error: #f87171;
+      --error-bg: #450a0a;
+      --info: #38bdf8;
+      --info-bg: #0c4a6e;
+      --purple: #a78bfa;
+      --purple-bg: #2e1065;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background-color: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .header {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background-color: var(--surface-alt); }
+    .btn.active {
+      background-color: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .btn.subtle {
+      background-color: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .btn.subtle:hover { color: var(--text); }
+
+    /* Main Grid */
+    .graph-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .graph-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .graph-card {
+      padding: 12px 14px 14px;
+      overflow-x: auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    #pipeline-svg {
+      display: block;
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .edge-path {
+      fill: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease, stroke-width 0.15s ease;
+    }
+    .edge-path:hover { stroke-width: 3.6px !important; opacity: 1 !important; }
+    .node-group { cursor: pointer; transition: opacity 0.15s ease; }
+    .node-group:hover .node-rect { stroke-width: 2.6px; }
+    .dimmed { opacity: 0.12 !important; }
+    .highlighted-edge { opacity: 1 !important; stroke-width: 3.2px !important; }
+    .highlighted-node { opacity: 1 !important; }
+
+    /* Inspector */
+    .inspector {
+      padding: 16px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .inspector-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .inspector-body {
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 12px 0 5px;
+    }
+
+    .sec-title:first-child { margin-top: 0; }
+
+    .box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      margin-top: 8px;
+    }
+
+    .inspector-body ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .inspector-body li { margin-bottom: 4px; }
+
+    .edge-item {
+      list-style: none;
+      margin-left: -18px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 6px;
+    }
+
+    .edge-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .muted { color: var(--text-muted); }
+
+    /* Matrix Table */
+    .matrix-card {
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 900px;
+    }
+
+    table.matrix th {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    table.matrix td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    table.matrix tbody tr { cursor: pointer; }
+    table.matrix tbody tr:hover { background-color: var(--surface-alt); }
+
+    /* Gaps grid */
+    .gaps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .gaps-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .gap-card { padding: 16px; font-size: 13px; }
+    .gap-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .gap-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .gap-card p { margin: 6px 0; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="card header">
+      <div>
+        <h1>Scenario B — Skill Pipeline, Data Flow &amp; Interoperability Graph</h1>
+        <p>Empirical integration audit from Kirmi City A(H5N12) end-to-end run (<code>run-20261211-0844</code>). Works 100% offline in Chrome, Safari, Firefox, and Edge. Click any node or edge to inspect.</p>
+      </div>
+      <div class="kpi-row">
+        <span class="kpi-pill"><span class="dot" style="background:#16a34a"></span>20 Direct Handoffs</span>
+        <span class="kpi-pill"><span class="dot" style="background:#d97706"></span>4 Adapters / Sanitize</span>
+        <span class="kpi-pill"><span class="dot" style="background:#dc2626"></span>1 Major Schema Break</span>
+        <button id="theme-toggle" class="btn subtle" onclick="toggleTheme()">Dark Mode</button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="btn-view-graph" class="btn active" onclick="setView('graph')">Interactive Pipeline Graph</button>
+        <button id="btn-view-matrix" class="btn" onclick="setView('matrix')">I/O &amp; Usability Matrix (23 Nodes)</button>
+        <button id="btn-view-gaps" class="btn" onclick="setView('gaps')">Interoperability Breaks &amp; Fixes</button>
+      </div>
+
+      <div id="graph-filters" class="btn-group">
+        <span class="muted" style="font-size:12px;margin-right:2px;">Filter flows:</span>
+        <button data-filter="all" class="btn active filter-btn" onclick="setEdgeFilter('all')">All (44)</button>
+        <button data-filter="direct" class="btn filter-btn" onclick="setEdgeFilter('direct')">Direct</button>
+        <button data-filter="adapter" class="btn filter-btn" onclick="setEdgeFilter('adapter')">Adapter</button>
+        <button data-filter="broken" class="btn filter-btn" onclick="setEdgeFilter('broken')">Broken / Fallback</button>
+        <button data-filter="synthesis" class="btn filter-btn" onclick="setEdgeFilter('synthesis')">Synthesis / Cross-Check</button>
+        <button class="btn subtle" onclick="clearSelection()">Reset Selection</button>
+        <button class="btn subtle" onclick="downloadSvg()">Download SVG</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: GRAPH + INSPECTOR -->
+    <div id="view-graph" class="graph-grid">
+      <div class="card graph-card">
+        <div class="legend">
+          <span class="legend-item">
+            <svg width="28" height="10" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="#16a34a" stroke-width="2.6"/></svg>
+            Direct automated handoff
+          </span>
+          <span class="legend-item">
+            <svg width="28" height="10" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6,3"/></svg>
+            Usable with adapter / sanitization
+          </span>
+          <span class="legend-item">
+            <svg width="28" height="10" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="3,3"/></svg>
+            Blocked — fallback to <code>processed/</code>
+          </span>
+          <span class="legend-item">
+            <svg width="28" height="10" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="5" x2="28" y2="5" stroke="#2563eb" stroke-width="1.9" stroke-dasharray="2,4"/></svg>
+            Cross-check / report synthesis
+          </span>
+        </div>
+
+        <svg id="pipeline-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 770" role="img" aria-label="Scenario B Skill Pipeline and Interoperability Graph">
+          <defs>
+            <marker id="arrow-direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+            </marker>
+            <marker id="arrow-adapter" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+            </marker>
+            <marker id="arrow-broken" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+            </marker>
+            <marker id="arrow-synthesis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+          </defs>
+          <g id="stage-lanes"></g>
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+        </svg>
+      </div>
+
+      <div class="card inspector">
+        <div class="inspector-head">
+          <h2 id="inspector-title">Pipeline Summary</h2>
+          <span id="inspector-badge" class="badge" style="background:var(--surface-alt);color:var(--text-muted);border-color:var(--border);">Overview</span>
+        </div>
+        <div id="inspector-body" class="inspector-body"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: MATRIX -->
+    <div id="view-matrix" class="card matrix-card hidden">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Skill / Node</th>
+            <th>Inputs Consumed</th>
+            <th>Outputs Produced</th>
+            <th>Downstream Status</th>
+            <th>Can Downstream Skills Use It?</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- VIEW 3: BREAKS & FIXES -->
+    <div id="view-gaps" class="gaps-grid hidden">
+      <div class="card gap-card">
+        <div class="gap-card-head">
+          <h3>1. Stage 1 &rarr; Stages 2–4 Schema &amp; Linkage Break</h3>
+          <span class="badge" style="background:var(--error-bg);color:var(--error);border-color:var(--error);">CRITICAL FALLBACK</span>
+        </div>
+        <p class="muted"><code>dq-data-clean</code> outputs 8 PII-stripped CSVs with <code>&lt;col&gt;__clean</code> date suffixes and opaque <code>__link_token</code>s. Almost all Stage 2–4 skills expect a multi-sheet <code>.xlsx</code> workbook with canonical un-suffixed dates (<code>date_onset</code>, <code>date_reporting</code>) and in-memory name linkage (<code>case_name</code> &harr; <code>contacts.from</code> &harr; <code>serosurvey.named_by</code>).</p>
+        <p><strong>Observed workaround:</strong> Logged explicit fallback in <code>01_data_management/handoff_check.md</code> to <code>data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx</code>, with each downstream skill deduplicating its 52,957 rows in memory.</p>
+        <p><strong>Recommended fix:</strong> Add an optional canonical workbook exporter at the end of Stage 1 that drops <code>__clean</code> suffixes and standardizes opaque join tokens across Stage 2–4 loaders.</p>
+      </div>
+
+      <div class="card gap-card">
+        <div class="gap-card-head">
+          <h3>2. <code>rt-estimation</code> Requires Pre-Extracted CSV Adapter</h3>
+          <span class="badge" style="background:var(--warning-bg);color:var(--warning);border-color:var(--warning);">ADAPTER NEEDED</span>
+        </div>
+        <p class="muted">Unlike <code>outbreak-nowcast</code>, <code>outbreak-severity</code>, and <code>outbreak-forecast</code> (which share format-agnostic <code>load_surveillance_data.R</code>), the bundled R scripts in <code>rt-estimation/scripts/</code> (<code>fit_delay.R</code>, <code>estimate_rt.R</code>, <code>check_ascertainment.R</code>) accept only flat CSVs and require pre-linked serial-interval pairs and rolling &plusmn;3-day positivity weights.</p>
+        <p><strong>Observed workaround:</strong> Created PII-free <code>prepare_rt_inputs.R</code> to emit 6 canonical CSVs. Once extracted, its internal chain (<code>fit_delay.R</code> &rarr; <code>estimate_rt.R</code>) and downstream link to <code>human-review-report</code> are 100% direct.</p>
+      </div>
+
+      <div class="card gap-card">
+        <div class="gap-card-head">
+          <h3>3. <code>teamb4-sitrep</code> Isolation &amp; Privacy Sanitization</h3>
+          <span class="badge" style="background:var(--warning-bg);color:var(--warning);border-color:var(--warning);">SANITIZED + ISOLATED</span>
+        </div>
+        <p class="muted"><code>teamb4-sitrep</code> ingests only <code>processed/*.xlsx</code> + <code>areas.geojson</code> and cannot consume Stage 1 CSVs or Stage 3 modelling outputs (<code>Rt</code>, nowcast, severity, forecast, VE). Furthermore, <code>build_interactive.py</code> embedded 30 per-ward individual-level <code>ages: [...]</code> arrays inside the Dashboard JSON and stamped the host clock date (<code>2026-12-11</code>) as <code>extract</code>.</p>
+        <p><strong>Observed workaround:</strong> Post-sanitized <code>sitrep_2026-04-28.html</code> (stripped all 30 individual age arrays with aggregate median/IQR fallback, fixed extract date to <code>2026-04-29</code>, removed intermediate <code>work/</code>), and placed modelling synthesis in <code>decision_maker_brief.md</code> &amp; <code>technical_report.md</code>.</p>
+      </div>
+
+      <div class="card gap-card">
+        <div class="gap-card-head">
+          <h3>4. Repeated Deduplication &amp; Audit Contract Silos</h3>
+          <span class="badge" style="background:var(--info-bg);color:var(--info);border-color:var(--info);">ARCHITECTURE NOTE</span>
+        </div>
+        <p class="muted">Because Stages 2–4 fall back to the un-deduplicated <code>processed</code> workbook (52,957 rows), 6 skills ran independent deduplication logic, producing minor row-count spread: Stage 1 Z3 = <code>51,669</code>, Stage 2 = <code>51,664</code>, <code>outbreak-nowcast</code> = <code>51,716</code>, <code>outbreak-forecast</code>/<code>severity</code>/<code>sitrep</code> = <code>51,672</code> (vs briefing <code>51,673</code>). Also, <code>outbreak-nowcast</code> rejects input paths containing <code>outputs/</code>, and <code>modeling-audit</code> is schema-coupled to <code>outbreak-*</code> outputs (cannot audit <code>rt-estimation</code> or <code>vaccine-effectiveness</code>).</p>
+        <p><strong>Gold-standard direct handoff:</strong> <code>outbreak-forecast/outputs/parameter_estimates.csv</code> &rarr; <code>outbreak-severity --ascertainment-file</code> cleanly propagates Bayesian posterior &rho; = 40.6% [28.3–54.3%] into IFR &amp; IHR!</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const LANES = [
+      { id: 'src', x: 10,  w: 175, title: 'Source Data',        sub: 'Read-only inputs' },
+      { id: 's1',  x: 195, w: 205, title: 'Stage 1: Data Mgmt', sub: 'Z3-verified dq-* chain' },
+      { id: 's2',  x: 410, w: 205, title: 'Stage 2: Descriptive', sub: 'Time · Place · Person' },
+      { id: 's3',  x: 625, w: 205, title: 'Stage 3: Modelling', sub: 'Nowcast · Rt · Sev · Fc · VE' },
+      { id: 'qa',  x: 840, w: 195, title: 'Cross-Cutting QA',   sub: 'Uncertainty · Review · Audit' },
+      { id: 's4',  x: 1045, w: 185, title: 'Stage 4: Reporting', sub: 'Decision-ready outputs' }
+    ];
+
+    const NODES = [
+      {
+        id: 'raw_data', lane: 'src', x: 22, y: 120, w: 151, h: 86,
+        title: 'raw/ Workbook + Geo', subtitle: '52,957 rows · README.md',
+        status: 'source', badge: 'Read-Only Source',
+        inputs: ['data-scenario-B/raw/outbreak_data_2026-04-29.xlsx (8 sheets + dictionary)', 'raw/areas.geojson & health_zones.geojson', 'README.md (briefing & targets)'],
+        outputs: ['Unmodified SHA-256 baseline (648dac3f2b646f39)'],
+        usability: 'Directly usable ONLY by Stage 1 (picot-aims, dq-*). Off-limits to Stages 2–4 per scenario boundaries.',
+        notes: 'Contains 1,288 duplicates, 37,529 sex variants, 1,507 unit-suffixed ages, 459 swapped onset/report dates, 1 reporting heap day (2026-04-16), and raw PII.'
+      },
+      {
+        id: 'proc_data', lane: 'src', x: 22, y: 400, w: 151, h: 94,
+        title: 'processed/ Workbook', subtitle: '52,957 rows · Canonical cols',
+        status: 'fallback', badge: 'Fallback Hub',
+        inputs: ['data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx', 'processed/areas.geojson & health_zones.geojson'],
+        outputs: ['Canonical un-suffixed dates & labels + in-memory linkage keys (id, case_name, from, to, contact_name, named_by)'],
+        usability: 'Directly ingested by almost all Stage 2–4 skills (except rt-estimation which needs flat CSVs). Still contains duplicates so each downstream skill deduplicates in memory.',
+        notes: 'Logged fallback in 01_data_management/handoff_check.md because Stage 1 CSVs strip PII join keys and suffix date columns with __clean.'
+      },
+
+      // Stage 1
+      {
+        id: 'picot', lane: 's1', x: 207, y: 74, w: 181, h: 68,
+        title: 'picot-aims', subtitle: 'Z3 PASS (339 rules)',
+        status: 'direct', badge: 'Direct Handoff',
+        inputs: ['README.md', 'raw/*.xlsx (data_dictionary)'],
+        outputs: ['aims.json (8 aims, 17 reqs)', 'formalized_aim.md', 'aims.smt2', 'z3_report.json'],
+        usability: 'Directly consumed by dq-dimensions and dq-data-clean for study dates and D11 validation targets.',
+        notes: 'Proves every briefing requirement maps to valid dictionary columns and obeys domain constraints.'
+      },
+      {
+        id: 'dq_dim', lane: 's1', x: 207, y: 162, w: 181, h: 68,
+        title: 'dq-dimensions', subtitle: 'Z3 PASS (1,940 rules)',
+        status: 'direct', badge: 'Hard Gate -> Next',
+        inputs: ['raw/*.xlsx', 'raw/*.geojson', 'aims.json'],
+        outputs: ['overview.md', 'dq_checks.json (256 checks)', 'dq_findings.csv (68 present)', 'dq_profile.md'],
+        usability: 'Mandatory Z3 prerequisite gate consumed directly by dq-date-flags, dq-date-clean, and dq-data-clean.',
+        notes: 'Audits all 12 data-quality dimensions across 60 dictionary columns without editing raw data.'
+      },
+      {
+        id: 'dq_dflags', lane: 's1', x: 207, y: 250, w: 181, h: 68,
+        title: 'dq-date-flags', subtitle: 'Z3 PASS (552 rules)',
+        status: 'direct', badge: 'Hard Gate -> Next',
+        inputs: ['raw/*.xlsx', 'dq_checks.json', 'dq_findings.csv'],
+        outputs: ['date_rules.json (107 rules)', 'date_flags_<sheet>.csv', 'date_heaping_detected.csv', 'date_audit_report.md'],
+        usability: 'Mandatory Z3 prerequisite gate consumed directly by dq-date-clean.',
+        notes: 'Flag-only mode (0 raw edits). Diagnosed 459 swap-consistent pairs and 1 heap day (2026-04-16).'
+      },
+      {
+        id: 'dq_dclean', lane: 's1', x: 207, y: 338, w: 181, h: 68,
+        title: 'dq-date-clean', subtitle: 'Z3 PASS (114 rules)',
+        status: 'direct', badge: 'Hard Gate -> Next',
+        inputs: ['raw/*.xlsx', 'dq-dimensions/ (PASS)', 'dq-date-flags/ (PASS)'],
+        outputs: ['cleaned_dates_<sheet>.csv (<col>__clean)', 'date_change_log.csv (943 edits)', 'date_cleaning_report.md'],
+        usability: 'Directly merged by excel_row inside dq-data-clean via merge_clean_dates.',
+        notes: 'Reduced chronological order violations 586 -> 0 with 0 imputed dates.'
+      },
+      {
+        id: 'dq_clean', lane: 's1', x: 207, y: 426, w: 181, h: 82,
+        title: 'dq-data-clean', subtitle: 'Z3 PASS · 51,669 rows',
+        status: 'broken', badge: 'Blocked for Stages 2–4',
+        inputs: ['raw/*.xlsx', 'dq-dimensions/', 'dq-date-clean/', 'aims.json', 'raw/*.geojson'],
+        outputs: ['cleaned_<sheet>.csv (8 PII-free CSVs)', 'data_change_log.csv (43,884 edits)', 'dedup_merge_log.csv (1,288 merges)', 'data_unresolved_log.csv (17 IDs)', 'handoff_check.md'],
+        usability: 'BLOCKED for most Stage 2–4 skills due to <col>__clean date suffixes, stripped PII join keys, and CSV format. Directly usable (via tiny rename) by human-review-report crude checks.',
+        notes: 'Reconciles within -4 rows (0.008%) of briefing anchor 51,673; triggers logged fallback to processed/*.xlsx.'
+      },
+
+      // Stage 2
+      {
+        id: 'case_cnt', lane: 's2', x: 422, y: 74, w: 181, h: 64,
+        title: 'B2_epi_case-counts', subtitle: '8,638 conf · 17.4% pos',
+        status: 'synthesis', badge: 'Report Anchor',
+        inputs: ['processed/*.xlsx (linelist, alerts)'],
+        outputs: ['case_counts.csv (Clopper-Pearson CIs)', 'case_counts.md'],
+        usability: 'Reconciliation anchor for Stage 4 reports; not programmatically ingested by Stage 3 scripts.',
+        notes: 'Separates Confirmed, Suspected (out of positivity denominator), and Not a case.'
+      },
+      {
+        id: 'epicurve', lane: 's2', x: 422, y: 158, w: 181, h: 64,
+        title: 'B2_epi_epi-curve', subtitle: '4 PNGs · 10d RT shading',
+        status: 'synthesis', badge: 'Report Visual',
+        inputs: ['processed/*.xlsx (linelist)'],
+        outputs: ['epicurve_01..04.png', 'epicurve_summary_counts.csv', 'decision_log.md'],
+        usability: 'Visual & narrative deliverable for Stage 4 technical report; not ingested by Stage 3.',
+        notes: 'Shades last 10 days (P90 lag) so incomplete recent counts are never misread as a decline.'
+      },
+      {
+        id: 'attack_rate', lane: 's2', x: 422, y: 242, w: 181, h: 64,
+        title: 'b2-attack-rate', subtitle: 'AR 1.01% · SAR 29.8%',
+        status: 'synthesis', badge: 'Context & Report',
+        inputs: ['processed/*.xlsx (linelist, population, contacts, serosurvey, alerts)', 'processed/areas.geojson'],
+        outputs: ['attack_rates_geo.csv (Wilson + DSR)', 'attack_rates_age.csv (ARR)', 'secondary_attack_rates.csv (Rogan-Gladen)', '4 PNGs incl. map'],
+        usability: 'Provides Rogan-Gladen contact infection SAR (29.8% vs 10.5% clinical SAR -> ~35% ascertainment) context for Stage 3 & Stage 4.',
+        notes: 'Highlights 2.78x pediatric AR in ages 0–4 and 2.49x in ages 5–14.'
+      },
+      {
+        id: 'pres_del', lane: 's2', x: 422, y: 326, w: 181, h: 64,
+        title: 'b2-time-to-presentation', subtitle: 'RT-MLE Gamma/LN/Wb',
+        status: 'synthesis', badge: 'Param Export (Unused)',
+        inputs: ['processed/*.xlsx (linelist)'],
+        outputs: ['presentation_delays_summary.csv', 'parametric_delay_fits.csv', 'care_pathway_ordering.csv', '4 PNGs'],
+        usability: 'Exports parametric delay CSVs for external modellers; bundled Stage 3 skills each re-fit delays internally.',
+        notes: 'Shows hospital admission typically precedes surveillance reporting.'
+      },
+      {
+        id: 'onset_out', lane: 's2', x: 422, y: 410, w: 181, h: 64,
+        title: 'B2_epi_onset-to-outcome', subtitle: '18/18 checks ok · AJ+RT',
+        status: 'synthesis', badge: 'Cross-Check + Report',
+        inputs: ['processed/*.xlsx (linelist)'],
+        outputs: ['delay_summary.csv (AJ med 12d death vs 9d recov)', 'parametric_fits.csv', 'checks_summary.csv', '5 PNGs'],
+        usability: 'Independent competing-risks cross-check of outbreak-severity delays; feeds Stage 4 technical report.',
+        notes: 'Bundled onset_to_outcome.R passes all 18 data-quality and sanity checks.'
+      },
+      {
+        id: 'surv_hosp', lane: 's2', x: 422, y: 494, w: 181, h: 64,
+        title: 'Surveillance / Vax / Beds', subtitle: 'Cascade · 18% vax · 840 beds',
+        status: 'synthesis', badge: 'Operational Context',
+        inputs: ['processed/*.xlsx (alerts, vaccinations, facilities, linelist, population)'],
+        outputs: ['surveillance_cascade_*.csv', 'vaccination_coverage_*.csv', 'hospital_burden_by_facility.csv', '3 PNGs'],
+        usability: 'Feeds Stage 4 operational priorities (8 hospitals >100% occupancy at cut-off; 14 wards <90% investigation).',
+        notes: 'Ilvelko Referral Hospital already at 111–124% estimated occupancy on 28 April.'
+      },
+
+      // Stage 3
+      {
+        id: 'nowcast', lane: 's3', x: 637, y: 74, w: 181, h: 70,
+        title: 'outbreak-nowcast', subtitle: '7d=8,983 · Cori Rt=1.38',
+        status: 'direct', badge: 'Direct -> Audit',
+        inputs: ['processed/*.xlsx (--input path must not contain "outputs/", --rt-methods cori)'],
+        outputs: ['daily_nowcast.csv', 'nowcast_benchmarks.csv', 'rt_comparison.csv', 'modeling_assumptions.md', '3 PNGs', 'nowcast_report_2026-04-28.md'],
+        usability: 'Directly audited by modeling-audit (11/12 PASS; M6 EpiNow2=0d) and synthesized into Stage 4. Standalone from forecast.',
+        notes: 'NB-GAM + Chain-Ladder + zero-leakage validation (relWIS = 0.113 vs raw onset).'
+      },
+      {
+        id: 'rt_est', lane: 's3', x: 637, y: 168, w: 181, h: 76,
+        title: 'rt-estimation', subtitle: 'Cori 1.35 · WT 1.35 · Growth',
+        status: 'adapter', badge: 'CSV Adapter -> Direct QA',
+        inputs: ['ADAPTER CSVs (prepare_rt_inputs.R from processed/*.xlsx): pairs.csv, exposures.csv, cases_weighted.csv, tested.csv, pending.csv, alerts.csv'],
+        outputs: ['si_fit.csv (2.78d)', 'inc_fit.csv (2.85d)', 'rt_estimates.csv', 'ascertainment/ (2 flags)', 'sensitivity_si_pos/ & rep14/'],
+        usability: 'Internal chain (fit_delay.R -> estimate_rt.R) is 100% direct; rt_estimates.csv feeds directly into human-review-report. Not auditable by modeling-audit.',
+        notes: 'Executed only bundled R scripts (ignored orphaned EpiAware reference drafts).'
+      },
+      {
+        id: 'forecast', lane: 's3', x: 637, y: 268, w: 181, h: 80,
+        title: 'outbreak-forecast', subtitle: '103.7k cases · 5,796 beds',
+        status: 'direct', badge: 'Core Direct Hub',
+        inputs: ['processed/*.xlsx (all 8 sheets, --horizon 28, --rt-methods cori)'],
+        outputs: ['weekly_city_forecast.csv', 'daily_city_forecast.csv', 'parameter_estimates.csv (rho=40.6%)', 'sensitivity_and_scenarios.csv', 'forecast_benchmarks.csv', '4 PNGs', 'forecast_report_2026-04-28.md'],
+        usability: 'STRONGEST DIRECT HUB: Feeds parameter_estimates.csv natively into outbreak-severity (--ascertainment-file), feeds modeling-audit (11/12 PASS), and feeds daily_city_forecast.csv into human-review-report.',
+        notes: 'Tier 2 30x4 SEIRV (14d hindcast MAPE 4.2%, Spearman 0.956); drives the primary policy decision.'
+      },
+      {
+        id: 'severity', lane: 's3', x: 637, y: 372, w: 181, h: 76,
+        title: 'outbreak-severity', subtitle: 'CFR 3.19% · IFR 1.26%',
+        status: 'direct', badge: 'Direct Hub (12/12 PASS)',
+        inputs: ['processed/*.xlsx (6 sheets)', 'DIRECT from outbreak-forecast: parameter_estimates.csv (--ascertainment-file)'],
+        outputs: ['severity_pyramid_summary.csv', 'severity_by_age.csv', 'clinical_progression_delays.csv', 'ifr_ihr_sensitivity.csv', '3 PNGs', 'severity_report_2026-04-28.md'],
+        usability: 'Directly audited by modeling-audit (11/11 applicable PASS, 0 FAIL), cross-checked by human-review-report and vaccine-effectiveness, and synthesized into Stage 4.',
+        notes: 'Passed 12/12 internal verification gates and 11/11 modeling-audit gates.'
+      },
+      {
+        id: 've', lane: 's3', x: 637, y: 472, w: 181, h: 74,
+        title: 'vaccine-effectiveness', subtitle: 'M1 TND 30–41% · 0–6d -11.5%',
+        status: 'direct', badge: 'Direct -> Bias QA',
+        inputs: ['processed/*.xlsx (5 sheets)', 'references/parameters.md (14d lag)'],
+        outputs: ['ve_estimates.csv', 've_by_time_since_vaccination.csv', 'method_eligibility.csv', 'cases_averted.csv', '2 PNGs', 've_summary_and_methods.md'],
+        usability: 'OR estimates feed directly into uncertainty-analysis (bias_analysis.R evalue), cross-check severity/forecast VE, and inform Stage 4 vaccination guidance.',
+        notes: 'Reclassified 64.0% post-onset vaccinations as unvaccinated at onset; M4/M6 skipped below thresholds.'
+      },
+
+      // Cross-Cutting QA
+      {
+        id: 'uncertainty', lane: 'qa', x: 852, y: 140, w: 171, h: 80,
+        title: 'uncertainty-analysis', subtitle: 'Register U1–U10 · E-values',
+        status: 'direct', badge: 'Direct -> Human Review',
+        inputs: ['Stage 3 sensitivity CSVs (forecast, severity, rt-estimation, VE ORs)', 'bias_analysis.R evalue'],
+        outputs: ['uncertainty_register.md', 'E-values (1.92 symp / 3.83 hosp)'],
+        usability: 'Feeds directly into HUMAN_REVIEW.md Section 6 and Stage 4 executive caveats.',
+        notes: 'Shows surge-bed decision is 100% invariant across all plausible ascertainment rho (20%–55%).'
+      },
+      {
+        id: 'human_rev', lane: 'qa', x: 852, y: 268, w: 171, h: 88,
+        title: 'human-review-report', subtitle: 'check_review.R PASS',
+        status: 'adapter', badge: 'Mixed Direct + Adapter',
+        inputs: ['DIRECT: rt_estimates.csv', 'ADAPTER: cleaned_linelist.csv (Stage 1) & ppc_seirv_alerts.csv (forecast)', 'severity CFR & uncertainty_register.md'],
+        outputs: ['HUMAN_REVIEW.md (Verdict: PARTLY JUSTIFIED)', 'review/crude_*.csv', 'review/diagnostics/predictive_check.csv'],
+        usability: 'Directly feeds Stage 4 technical report QA summary and caveats.',
+        notes: 'Independent arithmetic confirms Rt [1.30–1.42], CFR bounds, and 4-week projection envelope.'
+      },
+      {
+        id: 'mod_audit', lane: 'qa', x: 852, y: 404, w: 171, h: 84,
+        title: 'modeling-audit', subtitle: 'Node.js · 12 Integrity Gates',
+        status: 'direct', badge: 'Direct (outbreak-* only)',
+        inputs: ['DIRECT from outbreak-nowcast/, outbreak-severity/, outbreak-forecast/ (scripts + outputs/ CSVs + reports)'],
+        outputs: ['audit_nowcast.txt (11/12)', 'audit_severity.txt (11/11)', 'audit_forecast.txt (11/12)', 'modeling_audit_summary.csv'],
+        usability: 'Directly certifies anti-leakage, anti-cheating, calibration honesty, and 0 PII for HUMAN_REVIEW.md & Stage 4.',
+        notes: 'Tightly coupled to outbreak-* schema; cannot natively audit rt-estimation or vaccine-effectiveness.'
+      },
+
+      // Stage 4
+      {
+        id: 'sitrep', lane: 's4', x: 1057, y: 170, w: 161, h: 92,
+        title: 'teamb4-sitrep', subtitle: 'HTML 457KB · 12/12 PASS',
+        status: 'adapter', badge: 'Isolated + Sanitized',
+        inputs: ['processed/*.xlsx + processed/areas.geojson ONLY (cannot ingest Stage 1 CSVs or Stage 3 models)'],
+        outputs: ['sitrep_2026-04-28.html (SitRep + Dashboard)', 'sitrep_2026-04-28_summary.md', 'indicators.json', 'narrative.md'],
+        usability: 'Terminal offline HTML deliverable. Required post-build stripping of 30 per-ward age arrays and extract date fix (2026-12-11 -> 2026-04-29).',
+        notes: 'Descriptive-only by design; never includes Rt, projections, or VE.'
+      },
+      {
+        id: 'reports', lane: 's4', x: 1057, y: 368, w: 161, h: 108,
+        title: 'Brief & Technical Report', subtitle: 'decision_maker_brief.md + technical_report.md',
+        status: 'synthesis', badge: 'Terminal Synthesis',
+        inputs: ['Synthesizes ALL Stages 1–3 CSVs, PNGs, Z3 proofs, uncertainty_register.md, HUMAN_REVIEW.md, and modeling-audit'],
+        outputs: ['05_reporting/decision_maker_brief.md', '05_reporting/technical_report.md'],
+        usability: 'Terminal decision-support deliverables for Ministry of Health leaders; verified 0 PII hits.',
+        notes: 'Unifies descriptive, mechanistic, VE, and QA evidence into ONE clear recommended decision.'
+      }
+    ];
+
+    const EDGES = [
+      { from: 'raw_data', to: 'picot', type: 'direct', label: 'README + raw dict', detail: 'picot-aims reads README.md and raw data_dictionary directly (read-only).' },
+      { from: 'raw_data', to: 'dq_dim', type: 'direct', label: 'raw .xlsx + .geojson', detail: 'dq-dimensions profiles raw workbook + raw GeoJSON boundaries read-only.' },
+
+      { from: 'picot', to: 'dq_dim', type: 'direct', label: 'aims.json', detail: 'Passes study_start, data_end, and D11 validation targets directly into dq-dimensions.' },
+      { from: 'dq_dim', to: 'dq_dflags', type: 'direct', label: 'dq_checks.json (PASS)', detail: 'Mandatory Z3 gate: dq-date-flags proves every date column & order rule carries forward.' },
+      { from: 'dq_dflags', to: 'dq_dclean', type: 'direct', label: 'date_flags + rules (PASS)', detail: 'Mandatory Z3 gate: dq-date-clean applies approved cleaning plan using date audit flags.' },
+      { from: 'dq_dclean', to: 'dq_clean', type: 'direct', label: 'cleaned_dates__clean (PASS)', detail: 'Mandatory Z3 gate: dq-data-clean merges verified <col>__clean dates by excel_row before deduplication.' },
+
+      { from: 'dq_clean', to: 'proc_data', type: 'broken', label: 'SCHEMA BREAK -> Fallback', detail: 'BLOCKED HANDOFF: cleaned_*.csv uses <col>__clean suffixes, strips PII join keys (case_name/from/to), and exports CSVs instead of multi-sheet .xlsx. Logged fallback in handoff_check.md to processed/outbreak_data_processed_2026-04-29.xlsx.' },
+      { from: 'dq_clean', to: 'human_rev', type: 'adapter', label: 'cleaned_linelist.csv (rename)', detail: 'Usable with tiny column rename (date_onset__clean -> date_onset) for independent crude_checks.R sanity checks.' },
+
+      { from: 'proc_data', to: 'case_cnt', type: 'direct', label: 'processed .xlsx', detail: 'Direct read; in-memory deduplication applied.' },
+      { from: 'proc_data', to: 'epicurve', type: 'direct', label: 'processed .xlsx', detail: 'Direct read; in-memory deduplication applied.' },
+      { from: 'proc_data', to: 'attack_rate', type: 'direct', label: 'processed .xlsx + geojson', detail: 'Direct read across linelist, population, contacts, serosurvey, alerts + areas.geojson.' },
+      { from: 'proc_data', to: 'pres_del', type: 'direct', label: 'processed .xlsx', detail: 'Direct read of onset, reporting, admission, test dates.' },
+      { from: 'proc_data', to: 'onset_out', type: 'direct', label: 'processed .xlsx', detail: 'Bundled onset_to_outcome.R reads processed workbook directly (18/18 checks ok).' },
+      { from: 'proc_data', to: 'surv_hosp', type: 'direct', label: 'processed .xlsx', detail: 'Direct read of alerts, vaccinations, facilities, linelist, population.' },
+
+      { from: 'proc_data', to: 'nowcast', type: 'direct', label: 'processed .xlsx (no "outputs/" in path)', detail: 'Direct ingestion via load_surveillance_data.R (--input path cannot contain "outputs/").' },
+      { from: 'proc_data', to: 'rt_est', type: 'adapter', label: 'prepare_rt_inputs.R -> 6 CSVs', detail: 'ADAPTER REQUIRED: rt-estimation scripts only read flat CSVs; requires in-memory dedup, contact-pair linkage, and +/-3d positivity weights.' },
+      { from: 'proc_data', to: 'forecast', type: 'direct', label: 'processed .xlsx (8 sheets)', detail: 'Direct ingestion of all 8 sheets via format-agnostic load_surveillance_data.R.' },
+      { from: 'proc_data', to: 'severity', type: 'direct', label: 'processed .xlsx (6 sheets)', detail: 'Direct ingestion via load_surveillance_data.R.' },
+      { from: 'proc_data', to: 've', type: 'direct', label: 'processed .xlsx (5 sheets)', detail: 'Direct read + in-memory dedup and post-onset vaccination reclassification.' },
+      { from: 'proc_data', to: 'sitrep', type: 'adapter', label: 'processed .xlsx + geojson (post-sanitized)', detail: 'teamb4-sitrep reads processed workbook + areas.geojson directly, bypassing Stage 1 & 3; required post-build stripping of 30 per-ward age arrays and extract date fix.' },
+
+      { from: 'forecast', to: 'severity', type: 'direct', label: '--ascertainment-file parameter_estimates.csv', detail: 'GOLD-STANDARD DIRECT HANDOFF: outbreak-severity natively consumes outbreak-forecast posterior ascertainment (rho=40.6% [28.3-54.3%]) to propagate uncertainty into IFR & IHR.' },
+      { from: 'severity', to: 've', type: 'synthesis', label: 'Hosp TND VE cross-check', detail: 'Cross-checks outbreak-severity Hospitalized TND VE (54.6% HZ-adj) vs vaccine-effectiveness ward x week Hospitalized TND VE (40.1%).' },
+
+      { from: 'attack_rate', to: 'severity', type: 'synthesis', label: 'Rogan-Gladen SAR context', detail: 'Serosurvey infection SAR (29.8%) vs clinical SAR (10.5%) independently anchors ~35% contact ascertainment.' },
+      { from: 'onset_out', to: 'severity', type: 'synthesis', label: 'Competing-risks delay check', detail: 'Independent Aalen-Johansen onset->death (12d) vs recovery (9d) corroborates outbreak-severity delays.' },
+      { from: 'pres_del', to: 'reports', type: 'synthesis', label: 'Delay fits & care pathway', detail: 'RT-MLE delay tables & admission-before-reporting ordering feed technical_report.md.' },
+      { from: 'case_cnt', to: 'reports', type: 'synthesis', label: 'Case counts & positivity', detail: 'Reconciled counts feed technical_report.md & decision_maker_brief.md.' },
+      { from: 'epicurve', to: 'reports', type: 'synthesis', label: 'Truncated epicurves', detail: '4 labeled PNG epicurves linked in technical_report.md.' },
+      { from: 'surv_hosp', to: 'reports', type: 'synthesis', label: 'Cascade, vax & bed burden', detail: 'Facility occupancy (>100% in 8 hospitals) & cascade gaps drive operational recommendations.' },
+
+      { from: 'nowcast', to: 'mod_audit', type: 'direct', label: 'outputs/ + scripts + report', detail: 'Direct 12-gate Node.js audit_modeling.mjs check (11/12 PASS; M6 EpiNow2=0d).' },
+      { from: 'forecast', to: 'mod_audit', type: 'direct', label: 'outputs/ + scripts + report', detail: 'Direct 12-gate Node.js audit_modeling.mjs check (11/12 PASS; M6 EpiNow2=0d).' },
+      { from: 'severity', to: 'mod_audit', type: 'direct', label: 'outputs/ + scripts + report', detail: 'Direct 12-gate Node.js audit_modeling.mjs check (11/11 applicable PASS, 0 FAIL).' },
+      { from: 'rt_est', to: 'human_rev', type: 'direct', label: 'rt_estimates.csv', detail: 'Direct CLI input to crude_checks.R rt --compare rt_estimates.csv.' },
+      { from: 'forecast', to: 'human_rev', type: 'adapter', label: 'daily_city_forecast.csv -> PPC', detail: 'Thin column extraction (obs_alerts_ex_val vs 95% PI) into diagnostics.R --ppc + crude projection check.' },
+      { from: 'severity', to: 'human_rev', type: 'synthesis', label: 'CFR 3.19% check', detail: 'Passed to crude_checks.R cfr --compare-value 0.0319 (confirmed within bounds).' },
+      { from: 've', to: 'uncertainty', type: 'direct', label: 'TND ORs -> E-values', detail: 'M1 TND & Hospitalized TND ORs/CIs passed directly to bias_analysis.R evalue (1.92 / 3.83).' },
+      { from: 'forecast', to: 'uncertainty', type: 'synthesis', label: 'rho & policy grid', detail: 'Ascertainment sensitivity (20%-55%) & vaccine policy scenarios cataloged in uncertainty_register.md.' },
+      { from: 'uncertainty', to: 'human_rev', type: 'direct', label: 'uncertainty_register.md', detail: 'Direct handoff into HUMAN_REVIEW.md Section 6.' },
+      { from: 'mod_audit', to: 'human_rev', type: 'direct', label: 'Audit scorecards', detail: 'Embedded in HUMAN_REVIEW.md Section 5 diagnostics.' },
+
+      { from: 'human_rev', to: 'reports', type: 'direct', label: 'HUMAN_REVIEW.md (PASS)', detail: 'Provides QA verdict, crude checks, and red flags for technical_report.md & brief.' },
+      { from: 'mod_audit', to: 'reports', type: 'synthesis', label: 'Audit summary', detail: 'Transparently logged in technical_report.md.' },
+      { from: 'forecast', to: 'reports', type: 'synthesis', label: 'Core bed surge & policy', detail: 'Drives the ONE recommended decision (5,796 peak beds vs 840 capacity; 2x vax lag finding).' },
+      { from: 'severity', to: 'reports', type: 'synthesis', label: 'Severity pyramid & age risk', detail: 'Provides CFR/CHR/HFR/IFR with 95% UIs and U-shaped age curve.' },
+      { from: 'nowcast', to: 'reports', type: 'synthesis', label: 'Delay-corrected incidence', detail: 'Prevents false-decline framing in executive brief and technical report.' },
+      { from: 've', to: 'reports', type: 'synthesis', label: 'VE & averted cases', detail: 'Separates individual protection (30-41%) from population-level timing limits.' }
+    ];
+
+    // Explicit hex palettes for both light and dark themes (zero color-mix() in SVG!)
+    const PALETTES = {
+      light: {
+        laneFill: '#f1f5f9', laneStroke: '#cbd5e1', title: '#0f172a', sub: '#475569',
+        busBg: '#ffffff', busText: '#475569',
+        status: {
+          source:    { fill: '#ede9fe', stroke: '#7c3aed', text: '#5b21b6' },
+          fallback:  { fill: '#fef3c7', stroke: '#d97706', text: '#92400e' },
+          direct:    { fill: '#dcfce7', stroke: '#16a34a', text: '#166534' },
+          adapter:   { fill: '#ffedd5', stroke: '#d97706', text: '#9a3412' },
+          broken:    { fill: '#fee2e2', stroke: '#dc2626', text: '#991b1b' },
+          synthesis: { fill: '#e0f2fe', stroke: '#0284c7', text: '#075985' }
+        }
+      },
+      dark: {
+        laneFill: '#0b1220', laneStroke: '#334155', title: '#f1f5f9', sub: '#94a3b8',
+        busBg: '#1e293b', busText: '#94a3b8',
+        status: {
+          source:    { fill: '#2e1065', stroke: '#a78bfa', text: '#ddd6fe' },
+          fallback:  { fill: '#451a03', stroke: '#fbbf24', text: '#fde68a' },
+          direct:    { fill: '#14532d', stroke: '#4ade80', text: '#bbf7d0' },
+          adapter:   { fill: '#431407', stroke: '#fb923c', text: '#fed7aa' },
+          broken:    { fill: '#450a0a', stroke: '#f87171', text: '#fecaca' },
+          synthesis: { fill: '#0c4a6e', stroke: '#38bdf8', text: '#bae6fd' }
+        }
+      }
+    };
+
+    const EDGE_STYLES = {
+      direct:    { color: '#16a34a', width: 2.1, dash: '',    marker: 'url(#arrow-direct)',    label: 'Direct Automated Handoff' },
+      adapter:   { color: '#d97706', width: 2.1, dash: '6,3', marker: 'url(#arrow-adapter)',   label: 'Adapter / Sanitization Needed' },
+      broken:    { color: '#dc2626', width: 2.8, dash: '4,3', marker: 'url(#arrow-broken)',    label: 'Broken — Fallback Required' },
+      synthesis: { color: '#2563eb', width: 1.5, dash: '2,4', marker: 'url(#arrow-synthesis)', label: 'Cross-Check / Report Synthesis' }
+    };
+
+    let currentTheme = 'light';
+    let selectedId = null;
+    let selectedType = null;
+    let activeEdgeFilter = 'all';
+
+    const nodeById = {};
+    NODES.forEach(function(n) { nodeById[n.id] = n; });
+
+    function svgEl(tag, attrs) {
+      var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+      }
+      return el;
+    }
+
+    function computeEdgePath(e) {
+      var a = nodeById[e.from];
+      var b = nodeById[e.to];
+      var aCx = a.x + a.w / 2, aCy = a.y + a.h / 2;
+      var bCx = b.x + b.w / 2, bCy = b.y + b.h / 2;
+
+      if (a.lane === b.lane) {
+        var goDown = bCy > aCy;
+        var y1 = goDown ? a.y + a.h : a.y;
+        var y2 = goDown ? b.y : b.y + b.h;
+        return 'M ' + aCx + ' ' + y1 + ' L ' + aCx + ' ' + y2;
+      }
+
+      if (e.from === 'dq_clean' && e.to === 'proc_data') {
+        var bx1 = a.x, by1 = a.y + a.h * 0.55;
+        var bx2 = b.x + b.w, by2 = b.y + b.h * 0.55;
+        var mx = (bx1 + bx2) / 2;
+        return 'M ' + bx1 + ' ' + by1 + ' C ' + mx + ' ' + by1 + ', ' + mx + ' ' + by2 + ', ' + bx2 + ' ' + by2;
+      }
+
+      if (e.from === 'proc_data' && e.to === 'sitrep') {
+        var sx1 = a.x + a.w / 2, sy1 = a.y + a.h;
+        return 'M ' + sx1 + ' ' + sy1 + ' L ' + sx1 + ' 668 L 1228 668 L 1228 216 L ' + (b.x + b.w) + ' 216';
+      }
+
+      if (e.from === 'dq_clean' && e.to === 'human_rev') {
+        return 'M ' + (a.x + a.w / 2) + ' ' + (a.y + a.h) + ' L ' + (a.x + a.w / 2) + ' 628 L 937 628 L 937 ' + (b.y + b.h);
+      }
+
+      if (e.from === 'proc_data' && b.lane === 's3') {
+        var yBus = 594 + (b.y - 74) * 0.045;
+        var px1 = a.x + a.w, py1 = a.y + a.h * 0.72;
+        var px2 = b.x, py2 = b.y + b.h * 0.5;
+        return 'M ' + px1 + ' ' + py1 + ' C ' + (px1 + 30) + ' ' + py1 + ', 395 ' + yBus + ', 618 ' + yBus + ' L 618 ' + py2 + ' L ' + px2 + ' ' + py2;
+      }
+
+      var x1 = a.x + a.w, y1 = aCy;
+      var x2 = b.x, y2 = bCy;
+      var dx = Math.max(30, (x2 - x1) * 0.48);
+      return 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' + (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+    }
+
+    function renderGraph() {
+      var pal = PALETTES[currentTheme];
+      var lanesG = document.getElementById('stage-lanes');
+      var edgesG = document.getElementById('edges-layer');
+      var nodesG = document.getElementById('nodes-layer');
+      lanesG.innerHTML = '';
+      edgesG.innerHTML = '';
+      nodesG.innerHTML = '';
+
+      // Background rect for clean standalone SVG export
+      lanesG.appendChild(svgEl('rect', {
+        x: 0, y: 0, width: 1240, height: 770,
+        fill: currentTheme === 'light' ? '#ffffff' : '#1e293b'
+      }));
+
+      LANES.forEach(function(l) {
+        lanesG.appendChild(svgEl('rect', {
+          x: l.x, y: 12, width: l.w, height: 742, rx: 10,
+          fill: pal.laneFill, stroke: pal.laneStroke, 'stroke-width': 1
+        }));
+        var t = svgEl('text', {
+          x: l.x + l.w / 2, y: 34, 'text-anchor': 'middle',
+          fill: pal.title, 'font-size': '12.5', 'font-weight': '700',
+          'font-family': '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif'
+        });
+        t.textContent = l.title;
+        lanesG.appendChild(t);
+
+        var s = svgEl('text', {
+          x: l.x + l.w / 2, y: 50, 'text-anchor': 'middle',
+          fill: pal.sub, 'font-size': '11',
+          'font-family': '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif'
+        });
+        s.textContent = l.sub;
+        lanesG.appendChild(s);
+      });
+
+      // Bottom bus callout box
+      lanesG.appendChild(svgEl('rect', {
+        x: 195, y: 696, width: 840, height: 34, rx: 6,
+        fill: pal.busBg, stroke: pal.laneStroke, 'stroke-width': 1
+      }));
+      var corrLabel = svgEl('text', {
+        x: 615, y: 717, 'text-anchor': 'middle',
+        fill: pal.busText, 'font-size': '11.5', 'font-style': 'italic',
+        'font-family': '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif'
+      });
+      corrLabel.textContent = 'Bottom bus: Fallback data flows from processed/outbreak_data_processed_2026-04-29.xlsx to Stages 3 & 4 (+ Stage 1 CSV -> crude QA)';
+      lanesG.appendChild(corrLabel);
+
+      // Edges
+      EDGES.forEach(function(e, idx) {
+        var st = EDGE_STYLES[e.type];
+        var path = svgEl('path', {
+          d: computeEdgePath(e),
+          class: 'edge-path',
+          'data-edge-idx': idx,
+          'data-edge-type': e.type,
+          stroke: st.color,
+          'stroke-width': st.width,
+          'stroke-dasharray': st.dash,
+          'marker-end': st.marker,
+          opacity: '0.82'
+        });
+        var title = svgEl('title');
+        title.textContent = nodeById[e.from].title + ' -> ' + nodeById[e.to].title + ': ' + e.label;
+        path.appendChild(title);
+        path.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          selectEdge(idx);
+        });
+        edgesG.appendChild(path);
+      });
+
+      // Nodes
+      NODES.forEach(function(n) {
+        var sc = pal.status[n.status] || pal.status.synthesis;
+        var g = svgEl('g', { class: 'node-group', 'data-node-id': n.id });
+        g.appendChild(svgEl('rect', {
+          x: n.x, y: n.y, width: n.w, height: n.h, rx: 8,
+          class: 'node-rect',
+          fill: sc.fill, stroke: sc.stroke, 'stroke-width': 1.8
+        }));
+
+        g.appendChild(svgEl('circle', {
+          cx: n.x + n.w - 11, cy: n.y + 13, r: 4,
+          fill: sc.stroke
+        }));
+
+        var fontFam = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+        var t = svgEl('text', {
+          x: n.x + 10, y: n.y + 23,
+          fill: pal.title, 'font-size': '12', 'font-weight': '700', 'font-family': fontFam
+        });
+        t.textContent = n.title;
+        g.appendChild(t);
+
+        var words = n.subtitle.split(' ');
+        var line1 = '', line2 = '';
+        words.forEach(function(w) {
+          if ((line1 + ' ' + w).trim().length <= 24) line1 = (line1 + ' ' + w).trim();
+          else line2 = (line2 + ' ' + w).trim();
+        });
+
+        var s1 = svgEl('text', { x: n.x + 10, y: n.y + 41, fill: pal.sub, 'font-size': '11', 'font-family': fontFam });
+        s1.textContent = line1;
+        g.appendChild(s1);
+        if (line2) {
+          var s2 = svgEl('text', { x: n.x + 10, y: n.y + 55, fill: pal.sub, 'font-size': '11', 'font-family': fontFam });
+          s2.textContent = line2;
+          g.appendChild(s2);
+        }
+
+        var b = svgEl('text', {
+          x: n.x + 10, y: n.y + n.h - 9,
+          fill: sc.text, 'font-size': '10.5', 'font-weight': '700', 'font-family': fontFam
+        });
+        b.textContent = n.badge;
+        g.appendChild(b);
+
+        g.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          selectNode(n.id);
+        });
+        nodesG.appendChild(g);
+      });
+
+      applyVisualState();
+    }
+
+    function applyVisualState() {
+      var nodeEls = document.querySelectorAll('.node-group');
+      var edgeEls = document.querySelectorAll('.edge-path');
+
+      if (selectedId === null) {
+        nodeEls.forEach(function(el) { el.classList.remove('dimmed', 'highlighted-node'); });
+        edgeEls.forEach(function(el) {
+          var t = el.getAttribute('data-edge-type');
+          el.classList.remove('highlighted-edge');
+          if (activeEdgeFilter !== 'all' && t !== activeEdgeFilter) el.classList.add('dimmed');
+          else el.classList.remove('dimmed');
+        });
+        return;
+      }
+
+      if (selectedType === 'node') {
+        var connectedNodes = {};
+        connectedNodes[selectedId] = true;
+        var connectedEdges = {};
+        EDGES.forEach(function(e, idx) {
+          if ((e.from === selectedId || e.to === selectedId) &&
+              (activeEdgeFilter === 'all' || e.type === activeEdgeFilter)) {
+            connectedNodes[e.from] = true;
+            connectedNodes[e.to] = true;
+            connectedEdges[idx] = true;
+          }
+        });
+        nodeEls.forEach(function(el) {
+          var nid = el.getAttribute('data-node-id');
+          el.classList.toggle('dimmed', !connectedNodes[nid]);
+          el.classList.toggle('highlighted-node', !!connectedNodes[nid]);
+        });
+        edgeEls.forEach(function(el) {
+          var idx = Number(el.getAttribute('data-edge-idx'));
+          el.classList.toggle('dimmed', !connectedEdges[idx]);
+          el.classList.toggle('highlighted-edge', !!connectedEdges[idx]);
+        });
+      } else if (selectedType === 'edge') {
+        var e = EDGES[selectedId];
+        nodeEls.forEach(function(el) {
+          var nid = el.getAttribute('data-node-id');
+          var hit = (nid === e.from || nid === e.to);
+          el.classList.toggle('dimmed', !hit);
+          el.classList.toggle('highlighted-node', hit);
+        });
+        edgeEls.forEach(function(el) {
+          var idx = Number(el.getAttribute('data-edge-idx'));
+          el.classList.toggle('dimmed', idx !== selectedId);
+          el.classList.toggle('highlighted-edge', idx === selectedId);
+        });
+      }
+    }
+
+    function badgeStyle(status) {
+      var sc = PALETTES[currentTheme].status[status] || PALETTES[currentTheme].status.synthesis;
+      return 'background:' + sc.fill + ';color:' + sc.text + ';border-color:' + sc.stroke + ';';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderOverviewInspector() {
+      document.getElementById('inspector-title').textContent = 'Pipeline Summary';
+      var b = document.getElementById('inspector-badge');
+      b.textContent = '23 Nodes · 44 Flows';
+      b.setAttribute('style', 'background:var(--surface-alt);color:var(--text-muted);border-color:var(--border);');
+      document.getElementById('inspector-body').innerHTML =
+        '<p class="muted" style="margin-top:0">Click any <strong>skill box</strong> or <strong>flow line</strong> on the graph to inspect exact inputs, outputs, and whether downstream skills can consume them directly.</p>' +
+        '<div class="box">' +
+          '<div class="sec-title" style="color:var(--success)">Seamless Direct Interoperability</div>' +
+          '<ul>' +
+            '<li><strong>Stage 1 Z3 Chain:</strong> <code>picot-aims &rarr; dq-dimensions &rarr; dq-date-flags &rarr; dq-date-clean &rarr; dq-data-clean</code> passes hard Z3 gates verbatim (5/5 PASS).</li>' +
+            '<li><strong>Stage 3 Core Hub:</strong> <code>outbreak-forecast</code> &rarr; <code>outbreak-severity</code> (<code>--ascertainment-file parameter_estimates.csv</code>) propagates posterior &rho; directly into IFR &amp; IHR.</li>' +
+            '<li><strong>Automated QA:</strong> <code>outbreak-*</code> &rarr; <code>modeling-audit</code> (Node.js) and <code>rt-estimation</code> &rarr; <code>human-review-report</code>.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="box">' +
+          '<div class="sec-title" style="color:var(--error)">Primary Interoperability Break</div>' +
+          '<p class="muted" style="margin:4px 0 0"><code>dq-data-clean</code> outputs PII-stripped CSVs with <code>&lt;col&gt;__clean</code> date suffixes. Stages 2–4 expect canonical un-suffixed dates &amp; in-memory name linkage in a multi-sheet <code>.xlsx</code>, forcing a logged fallback to <code>processed/outbreak_data_processed_2026-04-29.xlsx</code>.</p>' +
+        '</div>' +
+        '<div class="box">' +
+          '<div class="sec-title" style="color:var(--warning)">Adapters &amp; Sanitization Needed</div>' +
+          '<ul>' +
+            '<li><code>rt-estimation</code>: needed PII-free CSV extractor (<code>prepare_rt_inputs.R</code>).</li>' +
+            '<li><code>teamb4-sitrep</code>: isolated from Stage 3 models; needed post-build stripping of 30 per-ward age arrays &amp; extract date fix.</li>' +
+            '<li><code>human-review-report</code>: thin column adapter for Stage 1 CSV &amp; SEIRV PPC input.</li>' +
+          '</ul>' +
+        '</div>';
+    }
+
+    function selectNode(id) {
+      selectedId = id;
+      selectedType = 'node';
+      var n = nodeById[id];
+      var incoming = EDGES.filter(function(e) { return e.to === id; });
+      var outgoing = EDGES.filter(function(e) { return e.from === id; });
+
+      document.getElementById('inspector-title').textContent = n.title;
+      var badgeEl = document.getElementById('inspector-badge');
+      badgeEl.textContent = n.badge;
+      badgeEl.setAttribute('style', badgeStyle(n.status));
+
+      function listHtml(arr) {
+        return '<ul>' + arr.map(function(x) { return '<li class="muted">' + escapeHtml(x) + '</li>'; }).join('') + '</ul>';
+      }
+
+      function edgeListHtml(arr, dir) {
+        if (!arr.length) return '<p class="muted" style="margin:4px 0;font-style:italic">None</p>';
+        return '<ul>' + arr.map(function(e) {
+          var peer = nodeById[dir === 'in' ? e.from : e.to];
+          var st = EDGE_STYLES[e.type];
+          return '<li class="edge-item">' +
+            '<div class="edge-item-top">' +
+              '<span>' + (dir === 'in' ? '&larr; ' : '&rarr; ') + escapeHtml(peer.title) + '</span>' +
+              '<span style="font-size:11px;color:' + st.color + '">' + escapeHtml(st.label) + '</span>' +
+            '</div>' +
+            '<div class="muted" style="margin-top:2px;font-size:11.5px">' + escapeHtml(e.label) + '</div>' +
+          '</li>';
+        }).join('') + '</ul>';
+      }
+
+      document.getElementById('inspector-body').innerHTML =
+        '<div class="sec-title">Inputs Consumed</div>' + listHtml(n.inputs) +
+        '<div class="sec-title">Outputs Produced</div>' + listHtml(n.outputs) +
+        '<div class="box"><div class="sec-title" style="margin-top:0">Downstream Usability Verdict</div><p class="muted" style="margin:4px 0 0">' + escapeHtml(n.usability) + '</p></div>' +
+        '<div class="sec-title">Empirical Notes</div><p class="muted" style="margin:4px 0 0">' + escapeHtml(n.notes) + '</p>' +
+        '<div class="sec-title">Upstream Flows (' + incoming.length + ')</div>' + edgeListHtml(incoming, 'in') +
+        '<div class="sec-title">Downstream Flows (' + outgoing.length + ')</div>' + edgeListHtml(outgoing, 'out');
+
+      applyVisualState();
+    }
+
+    function selectEdge(idx) {
+      selectedId = idx;
+      selectedType = 'edge';
+      var e = EDGES[idx];
+      var st = EDGE_STYLES[e.type];
+      var a = nodeById[e.from], b = nodeById[e.to];
+
+      document.getElementById('inspector-title').textContent = a.title + ' → ' + b.title;
+      var badgeEl = document.getElementById('inspector-badge');
+      badgeEl.textContent = st.label;
+      badgeEl.setAttribute('style', 'color:' + st.color + ';border-color:' + st.color + ';background:var(--surface-alt);');
+
+      document.getElementById('inspector-body').innerHTML =
+        '<div class="box">' +
+          '<div class="sec-title" style="margin-top:0">Artifact / Data Passed</div>' +
+          '<p style="margin:4px 0 10px"><code>' + escapeHtml(e.label) + '</code></p>' +
+          '<div class="sec-title">Interoperability Assessment</div>' +
+          '<p class="muted" style="margin:4px 0 0">' + escapeHtml(e.detail) + '</p>' +
+        '</div>' +
+        '<div class="btn-group" style="margin-top:12px">' +
+          '<button class="btn subtle" onclick="selectNode(\'' + a.id + '\')">Inspect ' + escapeHtml(a.title) + '</button>' +
+          '<button class="btn subtle" onclick="selectNode(\'' + b.id + '\')">Inspect ' + escapeHtml(b.title) + '</button>' +
+        '</div>';
+
+      applyVisualState();
+    }
+
+    function clearSelection() {
+      selectedId = null;
+      selectedType = null;
+      renderOverviewInspector();
+      applyVisualState();
+    }
+
+    function setEdgeFilter(type) {
+      activeEdgeFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === type);
+      });
+      applyVisualState();
+    }
+
+    function setView(v) {
+      ['graph', 'matrix', 'gaps'].forEach(function(k) {
+        document.getElementById('view-' + k).classList.toggle('hidden', k !== v);
+        document.getElementById('btn-view-' + k).classList.toggle('active', k === v);
+      });
+      document.getElementById('graph-filters').classList.toggle('hidden', v !== 'graph');
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      document.getElementById('theme-toggle').textContent = currentTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+      renderGraph();
+      renderMatrix();
+      if (selectedId === null) renderOverviewInspector();
+      else if (selectedType === 'node') selectNode(selectedId);
+      else selectEdge(selectedId);
+    }
+
+    function downloadSvg() {
+      var svg = document.getElementById('pipeline-svg');
+      var clone = svg.cloneNode(true);
+      clone.querySelectorAll('.dimmed').forEach(function(el) { el.classList.remove('dimmed'); });
+      var xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+      var blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'scenario_b_pipeline_interoperability.svg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderMatrix() {
+      var laneName = {};
+      LANES.forEach(function(l) { laneName[l.id] = l.title; });
+      var tbody = document.getElementById('matrix-tbody');
+      tbody.innerHTML = NODES.map(function(n) {
+        return '<tr onclick="setView(\'graph\'); selectNode(\'' + n.id + '\')">' +
+          '<td class="muted" style="white-space:nowrap;font-weight:600">' + escapeHtml(laneName[n.lane]) + '</td>' +
+          '<td style="white-space:nowrap;font-weight:700">' + escapeHtml(n.title) + '</td>' +
+          '<td class="muted">' + escapeHtml(n.inputs.join('; ')) + '</td>' +
+          '<td class="muted">' + escapeHtml(n.outputs.join('; ')) + '</td>' +
+          '<td style="white-space:nowrap"><span class="badge" style="' + badgeStyle(n.status) + '">' + escapeHtml(n.badge) + '</span></td>' +
+          '<td class="muted">' + escapeHtml(n.usability) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    document.getElementById('pipeline-svg').addEventListener('click', clearSelection);
+    renderGraph();
+    renderMatrix();
+    renderOverviewInspector();
+  </script>
+</body>
+</html>

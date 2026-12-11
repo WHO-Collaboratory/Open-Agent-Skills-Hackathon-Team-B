@@ -5,9 +5,9 @@ description: Dump and publish outputs from any outbreak analytical skill (foreca
 
 # Wiki Publisher
 
-Publish verified outputs from any analytical skill—markdown reports, figures (`.png`/`.svg`/`.pdf`), and aggregate CSV tables—into an Azure DevOps–style markdown wiki (`Documentation/` by default, or any `--wiki-root`), keep parent hub pages, `.order` files, `Home.md`, and `Skill/Available-Skills.md` synchronized, and verify the entire wiki against 10 objective pass/fail criteria.
+Publish verified outputs from any analytical skill—markdown reports, figures (`.png`/`.svg`/`.pdf`), and aggregate CSV tables—into an Azure DevOps–style markdown wiki (`Documentation/` by default, or any `--wiki-root`), keep parent hub pages, `.order` files, `Home.md`, and `Skill/Available-Skills.md` synchronized, and verify the entire wiki against 12 objective pass/fail criteria.
 
-This skill forms a **separate publishing layer** from analytical skills (`outbreak-forecast`, `outbreak-severity`, etc.): analytical skills remain standalone and focused on scientific rigor, while `wiki-publisher` owns all wiki conventions, attachment routing, LaTeX-to-Unicode sanitization, PII gating, and link validation.
+This skill forms a **separate publishing layer** from analytical skills (`nowcasting`, `rt-estimation`, `forecasting`, `severity-estimation`, `intervention-effectiveness`, etc.): analytical skills remain standalone and focused on scientific rigor, while `wiki-publisher` owns all wiki conventions, attachment routing, LaTeX-to-Unicode sanitization, PII gating, and link validation.
 
 ---
 
@@ -44,7 +44,7 @@ node .agents/skills/wiki-publisher/scripts/publish_to_wiki.mjs \
   --title "Outbreak Forecast (4-Week Projection)" \
   --source-dir forecast_4weeks \
   --report forecast_4weeks/forecast_report_2026-04-29.md \
-  --skill outbreak-forecast \
+  --skill forecasting \
   --status "Completed" \
   --cutoff 2026-04-28 \
   --summary "One-line headline summary for the parent hub table."
@@ -100,3 +100,10 @@ Optional: pass `--pii-wordlist /tmp/pii_sample.txt` (newline-delimited names/IDs
 | **W10** | **Viewer Tree, Mermaid & Skill Sync** | Sidebar tree builds cleanly (identical logic to `_viewer/server.mjs`), every Mermaid block has balanced delimiters and a valid diagram header, and `Skill/Available-Skills.md` lists every skill folder in `--skills-dir`. |
 | **W11** | **Zero Placeholders / NaN / Inf Leaks** | Managed wiki pages contain zero unresolved `{{...}}` placeholders, `TODO`/`TBD` markers, or `NaN`/`Inf` cells in markdown tables. |
 | **W12** | **Benchmark Coverage & Idempotency** | Every published analysis page documents baseline/naive comparisons (auto-rendering `forecast_benchmarks.csv` / `severity_benchmarks.csv` if not already in the report) and has zero duplicate H2 headings. |
+
+## Assumptions Checklist
+Before finalizing any wiki sync or publication, verify:
+- [ ] **PII pre-flight coverage (`origin: Operational`)**: Hard PII header scan covers all exported CSVs and markdown pages; pass `--pii-wordlist` for literal token verification on sensitive releases (`handling: Sensitivity`).
+- [ ] **LaTeX-to-Unicode fidelity (`origin: Analyst choice`)**: Inline `$...$` expressions outside code blocks convert cleanly without altering numerical values or formulas (`handling: Sensitivity`).
+- [ ] **Idempotent hub & `.order` sync (`origin: Operational`)**: `<!-- wiki-publisher:start/end -->` markers and `.order` files remain duplicate-free across repeated runs (`handling: Sensitivity`).
+- [ ] **Live skills catalogue parity (`origin: Data-dictated`)**: `Skill/Available-Skills.md` and `_tools/wiki_registry.json` reflect every folder in `.agents/skills/` and pass `check_wiki.mjs` Gate `W10` (`handling: Sensitivity`).

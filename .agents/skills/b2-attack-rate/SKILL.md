@@ -142,3 +142,12 @@ Save all deliverables in an output folder (default: `outputs/attack_rates/`):
 - **Rogan, W. J., & Gladen, B.** (1978). Estimating prevalence from the results of a screening test. *American Journal of Epidemiology*, 107(1), 71–76. *(Rogan-Gladen estimator adjusting apparent seropositivity for imperfect assay sensitivity and specificity.)*
 - **Láng, Z., & Reiczigel, J.** (2014). Confidence limits for prevalence of disease adjusted for estimated sensitivity and specificity. *Preventive Veterinary Medicine*, 113(1), 13–22. *(Confidence limits accounting for diagnostic test validation uncertainty in Rogan-Gladen estimates.)*
 - **Efron, B., & Tibshirani, R. J.** (1993). *An Introduction to the Bootstrap*. Chapman & Hall/CRC. *(Non-parametric bootstrap percentile confidence intervals for transformed prevalence estimators.)*
+
+
+## Assumptions Checklist
+Record all attack-rate assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) alongside outputs and verify:
+- [ ] **Closed static census denominators (`origin: Data-dictated`)**: Population denominators assume negligible migration, births, or non-outbreak deaths during the wave (`handling: Limitation`).
+- [ ] **Uniform surveillance ascertainment (`origin: Data-dictated`)**: Geographic comparisons assume equal alert investigation and testing across areas (flag where investigation rates vary) (`handling: Bias-Analysis`).
+- [ ] **Right-censoring of pending cases & contacts (`origin: Data-dictated`)**: Pending suspected cases and contacts still under follow-up bias crude AR/SAR downward (`handling: Sensitivity`).
+- [ ] **Age-standardization weights & immune lag (`origin: Analyst choice`)**: Direct standardization weights and pre-contact vaccination lag (`>= 14d`) stated; naive vaccinated vs unvaccinated ARs are **never** interpreted as causal VE (use `intervention-effectiveness`) (`handling: Bias-Analysis`).
+- [ ] **Rogan–Gladen assay Se/Sp & name linkage (`origin: Literature/External`)**: Assay Se/Sp have documented provenance (zero invented defaults); name-based contact linkage homonym/typo risk noted (`handling: Sensitivity`).

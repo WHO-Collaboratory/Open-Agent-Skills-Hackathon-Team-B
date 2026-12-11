@@ -47,9 +47,9 @@ Never silently guess when **any** of the following occurs. Stop, present the opt
 5. **Post-normalisation collisions:** Two source columns normalise to the same `target_column` (e.g. `Ward` and `ward`, or `Date` and `date_`).
 6. **Non-data / metadata / reference sheets:** When an extract contains sheets such as `data_dictionary.csv`, `readme.csv`, or reference tables (`facilities.csv`, `population.csv`, `mobility.csv`), ask whether metadata sheets should be skipped or mapped, and confirm `dataset_role` (`transactional` vs `reference` vs `metadata`).
 7. **Multiple extract subfolders or existing config drift:**
-   - If `extracted_files/` has multiple dated folders, ask which extract to map.
-   - If a config already exists in `file_mappings/` and the new CSV has added, removed, or renamed columns, show the diff and ask how to update the config before overwriting.
-8. **Unclear file format or folder layout:** Default to JSON in `file_mappings/<dataset_name>.json`. If the user asks for YAML without `PyYAML` installed, or if multiple workbooks contain sheets with the same name (e.g. two workbooks both have `linelist.csv`), ask how to namespace the files.
+   - If `outputs/02_extract/` has multiple dated folders, ask which extract to map.
+   - If a config already exists in `outputs/03_mapping/` and the new CSV has added, removed, or renamed columns, show the diff and ask how to update the config before overwriting.
+8. **Unclear file format or folder layout:** Default to JSON in `outputs/03_mapping/<dataset_name>.json`. If the user asks for YAML without `PyYAML` installed, or if multiple workbooks contain sheets with the same name (e.g. two workbooks both have `linelist.csv`), ask how to namespace the files.
 9. **Uncertain PII status:** If a column might contain personal data (e.g. free-text notes, partial identifiers, phone numbers, addresses), ask the user to confirm `contains_pii`.
 
 ## 4. How to ask the user

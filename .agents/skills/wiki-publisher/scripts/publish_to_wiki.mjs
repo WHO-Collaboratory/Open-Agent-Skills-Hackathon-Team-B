@@ -247,18 +247,22 @@ function upsertHubPage(wikiRoot, section, entry) {
       '',
       '## How Analytical Skills Populate This Section',
       '',
-      'Analytical skills (`outbreak-forecast`, `outbreak-severity`, and future domain skills) remain standalone and repo-agnostic. The separate `wiki-publisher` skill handles wiki formatting, `.attachments/` routing, `.order` maintenance, PII gating, and 10-criterion link verification.',
+      'Analytical skills (`nowcasting`, `rt-estimation`, `forecasting`, `severity-estimation`, `intervention-effectiveness`, and other domain skills) remain standalone and repo-agnostic. The separate `wiki-publisher` skill handles wiki formatting, `.attachments/` routing, `.order` maintenance, PII gating, and 12-criterion link verification.',
       '',
       '::: mermaid',
       'flowchart LR',
-      '  D["Processed Surveillance Data"] --> F["outbreak-forecast"]',
-      '  D --> S["outbreak-severity"]',
-      '  D --> O["Future Domain Skills"]',
-      '  F --> P["wiki-publisher skill"]',
+      '  D["Processed Surveillance Data"] --> N["nowcasting"]',
+      '  D --> R["rt-estimation"]',
+      '  D --> F["forecasting"]',
+      '  D --> S["severity-estimation"]',
+      '  D --> I["intervention-effectiveness"]',
+      '  N --> P["wiki-publisher skill"]',
+      '  R --> P',
+      '  F --> P',
       '  S --> P',
-      '  O --> P',
+      '  I --> P',
       `  P --> W["Living Wiki (${secTitle} + .attachments/)"]`,
-      '  P --> V["check_wiki.mjs (10/10 Gates)"]',
+      '  P --> V["check_wiki.mjs (12/12 Gates)"]',
       ':::',
       '',
     ].join('\n');
@@ -503,7 +507,10 @@ function publishAnalysis(args) {
         `> [!IMPORTANT]\n> **${parsed.rows.length} explicit modeling assumptions logged** (${nRev} flagged \`Requires-Human-Review\`). Full machine-readable register: [modeling_assumptions.csv](${attachRel}/modeling_assumptions.csv)`,
         ''
       );
-      extraLines.push(...renderTable(parsed, ['assumption_id', 'domain', 'assumption', 'value_or_spec', 'basis', 'status']), '');
+      const colsToShow = parsed.hdr.includes('origin') && parsed.hdr.includes('handling')
+        ? ['assumption_id', 'domain', 'origin', 'assumption', 'value_or_spec', 'handling', 'status']
+        : ['assumption_id', 'domain', 'assumption', 'value_or_spec', 'basis', 'status'];
+      extraLines.push(...renderTable(parsed, colsToShow), '');
     }
   }
   if (copiedCsvs.includes('modeling_audit_summary.csv') && !md.includes('modeling_audit_summary.csv')) {
@@ -655,7 +662,8 @@ function syncSkills(args) {
   const fmtList = (arr) => (arr.length ? arr.map((x) => `\`${x}\``).join(', ') : '—');
   const skillRow = (s) => {
     const shortDesc = s.description.length > 180 ? s.description.slice(0, 177) + '...' : s.description;
-    return `| \`${s.name}\` | ${shortDesc} | ${fmtList(s.scripts)} | ${fmtList([...s.refs, ...s.assets])} |`;
+    const label = s.name && s.name !== s.folder ? `\`${s.folder}\` (YAML: \`${s.name}\`)` : `\`${s.folder}\``;
+    return `| ${label} | ${shortDesc} | ${fmtList(s.scripts)} | ${fmtList([...s.refs, ...s.assets])} |`;
   };
 
   const md = [
@@ -672,12 +680,13 @@ function syncSkills(args) {
     '',
     '::: mermaid',
     'flowchart LR',
-    '  subgraph Analytical["Analytical & Audit Skills Layer"]',
-    '    N["outbreak-nowcast<br/>(12/12 criteria)"]',
-    '    F["outbreak-forecast<br/>(12/12 criteria)"]',
-    '    S["outbreak-severity<br/>(12/12 criteria)"]',
-    '    M["modeling-audit<br/>(12/12 integrity gates)"]',
-    '    X["Future Domain Skills<br/>(e.g. sitrep)"]',
+    '  subgraph Analytical["Canonical Domain 3 & QA Skills Layer"]',
+    '    N["nowcasting<br/>(12/12 criteria)"]',
+    '    RT["rt-estimation<br/>(single source of Rt)"]',
+    '    F["forecasting<br/>(12/12 criteria)"]',
+    '    S["severity-estimation<br/>(12/12 criteria)"]',
+    '    IE["intervention-effectiveness<br/>(Track A VE + Track B NPIs)"]',
+    '    M["modeling-audit (M1-M12)<br/>+ human-review-report"]',
     '  end',
     '  subgraph Publishing["Wiki Publishing & Registration Layer"]',
     '    W["wiki-publisher<br/>(publish_to_wiki.mjs + check_wiki.mjs)"]',
@@ -687,11 +696,16 @@ function syncSkills(args) {
     '    C["Skill/Available-Skills.md"]',
     '    R["_tools/wiki_registry.json"]',
     '  end',
-    '  N --> M',
+    '  N --> RT',
+    '  RT --> IE',
+    '  N --> F',
+    '  RT --> F',
+    '  S --> F',
+    '  IE --> F',
     '  F --> M',
     '  S --> M',
+    '  IE --> M',
     '  M --> W',
-    '  X --> W',
     '  W --> A',
     '  W --> C',
     '  W --> R',

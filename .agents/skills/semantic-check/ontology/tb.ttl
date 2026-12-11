@@ -1,0 +1,66 @@
+@prefix tb:     <https://w3id.org/teamb-pipeline#> .
+@prefix schema: <http://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# tb.ttl: the small ontology of the Team B pipeline's semantic layer (OWL 2 RL profile).
+# It reuses schema.org, PROV-O and Dublin Core and adds a term only where none fits.
+# Namespace not yet published (w3id redirect to be registered).
+# Inference does three jobs here: it CLASSIFIES (a categorical or personal-data variable,
+# from its declared type), it CLOSES relations (a table's variables; lineage is transitive),
+# and it EXPOSES contradictions (one activity cannot be both a stage run and a gate run).
+
+<https://w3id.org/teamb-pipeline> a owl:Ontology ;
+    rdfs:label "Team B pipeline ontology" ;
+    owl:versionInfo "1.0" .
+
+# ---- data dictionary
+tb:Table a owl:Class ; rdfs:subClassOf schema:Dataset ; rdfs:label "table (a sheet or a CSV)" .
+tb:Variable a owl:Class ; rdfs:subClassOf schema:PropertyValue ; rdfs:label "column of a table" .
+tb:inTable a owl:ObjectProperty ; rdfs:label "column of" .
+tb:hasVariable a owl:ObjectProperty ; owl:inverseOf tb:inTable .
+tb:valueType a owl:DatatypeProperty ; rdfs:label "declared type (mapping config: inferred_type)" .
+tb:containsPersonalData a owl:DatatypeProperty .
+tb:domainFrom a owl:DatatypeProperty ; rdfs:label "reference list or code list the values come from" .
+
+tb:CategoricalVariable a owl:Class ; rdfs:subClassOf tb:Variable ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty tb:valueType ; owl:hasValue "categorical" ] .
+tb:PersonalDataVariable a owl:Class ; rdfs:subClassOf tb:Variable ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty tb:containsPersonalData ; owl:hasValue true ] .
+
+# ---- aims (PICOT)
+tb:Aim a owl:Class ; rdfs:subClassOf schema:Thing .
+tb:Requirement a owl:Class .
+tb:PicotElement a owl:Class .
+tb:Population   a owl:Class ; rdfs:subClassOf tb:PicotElement .
+tb:Intervention a owl:Class ; rdfs:subClassOf tb:PicotElement .
+tb:Comparison   a owl:Class ; rdfs:subClassOf tb:PicotElement .
+tb:Outcome      a owl:Class ; rdfs:subClassOf tb:PicotElement .
+tb:TimeFrame    a owl:Class ; rdfs:subClassOf tb:PicotElement .
+[] a owl:AllDisjointClasses ; owl:members ( tb:Population tb:Intervention tb:Comparison tb:Outcome tb:TimeFrame ) .
+tb:NotApplicable a owl:Class ; rdfs:label "PICOT element marked not applicable, with a reason" .
+tb:boundTo a owl:ObjectProperty ; rdfs:label "operationalised by a column" .
+tb:servedBy a owl:ObjectProperty .
+tb:serves a owl:ObjectProperty ; owl:inverseOf tb:servedBy .
+
+# ---- provenance of a run
+tb:StageRun a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "a skill producing a stage's outputs" .
+tb:GateRun  a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "the harness checking a stage" .
+tb:Approval a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "a person approving a checkpoint" .
+[] a owl:AllDisjointClasses ; owl:members ( tb:StageRun tb:GateRun tb:Approval ) .
+tb:CheckpointRun a owl:Class ; rdfs:subClassOf tb:StageRun .
+tb:StageOutput a owl:Class ; rdfs:subClassOf prov:Entity .
+tb:PublishedOutput a owl:Class ; rdfs:subClassOf tb:StageOutput ; rdfs:label "output of the stage that publishes the dataset" .
+tb:InputFile a owl:Class ; rdfs:subClassOf prov:Entity .
+[] a owl:AllDisjointClasses ; owl:members ( tb:StageOutput tb:InputFile ) .
+tb:dependsOn a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:label "depends (directly or not) on" .
+tb:checkedBy a owl:ObjectProperty .
+tb:approvedBy a owl:ObjectProperty .
+tb:passedValidator a owl:DatatypeProperty .
+tb:passedFormal a owl:DatatypeProperty .
+tb:digestMatches a owl:DatatypeProperty .
+tb:sha256 a owl:DatatypeProperty .
+tb:publishedAs a owl:ObjectProperty ; rdfs:label "a stage run's CreateAction in the RO-Crate" .
+tb:vacuousAllowed a owl:AnnotationProperty .

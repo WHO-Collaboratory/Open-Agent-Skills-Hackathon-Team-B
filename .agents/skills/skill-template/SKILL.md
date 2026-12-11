@@ -28,6 +28,13 @@ description: Starter structure for authoring a new hackathon agent skill.
 ## Success criteria
 - Three to five checks that can be made from the outputs
 
+## Assumptions Checklist
+Every analytical or pipeline skill MUST log its explicit assumptions (using the unified 12-column register `outputs/modeling_assumptions.csv` + `modeling_assumptions.md` for quantitative/modelling skills: `assumption_id, domain, origin, assumption, value_or_spec, basis, alternatives_considered, handling, sensitivity_or_check, impact_if_violated, reviewer_check, status`) and include tailored verification checkboxes:
+- [ ] **Data & input provenance (`origin: Data-dictated`)**: Input schema, cut-off date, and exclusions verified (`handling: Sensitivity`).
+- [ ] **Methodological & analyst choices (`origin: Analyst choice`)**: Key thresholds, priors, and structural assumptions documented with alternatives (`handling: Sensitivity`).
+- [ ] **External parameters & uncertainty (`origin: Literature/External`)**: Sourced parameters propagated with uncertainty rather than plugged in silently (`handling: Propagate`).
+- [ ] **Privacy & downstream boundaries (`origin: Operational`)**: Zero PII leakage and clean delegation to other canonical skills (`handling: Limitation`).
+
 ## Limitations and human review
 - Known limits and assumptions
 - What a person must check before the output is used

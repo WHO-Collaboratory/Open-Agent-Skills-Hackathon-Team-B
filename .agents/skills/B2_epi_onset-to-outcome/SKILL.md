@@ -263,3 +263,11 @@ Check these by hand, because the script does not:
   not merged, ambiguous matches and conflicting duplicates in `data_quality_log.csv`.
 - Before the results are used, check the censor date, the label mapping, any
   date-format assumption, and whether excluded records differ from analysed records.
+
+
+## Assumptions Checklist
+Record all onset-to-outcome assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `checks_summary.csv` / report and verify:
+- [ ] **Non-informative censoring & competing risks (`origin: Analyst choice`)**: Pending records truly represent ongoing follow-up rather than stopped reporting or blanked outcomes; for IPW blanking-adjusted CFR, use `severity-estimation` (`handling: Bias-Analysis`).
+- [ ] **Stationary delay distribution (`origin: Data-dictated`)**: Onset-to-death and onset-to-recovery distributions assumed constant across early vs recent cohorts (`handling: Sensitivity`).
+- [ ] **Day-level interval censoring & `max-delay` cutoff (`origin: Analyst choice`)**: Same-day events coded as day 0; plausibility cutoff (`max-delay = 90d`) and tail unidentifiability beyond $\tau$ documented (`handling: Sensitivity`).
+- [ ] **Anomaly sensitivity bounds (`origin: Data-dictated`)**: Unit-level recording dropout, outcome-date heaping, and date transpositions bounded via `sensitivity_analyses.csv` (`handling: Sensitivity`).

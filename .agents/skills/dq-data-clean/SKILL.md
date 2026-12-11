@@ -7,8 +7,8 @@ description: Dataset-agnostic full data-cleaning skill that cleans all remaining
 
 ## Prerequisites (hard gate — must pass before running)
 This skill **must not run** until the required upstream Domain 1 skills have completed and passed Z3 on the same raw workbook:
-1. **`dq-dimensions`** (typically `outputs/02_quality/`): `dq_checks.json`, `dq_findings.csv`, `dq_profile.md`, and `dq_z3_report.json` with `"result": "PASS"`.
-2. **`dq-date-clean`** (typically `outputs/04_clean_dates/`, required whenever `dq_checks.json` contains any `kind: "date"` column): `date_cleaning_manifest.json`, `cleaned_dates_<sheet>.csv`, `date_cleaning_report.md`, and `date_clean_z3_report.json` with `"result": "PASS"`.
+1. **`dq-dimensions`** (typically `outputs/04_quality/`): `dq_checks.json`, `dq_findings.csv`, `dq_profile.md`, and `dq_z3_report.json` with `"result": "PASS"`.
+2. **`dq-date-clean`** (typically `outputs/06_clean_dates/`, required whenever `dq_checks.json` contains any `kind: "date"` column): `date_cleaning_manifest.json`, `cleaned_dates_<sheet>.csv`, `date_cleaning_report.md`, and `date_clean_z3_report.json` with `"result": "PASS"`.
 3. **`picot-aims`** (optional, typically `outputs/01_aims/aims.json`): when present, pull `validation_target` figures from `aims.json` (and D11 checks in `dq_checks.json`) to reconcile the cleaned tables against the briefing.
 
 Both `scripts/run_data_clean.py` and `scripts/check_data_clean.py` enforce these gates programmatically and in Z3. If `dq-dimensions` or `dq-date-clean` has not passed yet, **stop and run the missing upstream skill(s) first**.
@@ -32,8 +32,8 @@ Both `scripts/run_data_clean.py` and `scripts/check_data_clean.py` enforce these
 
 ## Instructions
 
-Work through the steps in order. After each step tell the user in two or three lines what it found or produced. Write everything to `outputs/05_clean_data/`.
-**Never modify the raw workbook or any raw input file**: all outputs are written into new files under `outputs/05_clean_data/`.
+Work through the steps in order. After each step tell the user in two or three lines what it found or produced. Write everything to `outputs/07_clean_data/`.
+**Never modify the raw workbook or any raw input file**: all outputs are written into new files under `outputs/07_clean_data/`.
 **Never impute missing values**: blanks stay blank unless recovered from a verified duplicate copy of the exact same record during deduplication.
 **Never assume sheet names, column names, labels, or counts from another dataset**: derive every rule directly from the current dataset's `dq_checks.json`, `dq_findings.csv`, `date_cleaning_manifest.json`, and `aims.json`.
 **Never export personal data (D12)**: identifying columns (`id`, `name`, or marked `identifying`) are processed strictly in memory and stripped from every exported CSV (replaced by `record_uid`, `source_excel_rows`, and optional sequential `link_key_groups` tokens).
@@ -49,7 +49,7 @@ Work through the steps in order. After each step tell the user in two or three l
    - **D07 / D08 Consistency**: geographic/hierarchy pairs and cross-sheet link keys.
    - **D11 Validation targets**: briefing record counts, class counts, deaths, or population totals to reconcile after cleaning.
    - If any ambiguous question from `dq_profile.md` has not yet been settled by the user (e.g. an uncertain synonym or conflicting ID rule), ask before finalizing the plan.
-3. **Author `outputs/05_clean_data/data_cleaning_plan.json`** following `references/cleaning_plan_schema.md`:
+3. **Author `outputs/07_clean_data/data_cleaning_plan.json`** following `references/cleaning_plan_schema.md`:
    - Set `"policy": "clean_into_new_files_only"`, `"allow_imputation": false`, `"drop_identifying_columns": true`, and link `dq_dir`, `clean_dates_dir`, and optional `aims_json`.
    - Order `actions` cleanly so value standardization completes **before** deduplication:
      1. `merge_clean_dates` (brings in Z3-verified `<col>__clean` columns from `dq-date-clean`)
@@ -65,19 +65,19 @@ Work through the steps in order. After each step tell the user in two or three l
    - Provide a clear, specific `reason` on **every** action.
 4. **Run the full data cleaning engine:**
    ```
-   python .agents/skills/dq-data-clean/scripts/run_data_clean.py --plan outputs/05_clean_data/data_cleaning_plan.json --outdir outputs/05_clean_data
+   python .agents/skills/dq-data-clean/scripts/run_data_clean.py --plan outputs/07_clean_data/data_cleaning_plan.json --outdir outputs/07_clean_data
    ```
    Review `data_cleaning_manifest.json`, `dedup_merge_log.csv`, and `data_unresolved_log.csv`. Check that validation targets reconcile closely and conflicting duplicate keys were preserved rather than force-merged.
 5. **Run the Z3 formal verification:**
    ```
-   python .agents/skills/dq-data-clean/scripts/check_data_clean.py --plan outputs/05_clean_data/data_cleaning_plan.json --outdir outputs/05_clean_data
+   python .agents/skills/dq-data-clean/scripts/check_data_clean.py --plan outputs/07_clean_data/data_cleaning_plan.json --outdir outputs/07_clean_data
    ```
-   - **PASS (exit 0)**: `outputs/05_clean_data/data_cleaning_report.md`, `data_cleaning_plan.smt2`, and `data_clean_z3_report.json` are written. Go to step 6.
+   - **PASS (exit 0)**: `outputs/07_clean_data/data_cleaning_report.md`, `data_cleaning_plan.smt2`, and `data_clean_z3_report.json` are written. Go to step 6.
    - **FAIL (exit 1)**: every violated rule is listed and any stale `data_cleaning_report.md` is removed. Fix `data_cleaning_plan.json` (or missing upstream prerequisites), re-run step 4, then step 5. Never pass by disabling checks or editing the scripts. After three failed runs, stop and report the broken rules.
 6. **Report to the user.** Summarise: upstream prerequisite pass confirmations, sheets cleaned and row conservation (`rows_before -> rows_after`, duplicates merged, blanks recovered by deduplication), cell changes by rule and why, briefing validation-target reconciliation, remaining unresolved items, confirmation of raw workbook immutability and zero PII in outputs, and Z3 PASS status. Never write `data_cleaning_report.md` by hand.
 
 ## Outputs
-All in `outputs/05_clean_data/`:
+All in `outputs/07_clean_data/`:
 - `data_cleaning_plan.json`: formal specification of every approved cleaning action, link-key group, validation target, and `not_cleaned` rationale.
 - `cleaned_<sheet>.csv`: one PII-free, analysis-ready CSV per data sheet keyed by `record_uid` and `source_excel_rows`, with cleaned date columns labeled `<col>__clean`, standardized non-date columns, and optional opaque `__link_token` columns.
 - `data_change_log.csv`: cell-level audit log of every value standardized/cleaned (`sheet`, `excel_row`, `column`, `old_value`, `new_value`, `action`, `rule_id`, `reason`; identifying values redacted to `[REDACTED_PII:<shape>]`).
@@ -98,3 +98,11 @@ All in `outputs/05_clean_data/`:
 - Staged deduplication uses deterministic non-conflicting matching and optional bounded fuzzy name matching within blocking keys; borderline pairs where both identifier and name are missing or where fields conflict are left unmerged in `data_unresolved_log.csv` for human inspection.
 - Complementary blank recovery fills a blank cell only from a verified duplicate copy of the same record—true single-record missingness remains blank and must be reported by downstream analyses.
 - Cross-sheet `link_key_groups` match on normalized text in memory; spelling typos or non-unique names across sheets can still cause unmatched links (as flagged under D08 in `dq-dimensions`).
+
+
+## Assumptions Checklist
+Record all cleaning assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `data_cleaning_plan.json` / report and verify:
+- [ ] **Synonym & typo mappings (`origin: Analyst choice`)**: Standardisation rules never conflate distinct clinical or surveillance states (`handling: Sensitivity`).
+- [ ] **Complementary blank recovery (`origin: Analyst choice`)**: Staged merging combines only true same-person duplicates with zero conflicting non-blank fields (`handling: Sensitivity`).
+- [ ] **Fuzzy blocking bounds (`origin: Analyst choice`)**: Name blocking and edit-distance thresholds prevent merging distinct people with similar names (homonyms) (`handling: Bias-Analysis`).
+- [ ] **Irreversible PII stripping & `__link_token` (`origin: Operational`)**: Dropping PII irreversibly (instead of an encrypted vault) is acceptable, and normalized-text `__link_token` misses misspelled cross-sheet names (`handling: Limitation`).

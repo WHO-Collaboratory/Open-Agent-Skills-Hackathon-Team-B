@@ -19,19 +19,22 @@
 
 ## How Analytical Skills Populate This Section
 
-Analytical skills (`outbreak-nowcast`, `outbreak-forecast`, `outbreak-severity`, and future domain skills) remain standalone and repo-agnostic. The `modeling-audit` meta-skill verifies integrity, anti-leakage, calibration, and parsimony (`M1–M12`), and the separate `wiki-publisher` skill handles wiki formatting, `.attachments/` routing, `.order` maintenance, formal registration (`_tools/wiki_registry.json`), PII gating, and 12-criterion link verification.
+Analytical skills (`nowcasting`, `rt-estimation`, `forecasting`, `severity-estimation`, `intervention-effectiveness`, and other domain skills) remain standalone and repo-agnostic. The `modeling-audit` meta-skill verifies integrity, anti-leakage, calibration, and parsimony (`M1–M12`), `human-review-report` provides substantive crude back-of-envelope checks and human decision verdicts, and the separate `wiki-publisher` skill handles wiki formatting, `.attachments/` routing, `.order` maintenance, formal registration (`_tools/wiki_registry.json`), PII gating, and 12-criterion link verification.
 
 ::: mermaid
 flowchart LR
-  D["Processed Surveillance Data (Any Format)"] --> N["outbreak-nowcast"]
-  D --> F["outbreak-forecast"]
-  D --> S["outbreak-severity"]
-  D --> O["Future Domain Skills"]
-  N --> A["modeling-audit (M1-M12)"]
-  F --> A
+  D["Processed Surveillance Data (Any Format)"] --> N["nowcasting"]
+  N --> RT["rt-estimation"]
+  D --> S["severity-estimation"]
+  RT --> IE["intervention-effectiveness"]
+  N --> F["forecasting"]
+  RT --> F
+  S --> F
+  IE --> F
+  F --> A["modeling-audit (M1-M12) + human-review-report"]
   S --> A
+  IE --> A
   A --> P["wiki-publisher (--mode register)"]
-  O --> P
   P --> W["Living Wiki (Analyses + .attachments/ + wiki_registry.json)"]
   P --> V["check_wiki.mjs (12/12 Gates)"]
 :::

@@ -11,7 +11,7 @@ Where this page says "must", a script that does otherwise is wrong and has to be
 | Setting | Default | Meaning |
 |---|---|---|
 | source | `data-scenario-B/raw` | A file, or a folder whose files are all processed |
-| output root | `extracted_files/` in the folder the source file is in | Where the per-file output folders and the run log go |
+| output root | `outputs/02_extract/` (the pipeline layout: `pipeline-harness/references/layout.yaml`) | Where the per-file output folders and the run log go. Never inside the source folder: `data-scenario-B/` is read-only |
 | previous | none | An output folder whose `_manifest.json` to compare with, overriding the lookup in section 12 |
 | force | off | Re-extract even when the source is unchanged |
 
@@ -122,9 +122,8 @@ Assign file names to all worksheets in position order before reading any of them
 The output folder is `<output root>/<source file name without its extension>/`. With the default output root:
 
 ```text
-<source folder>/
-  <source file>
-  extracted_files/                  the output root
+outputs/
+  02_extract/                       the output root
     _extraction_log.csv             one line per file per run (section 15)
     <source file name without its extension>/    the output folder
       <sheet>.csv                   one per extracted sheet
@@ -257,8 +256,8 @@ UTF-8 JSON, keys in this order. Counts are integers; unknown values are `null`. 
     "extract_date": "2026-04-29",
     "date_system": "1900"
   },
-  "output_folder": "data-scenario-B/raw/extracted_files/outbreak_data_2026-04-29",
-  "previous_run": {"run_id": "...", "run_name": "...", "manifest": "data-scenario-B/raw/extracted_files/.../_manifest.json", "source_file": "...", "sha256": "..."},
+  "output_folder": "outputs/02_extract/outbreak_data_2026-04-29",
+  "previous_run": {"run_id": "...", "run_name": "...", "manifest": "outputs/02_extract/.../_manifest.json", "source_file": "...", "sha256": "..."},
   "totals": {"sheets_in_file": 9, "sheets_extracted": 9, "rows_extracted": 63791, "errors": 0, "warnings": 0, "infos": 0},
   "sheets": [
     {

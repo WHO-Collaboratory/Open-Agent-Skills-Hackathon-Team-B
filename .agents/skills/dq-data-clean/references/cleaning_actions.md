@@ -4,7 +4,7 @@ This reference defines the dataset-agnostic cleaning primitives supported by `dq
 
 ## Core principles
 
-1. **Never modify the raw data.** The raw workbook is read-only and verified unchanged via SHA-256 before, after, and at Z3 check time. All outputs go to new files under `outputs/05_clean_data/`.
+1. **Never modify the raw data.** The raw workbook is read-only and verified unchanged via SHA-256 before, after, and at Z3 check time. All outputs go to new files under `outputs/07_clean_data/`.
 2. **Consume upstream Domain 1 outputs first.** `dq-data-clean` requires `dq-dimensions` (and `dq-date-clean` when the workbook has date columns) to have passed Z3 first, reusing their discovered column kinds, synonyms, allowed value sets, identifying columns, and verified `<col>__clean` date columns.
 3. **Never fabricate or impute values.** Blank cells remain blank unless a verified duplicate record of the *same entity* supplies a non-blank value during staged deduplication (recorded as blank recovery in `dedup_merge_log.csv`).
 4. **Document every change and why.** Every cell change is logged in `data_change_log.csv` with `rule_id` and `reason` (with personal-identifier values redacted to `[REDACTED_PII]` + value shape). Every duplicate merge is logged in `dedup_merge_log.csv`. Every unresolvable conflict is logged in `data_unresolved_log.csv`.
@@ -14,7 +14,7 @@ This reference defines the dataset-agnostic cleaning primitives supported by `dq
 
 | Action `kind` | DQ dimension | What it does | Logged in |
 |---|---|---|---|
-| `merge_clean_dates` | D02, D03, D07 | Joins verified `<col>__clean` date columns from `outputs/04_clean_dates/cleaned_dates_<sheet>.csv` by `excel_row` | Manifest (provenance linked to `dq-date-clean`) |
+| `merge_clean_dates` | D02, D03, D07 | Joins verified `<col>__clean` date columns from `outputs/06_clean_dates/cleaned_dates_<sheet>.csv` by `excel_row` | Manifest (provenance linked to `dq-date-clean`) |
 | `trim_whitespace` | D02 | Strips leading/trailing whitespace and collapses repeated internal spaces on target columns | `data_change_log.csv` (`trim_whitespace`) |
 | `normalize_placeholders` | D04 | Replaces configured placeholder tokens (e.g. `NA`, `N/A`, `null`, `-`) with blank `""` (or a specified canonical token) | `data_change_log.csv` (`normalize_placeholders`) |
 | `map_categories` | D02 | Maps case, spacing, punctuation, abbreviation, and approved synonym variants to canonical labels (normalising case/punctuation/whitespace before lookup) | `data_change_log.csv` (`map_categories`) |

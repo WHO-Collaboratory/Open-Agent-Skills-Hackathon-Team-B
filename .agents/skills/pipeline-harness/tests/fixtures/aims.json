@@ -1,0 +1,26 @@
+{
+  "context": {"title": "Scenario B data management (test fixture)", "briefing": "README.md",
+              "data_end": "2026-04-28", "study_start": "2026-03-06"},
+  "requirements": [
+    {"id": "R1", "type": "input", "statement": "Domain 1 works from the raw export.",
+     "source": {"lines": [88, 89], "quote": "Only Domain 1 (Data Management) should use this file."}},
+    {"id": "R2", "type": "output", "statement": "The processed data must be dependable for downstream analyses.",
+     "source": {"lines": [118, 118], "quote": "Process and store the data so that downstream analyses can depend on it"}},
+    {"id": "R3", "type": "context", "statement": "The data cover alerts up to 28 April 2026.",
+     "source": {"lines": [77, 78], "quote": "up to the end of 28 April 2026"}}
+  ],
+  "aims": [
+    {"id": "A1", "domain": "Data management", "type": "data_management",
+     "statement": "Produce a cleaned, de-duplicated, pseudonymised line list with a record of every change.",
+     "input_file": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx", "requirements": ["R1", "R2", "R3"],
+     "picot": {
+       "P": {"text": "Validated alerts in the raw line list", "data": [{"sheet": "linelist", "column": "id"}]},
+       "I": {"text": "Cleaning, de-duplication and pseudonymisation of the raw export", "data": []},
+       "C": {"text": "The record counts the briefing gives", "data": []},
+       "O": {"text": "Records by case classification after processing", "measure": "count",
+             "data": [{"sheet": "linelist", "column": "case_type"}]},
+       "T": {"text": "Onset from the first known case to the end of the extract", "start": "2026-03-06", "end": "2026-04-28"}
+     }}
+  ],
+  "out_of_scope": []
+}

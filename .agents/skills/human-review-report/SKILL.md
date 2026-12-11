@@ -125,6 +125,18 @@ Save in the analysis output folder (never in the skill folder):
   non-applicable ones are named with the reason.
 - The verdict follows from the sections above it.
 
+## Pairing with Automated Audit & Modelling Skills
+- Pairs cleanly with **`modeling-audit`** (non-overlapping QA roles): run `modeling-audit` for automated static code/leakage/hardcoding/PII gates (`M1–M12`), then run `human-review-report` for substantive human judgment, independent crude back-of-envelope cross-checks (`scripts/crude_checks.R`), and the final `JUSTIFIED / PARTLY JUSTIFIED / NOT JUSTIFIED` verdict.
+- Consumes `outputs/modeling_assumptions.csv` (from `nowcasting`, `rt-estimation`, `severity-estimation`, `intervention-effectiveness`, `forecasting`) and `uncertainty_register.md` (from `uncertainty-analysis`) directly into Section 4 of `HUMAN_REVIEW.md`.
+
+## Assumptions Checklist
+Every `HUMAN_REVIEW.md` MUST verify and document:
+- [ ] **Independent crude cross-check (`origin: Analyst choice`)**: Hand-recomputable sanity check computed with simpler data handling (`scripts/crude_checks.R`); direction of bias and explicit agreement/disagreement stated (`handling: Bias-Analysis`).
+- [ ] **Analyst choices vs data constraints (`origin: Analyst choice`)**: Discretionary choices (windows, cutoffs, exclusions, priors) explicitly separated from data-dictated constraints in Section 4 (`handling: Sensitivity`).
+- [ ] **Method-applicable diagnostics (`origin: Data-dictated`)**: Convergence ($\hat{R} < 1.01$, bulk/tail $\text{ESS} \ge 400$, 0 divergences), identifiability ($|r| < 0.8$, condition number $< 1000$), and PPC checks verified; inapplicable diagnostics explicitly named with reasons (`handling: Sensitivity`).
+- [ ] **Upstream register completeness (`origin: Data-dictated`)**: All `Requires-Human-Review` items from `outputs/modeling_assumptions.csv` and `uncertainty_register.md` surfaced in Section 7 (`handling: Limitation`).
+- [ ] **Shared-agent blind-spot disclosure (`origin: Analyst choice`)**: Explicitly state that `HUMAN_REVIEW.md` supports rather than replaces independent subject-matter human review (`handling: Limitation`).
+
 ## Limitations and human review
 - A crude check that agrees does not prove the result right: both can share
   a data error (for example a change in testing or a biased sample). It

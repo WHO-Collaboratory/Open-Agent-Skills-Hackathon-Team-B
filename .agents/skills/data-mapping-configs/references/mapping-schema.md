@@ -1,13 +1,13 @@
 # Mapping Config Schema, version 1.0
 
-Every extracted dataset gets one mapping configuration file in `file_mappings/` at the project root.
+Every extracted dataset gets one mapping configuration file in `outputs/03_mapping/` (the pipeline layout: `pipeline-harness/references/layout.yaml`).
 
 ## Location and format
 
-- **Folder:** `file_mappings/` (relative to the project root)
+- **Folder:** `outputs/03_mapping/` (relative to the project root)
 - **File name:** `<dataset_name>.json` (default) or `<dataset_name>.yaml` if the user explicitly requests YAML and `PyYAML` is installed.
-- **Dataset name:** lowercase `snake_case`, derived from the CSV filename without `.csv` (for example `linelist.csv` -> `file_mappings/linelist.json`).
-- **Consolidated index (optional but recommended):** `file_mappings/_reference_datasets.json` (and/or `_mapping_summary.md`) summarising all suggested and linked reference datasets across the extract.
+- **Dataset name:** lowercase `snake_case`, derived from the CSV filename without `.csv` (for example `linelist.csv` -> `outputs/03_mapping/linelist.json`).
+- **Consolidated index (optional but recommended):** `outputs/03_mapping/_reference_datasets.json` (and/or `_mapping_summary.md`) summarising all suggested and linked reference datasets across the extract.
 - **Privacy rule:** Config files must **never** contain personal data (names, record IDs, or sample row values from PII columns). Store only column names, structural metadata, non-PII domain descriptions, and schema decisions.
 
 ## Top-level fields
@@ -16,7 +16,7 @@ Every extracted dataset gets one mapping configuration file in `file_mappings/` 
 |---|---|---|---|
 | `schema_version` | string | yes | `"1.0"` |
 | `dataset_name` | string | yes | Normalised lowercase `snake_case` dataset identifier |
-| `source_file` | string | yes | Relative path (forward slashes) to the extracted CSV, e.g. `data-scenario-B/raw/extracted_files/outbreak_data_2026-04-29/linelist.csv` |
+| `source_file` | string | yes | Relative path (forward slashes) to the extracted CSV, e.g. `outputs/02_extract/outbreak_data_2026-04-29/linelist.csv` |
 | `dataset_role` | string | yes | One of `transactional`, `reference`, `metadata` |
 | `description` | string | no | Short plain-language description of the dataset (e.g. from `data_dictionary.csv` or the user) |
 | `created_at` | string | yes | UTC ISO-8601 timestamp (`YYYY-MM-DDTHH:MM:SSZ`) |
@@ -61,13 +61,13 @@ Every extracted dataset gets one mapping configuration file in `file_mappings/` 
 | `ambiguity` | string | yes | What was unclear or had multiple interpretations |
 | `decision` | string | yes | What the user chose |
 
-## Example config (`file_mappings/example.json`)
+## Example config (`outputs/03_mapping/example.json`)
 
 ```json
 {
   "schema_version": "1.0",
   "dataset_name": "example_patients",
-  "source_file": "data-scenario-B/raw/extracted_files/extract_2026-04-29/example_patients.csv",
+  "source_file": "outputs/02_extract/extract_2026-04-29/example_patients.csv",
   "dataset_role": "transactional",
   "description": "Patient registration records.",
   "created_at": "2026-12-10T15:30:00Z",

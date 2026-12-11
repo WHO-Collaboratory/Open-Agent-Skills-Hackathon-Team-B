@@ -3,8 +3,8 @@
 
 Usage (from the project root):
     python .agents/skills/dq-date-clean/scripts/run_date_clean.py \
-        --plan outputs/04_clean_dates/date_cleaning_plan.json \
-        [--outdir outputs/04_clean_dates]
+        --plan outputs/06_clean_dates/date_cleaning_plan.json \
+        [--outdir outputs/06_clean_dates]
 
 Guarantees:
   - Never modifies the raw workbook.
@@ -81,7 +81,7 @@ def main():
     if not dq_dir:
         sys.exit(
             "Prerequisite error: context.dq_dir is required. Run the 'dq-dimensions' skill first "
-            "(producing outputs/02_quality/dq_checks.json, dq_findings.csv, dq_z3_report.json, and dq_profile.md)."
+            "(producing outputs/04_quality/dq_checks.json, dq_findings.csv, dq_z3_report.json, and dq_profile.md)."
         )
 
     # Hard prerequisite gate: dq-dimensions MUST have completed and passed Z3

@@ -1,0 +1,46 @@
+@prefix tbs:    <https://w3id.org/teamb-pipeline/shapes#> .
+@prefix tb:     <https://w3id.org/teamb-pipeline#> .
+@prefix schema: <http://schema.org/> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix wfrun:  <https://w3id.org/ro/terms/workflow-run#> .
+
+# Set 'crate' (gate of stage 'package'): outputs/90_package/crate/ro-crate-metadata.json read as
+# RDF with the local RO-Crate 1.2 context, merged with the run's provenance (set 'run').
+
+tbs:root_dataset_fair a sh:NodeShape ;
+    sh:targetNode <file:///crate/> ;
+    sh:description "The crate's root dataset is findable and reusable: name, description, date, licence IRI, creator, keywords." ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ; sh:message "no name" ] ;
+    sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:message "no description" ] ;
+    sh:property [ sh:path schema:datePublished ; sh:minCount 1 ; sh:message "no datePublished" ] ;
+    sh:property [ sh:path schema:license ; sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:message "licence missing or not an IRI" ] ;
+    sh:property [ sh:path schema:creator ; sh:minCount 1 ; sh:message "no creator" ] ;
+    sh:property [ sh:path schema:keywords ; sh:minCount 1 ; sh:message "no keywords" ] .
+
+tbs:data_entity_integrity a sh:NodeShape ;
+    sh:targetClass schema:MediaObject ;
+    sh:description "Every file in the crate has a sha256, a size, a media type and a description." ;
+    sh:property [ sh:path wfrun:sha256 ; sh:minCount 1 ; sh:pattern "^[0-9a-f]{64}$" ; sh:message "missing or malformed sha256" ] ;
+    sh:property [ sh:path schema:contentSize ; sh:minCount 1 ; sh:message "no contentSize" ] ;
+    sh:property [ sh:path schema:encodingFormat ; sh:minCount 1 ; sh:message "no encodingFormat" ] ;
+    sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:message "no description" ] .
+
+tbs:table_columns_defined a sh:NodeShape ;
+    sh:targetObjectsOf schema:variableMeasured ;
+    sh:description "Every column a published table measures is named and described." ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ; sh:message "measured variable without a name" ] ;
+    sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:minLength 3 ; sh:message "measured variable without a description" ] ;
+    tb:vacuousAllowed "a crate whose tables are all withheld measures no variable in a published file" .
+
+tbs:stages_published a sh:NodeShape ;
+    sh:targetClass tb:StageRun ;
+    sh:description "Every gated stage has a CreateAction in the crate." ;
+    sh:property [ sh:path tb:publishedAs ; sh:minCount 1 ; sh:message "stage without a CreateAction in the crate" ] .
+
+tbs:actions_complete a sh:NodeShape ;
+    sh:targetClass schema:CreateAction ;
+    sh:description "Every CreateAction names its instrument (the skill), its result and a completed status." ;
+    sh:property [ sh:path schema:instrument ; sh:minCount 1 ; sh:message "action without an instrument" ] ;
+    sh:property [ sh:path schema:result ; sh:minCount 1 ; sh:message "action without a result" ] ;
+    sh:property [ sh:path schema:actionStatus ; sh:minCount 1 ; sh:message "action without a status" ] .

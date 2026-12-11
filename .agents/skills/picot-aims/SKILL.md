@@ -106,3 +106,11 @@ All in `outputs/01_aims/`:
   before the analyses are built on them.
 - The quote check matches words, not meaning: a requirement can quote the
   briefing correctly and still paraphrase it wrongly.
+
+
+## Assumptions Checklist
+Record all PICOT formalisation assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) alongside `formalized_aim.md` and verify:
+- [ ] **Briefing authoritativeness (`origin: Literature/External`)**: Scenario briefing text is authoritative and internally consistent; any contradiction is flagged for the user (`handling: Limitation`).
+- [ ] **Time-window alignment (`origin: Data-dictated`)**: `study_start` and `data_end` match the actual data extract cut-off and surveillance scope (`handling: Sensitivity`).
+- [ ] **Data dictionary completeness (`origin: Data-dictated`)**: Dictionary accurately reflects all available columns and tables; out-of-scope aims cite explicit missing fields (`handling: Limitation`).
+- [ ] **Input-file domain boundaries (`origin: Operational`)**: `allowed_input` constraints (raw vs processed workbook by domain) accurately reflect governance rules (`handling: Sensitivity`).

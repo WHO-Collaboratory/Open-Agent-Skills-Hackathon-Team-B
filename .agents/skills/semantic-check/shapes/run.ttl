@@ -1,0 +1,34 @@
+@prefix tbs:    <https://w3id.org/teamb-pipeline/shapes#> .
+@prefix tb:     <https://w3id.org/teamb-pipeline#> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix schema: <http://schema.org/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# Set 'run': the provenance of a run, from outputs/00_pipeline/ (stage records, gate results,
+# approvals, input manifest). Also part of set 'crate'.
+
+tbs:PassedGate a sh:NodeShape ;
+    sh:class tb:GateRun ;
+    sh:property [ sh:path tb:passedValidator ; sh:hasValue true ] ;
+    sh:property [ sh:path tb:passedFormal ; sh:hasValue true ] .
+
+tbs:stage_outputs_verified a sh:NodeShape ;
+    sh:targetClass tb:StageOutput ;
+    sh:description "Every output of a gated stage was checked by a gate whose validator and Z3 obligations passed." ;
+    sh:property [ sh:path tb:checkedBy ; sh:minCount 1 ; sh:message "output never checked by a gate" ] ;
+    sh:property [ sh:path tb:checkedBy ; sh:node tbs:PassedGate ; sh:message "output checked by a gate that did not pass" ] .
+
+tbs:lineage_reaches_raw_data a sh:NodeShape ;
+    sh:targetClass tb:PublishedOutput ;
+    sh:description "Every published output depends, through the stages that made it, on the raw workbook." ;
+    sh:property [ sh:path ( prov:wasGeneratedBy tb:dependsOn ) ; sh:qualifiedValueShape [ sh:class tb:InputFile ; sh:property [ sh:path schema:additionalType ; sh:hasValue "raw_workbook" ] ] ;
+                  sh:qualifiedMinCount 1 ; sh:message "published output whose lineage does not reach the raw workbook" ] ;
+    tb:vacuousAllowed "a run that has not reached the export stage publishes nothing" .
+
+tbs:checkpoints_approved a sh:NodeShape ;
+    sh:targetClass tb:CheckpointRun ;
+    sh:description "Every checkpoint stage was approved by a person for exactly the outputs its gate passed." ;
+    sh:property [ sh:path tb:approvedBy ; sh:minCount 1 ; sh:message "checkpoint without an approval" ] ;
+    sh:property [ sh:path ( tb:approvedBy tb:digestMatches ) ; sh:hasValue true ; sh:message "approval was for other outputs than those gated" ] ;
+    tb:vacuousAllowed "a run may have no checkpoint stage yet" .

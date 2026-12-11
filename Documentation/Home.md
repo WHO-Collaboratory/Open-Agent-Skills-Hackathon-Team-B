@@ -9,7 +9,8 @@ The wiki holds what the team knows and has decided. Update it as soon as somethi
 | Area | State | Where |
 |---|---|---|
 | Sample data understood and profiled | Done (first pass, 10 Dec 2026) | [Data](Data.md) |
-| Data management skills (Domain 1) | Proposed: two skills drafted, not yet through the test harness | [Data Management](Data-Management.md) |
+| Data management skills (Domain 1) | Proposed: eleven step skills and the pipeline skill drafted; paths moved to the shared layout (11 Dec 2026) | [Data Management](Data-Management.md) |
+| Pipeline assurance: one folder layout, a gate after every stage, approvals, OWL/SHACL, FAIR package | Proposed (11 Dec 2026): four skills built (`pipeline-harness`, `semantic-check`, `fair-package`, `full-pipeline`); 27 of 27 fault probes behave as expected; not yet run end to end on every stage | [Pipeline](Pipeline.md) |
 | SitRep structure and indicators | Proposed, needs team review | [SitRep](SitRep.md) |
 | SitRep output specification (interactive HTML file) | Draft 0.2 (10 Dec 2026), needs team review. A working prototype is in `_prototype/sitrep/` | [Specification](SitRep/Specification.md) |
 | Skill `teamb4-sitrep` | Built and tested five times by an agent (10 Dec 2026), all checks passing. Since D13 it hands over one HTML page with the products as tabs. How to use it: [Running the Skill](Skill/Running-the-Skill.md) | [Skill](Skill.md) |
@@ -55,6 +56,7 @@ All figures are from the processed workbook after removing duplicate records. De
 | [Project](Project.md) | The brief, our goals, roadmap, decisions, open questions, glossary |
 | [Data](Data.md) | Every sheet and file explained, data quality, findings, pitfalls |
 | [Data Management](Data-Management.md) | Domain 1 skills, their output files, and how those files are checked |
+| [Pipeline](Pipeline.md) | How all four domains run as one pipeline: the folder layout, the gate after every stage, approvals, semantic checks, the FAIR package, guardrails, and every approach we use, in one place |
 | [SitRep](SitRep.md) | The specification for the HTML report, what it contains and how each indicator is defined |
 | [Skill](Skill.md) | How to run the agent skill, and how it is structured, tested and evaluated |
 | [Architecture](Architecture.md) | How the skill, the MCP server and the data fit together |

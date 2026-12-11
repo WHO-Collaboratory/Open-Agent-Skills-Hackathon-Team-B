@@ -94,6 +94,10 @@ if (task === 'auto') {
     task = 'forecast';
   } else if (fs.existsSync(path.join(outputsDir, 'severity_benchmarks.csv')) || fs.existsSync(path.join(outputsDir, 'severity_pyramid_summary.csv'))) {
     task = 'severity';
+  } else if (fs.existsSync(path.join(outputsDir, 'rt_posterior.csv')) || fs.existsSync(path.join(outDir, 'rt_posterior.csv')) || fs.existsSync(path.join(outDir, 'rt_estimates.csv'))) {
+    task = 'rt';
+  } else if (fs.existsSync(path.join(outputsDir, 'intervention_handoff.json')) || fs.existsSync(path.join(outDir, 've_estimates.csv')) || fs.existsSync(path.join(outDir, 'method_selection.md'))) {
+    task = 'intervention';
   } else {
     task = 'generic';
   }
@@ -130,17 +134,20 @@ const addGate = (id, name, status, detail) => gates.push({ id, name, status, det
   }
 }
 
-// M2: Explicit modeling choices & persistent assumptions register
+// M2: Explicit modeling choices & persistent assumptions register (9-col base + optional 12-col unified)
 {
   const reqCols = ['choice_id', 'category', 'decision', 'rationale', 'alternatives_considered', 'evidence_type', 'sensitivity_tested'];
   const reqAssumpCols = ['assumption_id', 'domain', 'assumption', 'value_or_spec', 'basis', 'sensitivity_or_check', 'impact_if_violated', 'reviewer_check', 'status'];
+  const enhCols = ['origin', 'alternatives_considered', 'handling'];
+  const minAssump = (task === 'rt' || task === 'intervention') ? 6 : 8;
   const choicesOk = choices.length >= 5 && reqCols.every((c) => c in choices[0]) &&
-    choices.some((r) => /parsimon|tier|complexity/i.test(`${r.category} ${r.decision} ${r.evidence_type}`));
-  const assumpCsvOk = assumptions.length >= 8 && reqAssumpCols.every((c) => c in assumptions[0]);
+    choices.some((r) => /parsimon|tier|complexity|method/i.test(`${r.category} ${r.decision} ${r.evidence_type}`));
+  const assumpCsvOk = assumptions.length >= minAssump && reqAssumpCols.every((c) => c in assumptions[0]);
+  const hasEnhanced = assumptions.length > 0 && enhCols.every((c) => c in assumptions[0]);
   const assumpMdOk = fs.existsSync(assumpMdPath) && fs.statSync(assumpMdPath).size > 200;
   const nHumanRev = assumptions.filter((r) => /Requires-Human-Review/i.test(String(r.status || ''))).length;
   addGate('M2', 'Choices & assumptions register', (choicesOk && assumpCsvOk && assumpMdOk) ? 'PASS' : 'FAIL',
-    `choices=${choices.length} (ok=${choicesOk}); assumptions=${assumptions.length} (csv_ok=${assumpCsvOk}, md_ok=${assumpMdOk}, human_review=${nHumanRev})`);
+    `choices=${choices.length} (ok=${choicesOk}); assumptions=${assumptions.length} (csv_ok=${assumpCsvOk}, schema=${hasEnhanced ? '12-col' : '9-col'}, md_ok=${assumpMdOk}, human_review=${nHumanRev})`);
 }
 
 // M3: Anti-data-leakage (static code audit of hindcast/backtest blocks)
@@ -188,7 +195,11 @@ const addGate = (id, name, status, detail) => gates.push({ id, name, status, det
   if (scriptTexts.length === 0) {
     addGate('M4', 'Anti-cheating (no hardcoded answers)', 'SKIP', 'N/A — no --scripts supplied');
   } else {
-    const badRe = /\b(Dabel|Ilvelko|Kirmi|Ostloora|H5N12)\b|2026-04-2[89]|\/Users\/|setwd\s*\(/i;
+    const extraTerms = args['forbidden-terms']
+      ? args['forbidden-terms'].split(',').map((s) => s.trim()).filter(Boolean)
+      : ['Dabel', 'Ilvelko', 'Kirmi', 'Ostloora', 'H5N12'];
+    const termPart = extraTerms.length ? `\\b(${extraTerms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b|` : '';
+    const badRe = new RegExp(`${termPart}2026-04-2[89]|\\/Users\\/|\\/home\\/|[A-Z]:\\\\|setwd\\s*\\(`, 'i');
     const hits = [];
     for (const s of scriptTexts) {
       const m = s.text.match(badRe);
@@ -227,42 +238,72 @@ const addGate = (id, name, status, detail) => gates.push({ id, name, status, det
     const gamOk = (!hasAge) || (boolVal(meta.gam_cfr_converged) && (!hasHosp || boolVal(meta.gam_chr_converged)));
     addGate('M5', 'Optimization & estimation integrity', (cfrFin && gamOk) ? 'PASS' : 'FAIL',
       `CFR_finite=${cfrFin}; age_GAMs_ok=${gamOk} (has_age=${hasAge})`);
+  } else if (task === 'rt') {
+    const rtMed = num(meta.latest_rt_med);
+    const gpConv = meta.gp_converged === undefined || meta.gp_converged === '' || meta.gp_converged === 'NA' || num(meta.gp_converged) === 0;
+    const ok = Number.isFinite(rtMed) && rtMed > 0 && gpConv;
+    addGate('M5', 'Optimization & estimation integrity', ok ? 'PASS' : 'FAIL',
+      `primary=${meta.primary_method}, latest_Rt=${rtMed}, overdisp=${meta.overdispersion_enabled}, gp_conv_ok=${gpConv}`);
+  } else if (task === 'intervention') {
+    const hjPath = path.join(outputsDir, 'intervention_handoff.json');
+    const ok = fs.existsSync(hjPath) && fs.statSync(hjPath).size > 30;
+    addGate('M5', 'Optimization & estimation integrity', ok ? 'PASS' : 'FAIL',
+      ok ? 'intervention_handoff.json & run_metadata.csv present' : 'outputs/intervention_handoff.json missing');
   } else {
     addGate('M5', 'Optimization & estimation integrity', 'PASS', 'run_metadata.csv present');
   }
 }
 
-// M6: Out-of-sample validation / multi-framework cross-check (incl. dual Cori + EpiNow2 Rt)
+// M6: Out-of-sample validation / multi-framework cross-check (respects clean single-source skill boundaries!)
 {
   if (task === 'forecast') {
     const bm = parseCsv(path.join(outputsDir, 'forecast_benchmarks.csv'));
     const p14 = bm.find((r) => num(r.horizon_days) === 14 && r.model_type === 'Primary');
     const scOk = Boolean(p14) && ['wis', 'crps', 'rmsle', 'cov50_pct', 'cov80_pct', 'cov95_pct'].every((k) => Number.isFinite(num(p14[k])));
-    const rtc = parseCsv(path.join(outputsDir, 'rt_comparison.csv')).filter((r) => r.period === 'Observed');
-    const nEn2 = rtc.filter((r) => Number.isFinite(num(r.epinow2_rt_med)) && num(r.epinow2_rt_med) > 0).length;
-    const nCori = rtc.filter((r) => Number.isFinite(num(r.cori_rt_med)) && num(r.cori_rt_med) > 0).length;
-    const rtOk = nEn2 >= 7 && nCori >= 7;
-    addGate('M6', 'Out-of-sample & dual-Rt validation', (scOk && rtOk) ? 'PASS' : 'FAIL',
-      p14 ? `14d WIS=${p14.wis}, CRPS=${p14.crps}, 95%PI=${p14.cov95_pct}%; Rt cross-check: EpiNow2=${nEn2}d, Cori=${nCori}d`
+    const dd = parseCsv(path.join(outputsDir, 'daily_city_forecast.csv'));
+    const fcRows = dd.filter((r) => r.period === 'Forecast');
+    const rtOk = fcRows.length >= 7 && fcRows.every((r) => Number.isFinite(num(r.rt_med)) && num(r.rt_med) > 0);
+    const regOk = fcRows.some((r) => /Operational Forecast/i.test(String(r.forecast_regime || '')));
+    addGate('M6', 'Out-of-sample & horizon validation', (scOk && rtOk && regOk) ? 'PASS' : 'FAIL',
+      p14 ? `14d WIS=${p14.wis}, CRPS=${p14.crps}, 95%PI=${p14.cov95_pct}%; internal_Rt_ok=${rtOk}; horizon_regime=${regOk}`
           : 'Missing 14d Primary row in forecast_benchmarks.csv');
   } else if (task === 'nowcast') {
     const bm = parseCsv(path.join(outputsDir, 'nowcast_benchmarks.csv'));
     const p1 = bm.find((r) => r.model_type === 'Primary');
     const scOk = Boolean(p1) && ['wis', 'crps', 'mae', 'cov95_pct'].every((k) => Number.isFinite(num(p1[k])));
-    const rtc = parseCsv(path.join(outputsDir, 'rt_comparison.csv'));
-    const nEn2 = rtc.filter((r) => Number.isFinite(num(r.epinow2_rt_med)) && num(r.epinow2_rt_med) > 0).length;
-    const nCori = rtc.filter((r) => Number.isFinite(num(r.cori_rt_med)) && num(r.cori_rt_med) > 0).length;
-    addGate('M6', 'Retrospective & dual-Rt validation', (scOk && nEn2 >= 7 && nCori >= 7) ? 'PASS' : 'FAIL',
-      p1 ? `as-of ${p1.eval_cutoff} WIS=${p1.wis}, CRPS=${p1.crps}, 95%PI=${p1.cov95_pct}%; Rt: EpiNow2=${nEn2}d, Cori=${nCori}d`
+    const drPath = path.join(outputsDir, 'nowcast_draws.csv');
+    const drOk = fs.existsSync(drPath) && fs.statSync(drPath).size > 500;
+    const diffOk = !meta || (Number.isFinite(num(meta.cross_framework_diff_pct)) && num(meta.cross_framework_diff_pct) <= 25);
+    addGate('M6', 'Retrospective & joint-draw handoff', (scOk && drOk && diffOk) ? 'PASS' : 'FAIL',
+      p1 ? `as-of ${p1.eval_cutoff} WIS=${p1.wis}, CRPS=${p1.crps}, 95%PI=${p1.cov95_pct}%; nowcast_draws=${drOk}; CL_diff_ok=${diffOk}`
          : 'Missing Primary row in nowcast_benchmarks.csv');
   } else if (task === 'severity') {
     const pyr = parseCsv(path.join(outputsDir, 'severity_pyramid_summary.csv'));
     const prim = pyr.find((r) => r.metric === 'CFR' && boolVal(r.is_primary));
     const aj = pyr.find((r) => r.metric === 'CFR' && /Aalen-Johansen \(IPW/i.test(r.method));
+    const hjOk = fs.existsSync(path.join(outputsDir, 'severity_handoff.json'));
     const gap = (prim && aj) ? Math.abs(num(prim.estimate_pct) - num(aj.estimate_pct)) : NaN;
-    const ok = Number.isFinite(gap) && gap <= 1.0;
+    const ok = Number.isFinite(gap) && gap <= 1.0 && hjOk;
     addGate('M6', 'Multi-framework cross-validation', ok ? 'PASS' : 'FAIL',
-      Number.isFinite(gap) ? `|Gamma CFR - IPW Aalen-Johansen| = ${gap.toFixed(2)} pp (<=1.0 pp)` : 'Missing primary or AJ-IPW CFR');
+      Number.isFinite(gap) ? `|Gamma CFR - IPW Aalen-Johansen| = ${gap.toFixed(2)} pp (<=1.0 pp); handoff_json=${hjOk}` : 'Missing primary or AJ-IPW CFR');
+  } else if (task === 'rt') {
+    const postPath = fs.existsSync(path.join(outputsDir, 'rt_posterior.csv'))
+      ? path.join(outputsDir, 'rt_posterior.csv') : path.join(outDir, 'rt_posterior.csv');
+    const post = parseCsv(postPath);
+    const valid = post.filter((r) => Number.isFinite(num(r.rt_q50)) && num(r.rt_q50) > 0);
+    const qCols = ['rt_q01', 'rt_q025', 'rt_q05', 'rt_q25', 'rt_q50', 'rt_q75', 'rt_q95', 'rt_q975', 'rt_q99'];
+    const monoOk = valid.length >= 7 && valid.every((r) => {
+      const vs = qCols.map((c) => num(r[c]));
+      return vs.every(Number.isFinite) && vs.every((v, idx) => idx === 0 || v >= vs[idx - 1] - 1e-6);
+    });
+    const nMeth = meta ? num(meta.n_methods) : 1;
+    addGate('M6', 'Rt quantiles & multi-method check', monoOk ? 'PASS' : 'FAIL',
+      `valid_days=${valid.length}, 9q_monotonic=${monoOk}, methods_compared=${nMeth}`);
+  } else if (task === 'intervention') {
+    const msOk = fs.existsSync(path.join(outDir, 'method_selection.md'));
+    const hjOk = fs.existsSync(path.join(outputsDir, 'intervention_handoff.json'));
+    addGate('M6', 'Method selection & handoff check', (msOk && hjOk) ? 'PASS' : 'FAIL',
+      `method_selection.md=${msOk}, intervention_handoff.json=${hjOk}`);
   } else {
     addGate('M6', 'Validation / cross-check', 'SKIP', 'N/A — generic task');
   }
@@ -402,9 +443,14 @@ const addGate = (id, name, status, detail) => gates.push({ id, name, status, det
 {
   const s1 = parseCsv(path.join(outputsDir, 'sensitivity_and_scenarios.csv'));
   const s2 = parseCsv(path.join(outputsDir, 'ifr_ihr_sensitivity.csv'));
-  const nSens = Math.max(s1.length, s2.length);
-  const ok = nSens >= 3;
-  addGate('M10', 'Sensitivity & uncertainty transparency', ok ? 'PASS' : 'FAIL', `${nSens} sensitivity/scenario rows documented`);
+  const s3 = parseCsv(path.join(outputsDir, 'sensitivity_analyses.csv'));
+  const uncertMd = fs.existsSync(path.join(outDir, 'uncertainty.md')) && fs.statSync(path.join(outDir, 'uncertainty.md')).size > 200;
+  const rtDraws = fs.existsSync(path.join(outputsDir, 'rt_draws.csv')) || fs.existsSync(path.join(outDir, 'rt_draws.csv'));
+  const nSens = Math.max(s1.length, s2.length, s3.length);
+  const ok = nSens >= 3 || (task === 'intervention' && uncertMd) || (task === 'rt' && rtDraws);
+  addGate('M10', 'Sensitivity & uncertainty transparency', ok ? 'PASS' : 'FAIL',
+    nSens >= 3 ? `${nSens} sensitivity/scenario rows documented`
+               : (task === 'rt' ? `rt_draws.csv=${rtDraws} (full posterior uncertainty)` : `uncertainty.md=${uncertMd}; rows=${nSens}`));
 }
 
 // M11: Prose-to-artifact traceability (anti-hallucination)

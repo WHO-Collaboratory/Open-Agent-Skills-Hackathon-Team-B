@@ -145,7 +145,7 @@ say so in the report and the manifest; do not remove them unless asked.
 ## Outputs
 
 Saved in the output folder the user or project has set, otherwise in
-`outputs/08_export/`, with one subfolder per format when more than one was
+`outputs/12_export/`, with one subfolder per format when more than one was
 chosen:
 
 - The table files in each chosen format.
@@ -188,3 +188,11 @@ The source files are never modified.
   nothing about whether the source is correct.
 - A person should open one exported file in the tool the recipients will use
   and confirm it reads as expected.
+
+
+## Assumptions Checklist
+Record all export assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `export_manifest.md` and verify:
+- [ ] **Upstream cleaning & validation (`origin: Operational`)**: Source tables are already cleaned, deduplicated, and validated — export never alters cell content (`handling: Sensitivity`).
+- [ ] **Authoritative schema & string-forced IDs (`origin: Data-dictated`)**: Data dictionary defines column types and identifier/code columns are forced to string to preserve leading zeros (`handling: Sensitivity`).
+- [ ] **Format limitations (`origin: Operational`)**: CSV carries no embedded types (spreadsheet auto-formatting risk noted); Parquet/Excel type fidelity verified via cell-by-cell read-back (`handling: Limitation`).
+- [ ] **Timezone & blank representation (`origin: Analyst choice`)**: Datetime timezone conventions and missing-value tokens (`""` vs `NA`) documented consistently across formats (`handling: Sensitivity`).

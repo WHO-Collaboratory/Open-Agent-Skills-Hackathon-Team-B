@@ -1,121 +1,86 @@
 ---
 name: forecasting
-description: Generate methodologically rigorous, policy-ready outbreak forecasts and
-  short-to-medium-term scenario projections from processed surveillance data. Use when
+description: >-
+  Single source of truth for calibrated multi-week outbreak forecasting and conditional
+  scenario projections from processed surveillance data in any tabular or container format
+  (CSV, TSV, Parquet, Feather, JSON, Excel, SQLite, DuckDB, RDS, Stata/SPSS, ZIP, or
+  mixed-format folders). Adapts model tier to data capabilities and task scope (Tier 0
+  Renewal -> Tier 1A Spatial -> Tier 1B Dynamic-Age -> Tier 2 Modular WxA SEIRV), separates
+  1-14d operational forecasts from 15-28d conditional scenarios, validates historical bed
+  occupancy, and consumes optional upstream handoffs from nowcasting, rt-estimation,
+  severity-estimation, and intervention-effectiveness without duplicating them. Use when
   asked to forecast an outbreak, project future cases, hospitalisations, bed demand or
-  deaths, estimate epidemic trajectory or Rt for upcoming weeks, evaluate surge capacity,
-  or produce forecasting estimates from processed outbreak datasets.
+  deaths, or evaluate surge capacity. Do not use for standalone Rt (use rt-estimation),
+  nowcasting (use nowcasting), severity (use severity-estimation), or causal VE (use
+  intervention-effectiveness).
 ---
 
-# Outbreak Forecasting & Scenario Projection
+# Outbreak Forecasting & Scenario Projection (`forecasting`)
 
-Produce transparent, uncertainty-quantified, decision-ready outbreak forecasts that balance **epidemiological rigour**, **parsimonious model complexity**, and **direct policy utility**.
+**Single Source of Truth:** Generates calibrated, parsimony-adaptive outbreak forecasts and conditional multi-week scenario projections in **any tabular or container format**, while strictly respecting single-source boundaries across Domain 3:
+- **Horizon discipline:** Days **1–14** are primary **operational forecasts**; Days **15–28+** are strictly framed as **conditional scenario projections** (`forecast_regime` column in `outputs/daily_city_forecast.csv`), never unconditional point extrapolations.
+- **Zero duplication of upstream skills:** Consumes optional handoffs from **`nowcasting`** (`--nowcast-file`), **`rt-estimation`** (`--rt-file`), **`severity-estimation`** (`--severity-file`), and **`intervention-effectiveness`** (`--ve-file`). Never embeds inline Cori/EpiNow2 Rt estimators or causal TND VE; internal mechanistic NGM / renewal $R_t$ is kept strictly as a model diagnostic.
+- **Policy-ready communication:** Reports open with a **`<2-minute Executive Decision Brief`** cleanly separating *"what the data show"* from *"actions to consider"*, and validate modeled historical hospital admissions/beds before projecting surge capacity.
 
-## Inputs
+## Inputs & Upstream Handoff CLI Flags
+- **Format-agnostic surveillance data** (`--input <file_or_dir>`, or per-table flags `--linelist`, `--alerts`, `--vaccinations`, `--contacts`, `--serosurvey`, `--facilities`, `--population`, `--mobility`).
+- **Parsimony & horizon controls**:
+  - `--scope auto|aggregate|spatial|clinical|policy` and `--model-tier auto|tier0|tier1a|tier1b|tier2` (selects the simplest justified tier: `Tier 0` Single-Region Renewal → `Tier 1A` Spatial-Only SEIR → `Tier 1B` Dynamic-Age SEIR → `Tier 2` Modular $W \times A$ SEIR(V)).
+  - `--horizon <days>` (default `28`; Days 1–14 operational, Days 15+ conditional).
+- **Optional upstream handoffs & assay parameters**:
+  - `--rt-file <path>`: `rt_posterior.csv` or `rt_estimates.csv` from **`rt-estimation`** for visual cross-check in `fig1` and `rt_comparison.csv`.
+  - `--nowcast-file <path>`: `daily_nowcast.csv` from **`nowcasting`**.
+  - `--severity-file <path>`: `severity_by_age.csv` or `severity_handoff.json` from **`severity-estimation`**.
+  - `--ve-file <path>`: `intervention_handoff.json` or `ve_estimates.csv` from **`intervention-effectiveness`** (or `--ve-prior-mean`, `--ve-prior-se`, `--ve-lag-days` for standalone sensitivity).
+  - `--sero-se <0..1>` and `--sero-sp <0..1>`: Explicit assay accuracy for serosurvey Rogan–Gladen context (zero invented defaults!).
 
-- **Required:**
-  - Processed surveillance line list (CSV, Parquet, or Excel workbook) with case classification (`confirmed`, `suspected`, ruled out/negative), symptom onset date, reporting date, and geographic unit; preferably also admission, outcome, and testing dates.
-  - Population denominators by geographic unit (and age group if available).
-- **Optional (used automatically when present):**
-  - Independent leading indicators (e.g., daily alerts / validated alerts table) for nowcast cross-validation.
-  - Contact tracing or transmission-pair data (to estimate empirical serial interval).
-  - Intervention supply/rollout tables (e.g., daily vaccinations) and serosurvey data (to inform ascertainment and mechanistic depletion scenarios).
-  - Health facility / bed capacity table (to translate forecasts into surge-capacity timelines).
-- **Parameters (inferred from data if omitted):**
-  - Data cut-off date (default: latest complete date in the extract).
-  - Primary short-term forecast horizon (default: **14 days**).
-  - Medium-term scenario horizon (default: **28 days**, framed strictly as conditional scenarios, not unconditional forecasts).
+## Execution & Verification
+See [references/implementation_blueprint.md](references/implementation_blueprint.md) and [assets/report_template.md](assets/report_template.md).
 
-## Tools and resources
+```bash
+Rscript .agents/skills/forecasting/scripts/run_forecast.R \
+  --input <file_or_dir> \
+  --scope auto \
+  [--rt-file outputs/rt/rt_posterior.csv] \
+  [--nowcast-file outputs/nowcast/outputs/daily_nowcast.csv] \
+  [--severity-file outputs/severity/outputs/severity_by_age.csv] \
+  [--ve-file outputs/intervention_effectiveness/outputs/intervention_handoff.json] \
+  --output-dir outputs/forecast
 
-- **Preferred runtime:** R (`readxl`, `dplyr`, `tidyr`, `mgcv`, `MASS`, `ggplot2`, `patchwork`, `scales`, `jsonlite`, `readr`) or Python (`pandas`, `numpy`, `scipy`, `statsmodels`, `matplotlib`). Check installed packages before writing scripts; never rely on unverified external installs or network access.
-- **Reproducibility:** Write modular, relative-path-only scripts (`scripts/01_...`, `scripts/02_...`, `scripts/03_...`) with fixed random seeds. Never hardcode absolute paths or `setwd()`.
+Rscript .agents/skills/forecasting/scripts/check_forecast.R \
+  --input <file_or_dir> \
+  --output-dir outputs/forecast \
+  --report outputs/forecast/forecast_report_<cutoff>.md
 
-## Instructions
-
-1. **Inspect data quality and deduplicate before modelling.**
-   - Profile row counts, date ranges, column missingness, and duplicate structure.
-   - Perform staged deduplication (exact duplicates, duplicate non-missing IDs, and near-duplicates sharing person/location/onset attributes with randomly blanked cells) by coalescing non-missing values. Report raw vs. deduplicated counts explicitly.
-   - *Why:* Unremoved near-duplicates inflate incidence and bias growth rates; randomly blanked cells must never be treated as "zero", "not admitted", or "still active".
-   - **Stop and ask the user** if fewer than 30 confirmed cases exist, if >40% of both onset and reporting dates are missing, or if required processed files are absent.
-
-2. **Diagnose surveillance lags and perform delay-adjusted nowcasting.**
-   - Inspect reporting delays (`date_reporting - date_onset`) strictly on **untruncated** onset cohorts (follow-up ≥ 95th percentile of delay) so right-truncation does not bias delay estimates downward.
-   - Inspect pending/suspected cases by reporting date to distinguish routine testing lag from laboratory backlogs. Allocate expected true cases among pending records using a time-varying test positivity model (e.g., smooth binomial GAM) rather than blindly summing or dropping them.
-   - Account for missing onset dates (fractional deconvolution from reporting dates or completeness scaling) and fit a **reporting-triangle nowcast** (e.g., Negative Binomial GAM or Chain-Ladder/NobBS model) with 50% and 95% prediction intervals.
-   - Cross-validate the nowcast against any untruncated leading indicator (e.g., excess validated alerts above pre-outbreak baseline, or reporting-date growth).
-   - *Why:* Plotting or fitting models to raw right-truncated onset dates creates an artificial collapse in recent days and causes catastrophic underestimation of trajectory.
-
-3. **Estimate core epidemiological parameters from the data first.**
-   - Estimate the **serial interval / generation time** from confirmed transmission/contact pairs when available (filter implausible extremes; report sample size, mean, SD, median). Only substitute literature values if data are absent, and cite the source.
-   - Estimate time-varying **$R_t$** (e.g., Cori et al. sliding-window Bayesian renewal model) propagating nowcast uncertainty, alongside recent exponential growth rate $r$, doubling time $T_d = \ln(2)/r$, and a test for growth curvature/deceleration.
-   - Estimate severity and clinical delays (**hospitalization rate**, **onset-to-admission delay**, **length of stay**, **onset-to-death delay**, and **resolved/delay-adjusted CFR**) on early cohorts with sufficient follow-up, naming denominators and pending-outcome shares explicitly.
-
-4. **Apply horizon-matched, right-sized multi-model forecasting.**
-   - Avoid both single-model overconfidence and unidentifiable over-parameterized models. Fit **2–3 structurally distinct, parsimonious models** appropriate to the data:
-     - **Short-term (1–14 days, primary operational forecast):**
-       1. *Renewal-equation branching process* anchored on recent $R_t$ and empirical serial interval, with Negative Binomial overdispersion and modest $R_t$ random-walk volatility.
-       2. *Statistical trend model* (Negative Binomial log-linear or damped-trend GLM/GAM fit to a recent 10–14 day window).
-       3. *Mechanistic compartmental model* (e.g., SEIR or SEIRV calibrated by Negative Binomial MLE when population/vaccination data exist) to capture susceptible depletion and ongoing intervention rollout.
-       - Combine into an **equal-weight (or backtest-weighted) ensemble** for headline 1–14 day estimates, while showing individual models so decision-makers see where unconstrained growth diverges from depletion-limited trajectories.
-     - **Medium-term (15–28 days, scenario projections only):**
-       - Never extrapolate unconstrained exponential growth beyond 14 days as a point forecast. Use the calibrated mechanistic model to present **2–3 clearly labelled conditional scenarios** (e.g., Status Quo, Ascertainment/Depletion sensitivity, and an illustrative Transmission-Control scenario such as −20% effective contact rate).
-   - Propagate nowcast, parameter, and Negative Binomial observation uncertainty into **median, 50% PI, and 95% PI** for every output.
-
-5. **Run a mandatory retrospective holdout backtest.**
-   - Hold out at least one recent, well-observed 7-day window (train on earlier data only) and score every model on **MAE, MAPE, directional bias, and 50%/95% PI coverage**.
-   - Use backtest performance transparently when interpreting forward projections (e.g., flag systematic over-prediction if growth is decelerating).
-
-6. **Translate case forecasts into policy-relevant burden and geographic priorities.**
-   - **Healthcare demand & mortality:** Convolve projected onset incidence with empirical admission delay, hospitalization rate, length-of-stay survival curve, and onset-to-death delay + delay-adjusted CFR. Compare projected **occupied beds** (including background non-outbreak ILI occupancy where applicable) directly against dedicated outbreak bed capacity and state when capacity is breached. Validate the bed-occupancy convolution against historical observed occupancy first.
-   - **Sub-national prioritization:** Generate short-term growth rates, doubling times, and 14-day projections at an operationally stable geographic level (e.g., health zone rather than small, noisy wards). Report population size, vaccination coverage, and alert investigation completeness alongside projections; clearly distinguish reporting-date vs. onset-date totals.
-
-7. **Generate clean figures, machine-readable tables, and a decision-maker brief.**
-   - Produce clear, uncluttered figures with shaded right-truncation windows, 95% uncertainty ribbons, capacity threshold lines, and readable labels (visually inspect every figure to confirm no clipped text or overlaps).
-   - Write `outputs/forecasting_report.md` opening with a **<2-minute Executive Decision Brief** (data cut-off, headline numbers, capacity alerts, geographic hotspots, and 3–5 concrete, non-prescriptive policy options separating *what the data show* from *actions to consider*).
-
-### Hard rules (never violate)
-
-- **Never describe a right-truncated onset-date drop as a decline.**
-- **Never compute vaccine effectiveness from crude observational comparisons** (confounded by time, geography, and post-onset vaccination); treat VE and general-population ascertainment as explicit sensitivity assumptions unless controlled estimates are supplied.
-- **Never conflate confirmed/reported cases with total infections**; cite serosurvey or surveillance completeness context.
-- **Never give a CFR without its denominator and pending-outcome caveat**, nor bed occupancy without noting proxy-discharge (`date_outcome`) and missingness caveats.
-- **Never output personal data** (no names, alert/patient IDs, or identifying single-person rows in any report, table, log, or chart).
-- **Never present forecasts without uncertainty intervals** or present 3–4 week projections as unconditional predictions.
+# Optional meta-audit, full multivariate evaluation & human review
+node .agents/skills/modeling-audit/scripts/audit_modeling.mjs \
+  --task forecast \
+  --output-dir outputs/forecast \
+  --scripts .agents/skills/forecasting/scripts/run_forecast.R \
+  --report outputs/forecast/forecast_report_<cutoff>.md
+```
+For full multi-vintage visual criticism and multivariate trajectory scoring (Energy Score, Variogram Score, `log1p` CRPS, Czado PIT), hand off hindcasts to **`forecast-evaluation`**.
 
 ## Outputs
+- `outputs/daily_city_forecast.csv` (with `forecast_regime` separating 1–14d operational vs 15+d conditional), `outputs/weekly_city_forecast.csv`, `outputs/parameter_estimates.csv`, `outputs/sensitivity_and_scenarios.csv`, `outputs/forecast_benchmarks.csv`, `outputs/rt_comparison.csv`, `outputs/data_capabilities.csv`, `outputs/modeling_choices.csv`, `outputs/modeling_assumptions.csv`, `outputs/run_metadata.csv` (plus `health_zone_forecast.csv`, `ward_forecast.csv`, `age_group_forecast.csv` when tier/data support them).
+- `figures/` (300 DPI PNG): `fig1_city_forecast_cases_rt.png`, `fig4_diagnostics_backtest_sensitivity.png` (plus `fig2_clinical_burden_beds_deaths.png`, `fig3_health_zones_and_wards.png` in Tier 2).
+- `forecast_report_<cutoff>.md`, `modeling_assumptions.md`, `verification_summary.csv`.
 
-Save all outputs under relative paths from the project root:
+## Success Criteria (12 Capability- & Tier-Adaptive Gates)
+Verified by `scripts/check_forecast.R`: (1) Data integrity & deduplication; (2) Empirical parameter estimation / upstream handoffs; (3) No reporting-delay decline fallacy & cut-off upfront; (4) Posterior convergence (`MAP_conv == 0`, `ESS >= 150` in Tier 2) & historical calibration; (5) Internal $R_t$ trajectory + `forecast_regime` separation + optional upstream `rt-estimation` overlay; (6) Zero-leakage 14d & 7d hindcast with finite WIS/CRPS/RMSLE & `95% PI >= 70%`; (7) Benchmark & sensitivity completeness ($\rho$, $T_g$, policy scenarios); (8) Clinical burden & required caveats; (9) Valid PNG figures; (10) Zero PII leakage; (11) Primary forecast strictly beats all naive baselines on 14d WIS & MAE; (12) Spatial skill beats naive population-uniform allocation when spatial tier runs.
 
-- **Executive & technical report:** `outputs/forecasting_report.md`
-- **Figures (`outputs/figures/`):**
-  - `fig1_nowcast_and_rt.png` — Observed vs. nowcasted incidence (with truncation shading and leading-indicator check) + time-varying $R_t$.
-  - `fig2_case_forecasts.png` — Multi-model 14-day forecasts and 28-day mechanistic scenarios with 95% PIs.
-  - `fig3_hospital_and_deaths.png` — Projected hospital bed occupancy vs. dedicated capacity + daily deaths.
-  - `fig4_health_zone_forecasts.png` — Sub-national growth rates, doubling times, and 14-day projections.
-- **Machine-readable tables (`outputs/tables/`):** `nowcast_daily.csv`, `rt_daily.csv`, `forecast_summary_table.csv`, `forecast_city_daily.csv`, `forecast_clinical_daily.csv`, `forecast_health_zones_summary.csv`, `backtest_metrics.csv`, and `parameters_and_assumptions.json`.
-- **Reproducible scripts (`scripts/`):** Modular analysis scripts executable end-to-end from the project root.
-- **Report back to the user** with headline 7- and 14-day estimates (with 95% PIs), backtest accuracy, healthcare capacity status, geographic hotspots, output paths, and key items requiring human review.
+## Assumptions Checklist
+Every run MUST emit `outputs/modeling_assumptions.csv` and `modeling_assumptions.md` using the unified 12-column register (`assumption_id, domain, origin, assumption, value_or_spec, basis, alternatives_considered, handling, sensitivity_or_check, impact_if_violated, reviewer_check, status`) and verify every item below:
+- [ ] **Parsimony & capability honesty (`origin: Data-dictated`)**: Model tier (`Tier 0 / 1A / 1B / 2`) matches observed dimensions and `--scope`; zero fabricated regions, age groups, mobility, or vaccination (`handling: Sensitivity`).
+- [ ] **Horizon framing (`origin: Analyst choice`)**: Days 1–14 clearly separated as operational forecasts and Days 15+ as conditional scenarios assuming no new NPIs (`handling: Scenario`).
+- [ ] **Zero-leakage hindcasts (`origin: Analyst choice`)**: Hindcasts start from neutral `par_init` (never warm-started from full-data MAP), slice covariates/vaccination strictly `<= cutoff_date`, and use neutral VE priors (`handling: Sensitivity`).
+- [ ] **Upstream handoffs & zero duplication (`origin: Literature/External`)**: Standalone $R_t$, nowcast, clinical severity, and causal VE consumed via `--rt-file`, `--nowcast-file`, `--severity-file`, `--ve-file` (or explicitly tagged `Fallback` / `Prior` when omitted) (`handling: Propagate`).
+- [ ] **Ascertainment $\rho$ dominance (`origin: Literature/External`)**: Peak height & total infection sensitivity swept across $\rho \in [20\%, 55\%]$; zero invented serosurvey assay Se/Sp (`handling: Scenario`).
+- [ ] **Generation time & numerical discretization (`origin: Data-dictated`)**: `dt = 0.25d` Erlang-2 discretization verified against empirical SI/GT; short/long $T_g$ sensitivity run (`handling: Sensitivity`).
+- [ ] **Hospital bed validation & discharge proxy (`origin: Analyst choice`)**: Historical admissions/bed convolution validated (`hist_bed_obs_vs_mod_ratio`); `date_outcome` discharge proxy flagged `Requires-Human-Review` (`handling: Limitation`).
+- [ ] **Naive baseline & spatial skill (`origin: Data-dictated`)**: Primary model strictly beats Persistence, Log-Linear, Raw-Onset Delay Trap, and population-uniform ward baselines (`handling: Sensitivity`).
 
-## Success criteria
-
-1. **Data & lag integrity:** Line list is deduplicated (counts reconciled and reported), recent onset dates are explicitly delay-adjusted and marked as right-truncated, and nowcast is cross-checked against an untruncated indicator when available.
-2. **Methodological rigour & calibration:** At least 2–3 distinct models are compared alongside an ensemble; a retrospective holdout backtest reports MAE/MAPE/bias and 95% PI coverage; all forecasts carry 50% and 95% intervals.
-3. **Policy relevance:** Case projections are translated into hospital admissions, bed occupancy vs. capacity, projected deaths, and sub-national growth priorities, led by a concise Executive Decision Brief with data cut-off on page 1.
-4. **Scientific honesty & privacy:** Zero personal data (`case_name`, `id`) in any output; no crude observational VE claims; denominators, pending-outcome caveats, bed-proxy caveats, and ascertainment assumptions are stated next to the figures they qualify.
-5. **Reproducibility:** All scripts run cleanly from a clean checkout using relative paths only, and every headline figure in the report traces directly to `outputs/tables/`.
-
-## Limitations and human review
-
-**What this skill does not do:**
-- Clean unstandardized raw exports (expects processed data with standardized columns).
-- Estimate causal vaccine effectiveness from observational surveillance line lists.
-- Model ward-to-ward spatial metapopulation mixing or age-structured contact matrices unless explicitly supplied and parameterized.
-- Make operational or resource-allocation decisions.
-
-**What a person must verify before policy release:**
-- Reconcile deduplicated case totals and data cut-off date against the latest surveillance SitRep.
-- Review backtest bias and model divergence (unconstrained vs. depletion-limited trajectories) to judge which scenario best fits current field intelligence.
-- Verify modeled hospital bed demand against live facility bed returns and triage capacity before issuing surge directives.
-- Check ascertainment ($\rho$), vaccine effectiveness (VE), and severity (CFR) assumptions against any newly released laboratory, serology, or clinical findings.
-- Confirm no personally identifiable information or small-cell disclosures appear in any table, chart, or narrative.
+## Limitations and Human Review
+- City-wide infection ascertainment ($\rho$) dominates peak-height uncertainty; projections assume no new NPIs or abrupt behavioral shifts beyond cut-off.
+- Modeled bed occupancy uses clinical `date_outcome` as a discharge proxy and must be checked against live facility bed returns before surge directives.
+- A person must review `modeling_assumptions.md`, the Executive Decision Brief, small-population wards (`< 10,000`), and backtest bias before policy release.

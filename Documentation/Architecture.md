@@ -5,6 +5,7 @@ How the skill, the MCP server and the data fit together. Status: **Proposed.** T
 | Page | Use it for |
 |---|---|
 | [MCP Server](Architecture/MCP-Server.md) | Proposed tools, data preparation, Cloudflare specifics, privacy |
+| [Pipeline](Pipeline.md) | How the skills of all four domains run as one gated pipeline in one folder layout (11 Dec 2026) |
 
 ## Components
 

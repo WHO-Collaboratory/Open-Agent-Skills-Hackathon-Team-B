@@ -3,9 +3,9 @@
 
 Usage (from the project root):
     python .agents/skills/dq-dimensions/scripts/check_dq.py \
-        --checks outputs/02_quality/dq_checks.json \
-        --findings outputs/02_quality/dq_findings.csv \
-        [--custom outputs/02_quality/dq_custom.R]
+        --checks outputs/04_quality/dq_checks.json \
+        --findings outputs/04_quality/dq_findings.csv \
+        [--custom outputs/04_quality/dq_custom.R]
 
 What it checks
   Coverage     every column is checked on every dimension that applies to its

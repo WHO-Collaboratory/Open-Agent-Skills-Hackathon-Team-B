@@ -2,8 +2,8 @@
 name: forecast-evaluation
 description: >-
   Guides method- and tool-neutral probabilistic forecast and nowcast evaluation from vintage scoping and multi-scale visual criticism through canonical verification, multivariate trajectory scoring, collective relative scores, and checklist reporting.
-  Use when evaluating, comparing, or visualising epidemiological forecasts or nowcasts in any language, directly or after rt-estimation or nowcasting.
-  Do not use for fitting delay distributions, estimating Rt, or building nowcast models.
+  Use when evaluating, comparing, or visualising epidemiological forecasts or nowcasts in any language, directly or after nowcasting, rt-estimation, or forecasting.
+  Do not use for fitting delay distributions, estimating Rt, or building nowcast/forecast models.
 license: MIT
 ---
 
@@ -31,3 +31,12 @@ Read only one reference file at a time.
 
 If the user asks only to verify scoring code (Stage 3) or audit an evaluation report (Stage 5), record the Stage 1 target schema, truth cutoff, and baseline in `evaluation-analysis-log.md` first.
 Never inspect `assets/fixtures/reference/tier2/` before committing blind fixture outputs to `evaluation-analysis-log.md`.
+
+## Assumptions Checklist
+Alongside the 12-item evaluation checklist (`references/evaluation-checklist.md`) in `evaluation-analysis-log.md`, verify and log:
+- [ ] **Prospective vintage hygiene (`origin: Data-dictated`)**: Actual data-filtering code audited for `data_vintage_used <= origin_date` across every scored origin (`handling: Bias-Analysis`).
+- [ ] **Model-independent matured truth (`origin: Data-dictated`)**: Evaluation truth uses matured counts after declared `truth_delay` or a common later vintage — never model-mapped interim counts (`handling: Bias-Analysis`).
+- [ ] **Fair vs EDF estimator (`origin: Analyst choice`)**: Fair estimator (`1/(m(m-1))`) used whenever ensemble draw counts `m` differ across models (`handling: Sensitivity`).
+- [ ] **Scale transform & collective relative scores (`origin: Analyst choice`)**: Transform applied *before* scoring (`CRPS(log(1+X), log(1+y))`), and relative scores computed strictly as ratio of means on matched target intersections (`handling: Sensitivity`).
+- [ ] **No forecaster's dilemma (`origin: Analyst choice`)**: Stratified scoring slices only by origin-defined regimes, never by realised peaks; extremes scored with threshold-weighted proper rules (`handling: Bias-Analysis`).
+- [ ] **Origin-clustered uncertainty (`origin: Analyst choice`)**: Paired score differences quantified via block bootstrap over forecast origins (`handling: Propagate`).

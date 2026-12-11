@@ -4,8 +4,8 @@
 Usage (from the project root):
     python .agents/skills/dq-date-flags/scripts/date_overview.py \
         --workbook <path/to/workbook.xlsx> \
-        --out outputs/03_dates/date_overview.md \
-        [--dq-checks outputs/02_quality/dq_checks.json]
+        --out outputs/05_date_flags/date_overview.md \
+        [--dq-checks outputs/04_quality/dq_checks.json]
 
 Auto-discovers date columns from dq_checks.json (if given), from data_dictionary
 names/descriptions, AND by sampling cell values across every sheet so it works

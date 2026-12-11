@@ -1,0 +1,51 @@
+@prefix tbs:    <https://w3id.org/teamb-pipeline/shapes#> .
+@prefix tb:     <https://w3id.org/teamb-pipeline#> .
+@prefix schema: <http://schema.org/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+
+# Set 'aims' (gate of stage 'aims'): aims.json with the workbook's data dictionary.
+
+tbs:aim_picot_complete a sh:NodeShape ;
+    sh:targetClass tb:Aim ;
+    sh:description "Every aim has exactly one population, intervention, comparison, outcome and time frame (I and C may be marked not applicable)." ;
+    sh:property [ sh:path schema:hasPart ; sh:qualifiedValueShape [ sh:class tb:Population ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:message "not exactly one population" ] ;
+    sh:property [ sh:path schema:hasPart ; sh:qualifiedValueShape [ sh:class tb:Intervention ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:message "not exactly one intervention" ] ;
+    sh:property [ sh:path schema:hasPart ; sh:qualifiedValueShape [ sh:class tb:Comparison ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:message "not exactly one comparison" ] ;
+    sh:property [ sh:path schema:hasPart ; sh:qualifiedValueShape [ sh:class tb:Outcome ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:message "not exactly one outcome" ] ;
+    sh:property [ sh:path schema:hasPart ; sh:qualifiedValueShape [ sh:class tb:TimeFrame ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:message "not exactly one time frame" ] ;
+    sh:property [ sh:path tb:serves ; sh:minCount 1 ; sh:message "aim serves no requirement" ] .
+
+tbs:picot_element_stated a sh:NodeShape ;
+    sh:targetClass tb:PicotElement ;
+    sh:description "Every PICOT element is stated in words, or marked not applicable with a reason." ;
+    sh:or ( [ sh:path schema:description ; sh:minCount 1 ; sh:minLength 3 ]
+            [ sh:class tb:NotApplicable ; sh:property [ sh:path schema:disambiguatingDescription ; sh:minCount 1 ; sh:minLength 3 ] ] ) ;
+    sh:message "PICOT element neither stated nor marked not applicable with a reason" .
+
+tbs:DefinedVariable a sh:NodeShape ;
+    sh:class tb:Variable ;
+    sh:property [ sh:path tb:inTable ; sh:minCount 1 ] .
+
+tbs:population_bound_to_data a sh:NodeShape ;
+    sh:targetClass tb:Population ;
+    sh:description "Every population is operationalised by at least one column the data dictionary defines." ;
+    sh:property [ sh:path tb:boundTo ; sh:minCount 1 ; sh:message "population bound to no column" ] ;
+    sh:property [ sh:path tb:boundTo ; sh:node tbs:DefinedVariable ; sh:message "population bound to a column the data dictionary does not define" ] .
+
+tbs:outcome_bound_to_data a sh:NodeShape ;
+    sh:targetClass tb:Outcome ;
+    sh:description "Every outcome is operationalised by at least one column the data dictionary defines." ;
+    sh:property [ sh:path tb:boundTo ; sh:minCount 1 ; sh:message "outcome bound to no column" ] ;
+    sh:property [ sh:path tb:boundTo ; sh:node tbs:DefinedVariable ; sh:message "outcome bound to a column the data dictionary does not define" ] .
+
+tbs:requirement_traced a sh:NodeShape ;
+    sh:targetClass tb:Requirement ;
+    sh:description "Every requirement quotes the briefing and cites its lines." ;
+    sh:property [ sh:path schema:citation ; sh:minCount 1 ; sh:minLength 3 ; sh:message "requirement without a quote" ] ;
+    sh:property [ sh:path schema:position ; sh:minCount 1 ; sh:message "requirement without line numbers" ] .
+
+tbs:requirement_served a sh:NodeShape ;
+    sh:targetClass tb:Requirement ;
+    sh:description "Every requirement is served by an aim, or is out of scope with a reason." ;
+    sh:or ( [ sh:path tb:servedBy ; sh:minCount 1 ] [ sh:path schema:disambiguatingDescription ; sh:minCount 1 ; sh:minLength 3 ] ) ;
+    sh:message "requirement neither served nor out of scope with a reason" .

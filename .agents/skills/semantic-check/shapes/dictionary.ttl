@@ -1,0 +1,26 @@
+@prefix tbs:    <https://w3id.org/teamb-pipeline/shapes#> .
+@prefix tb:     <https://w3id.org/teamb-pipeline#> .
+@prefix schema: <http://schema.org/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# Set 'dictionary' (gate of stage 'mapping'): the mapping configs in outputs/03_mapping/ with the
+# descriptions of the workbook's data dictionary. One result per targeted shape.
+
+tbs:table_has_variables a sh:NodeShape ;
+    sh:targetClass tb:Table ;
+    sh:description "Every table has at least one defined column." ;
+    sh:property [ sh:path tb:hasVariable ; sh:minCount 1 ; sh:message "table without columns" ] .
+
+tbs:variable_defined a sh:NodeShape ;
+    sh:targetClass tb:Variable ;
+    sh:description "Every column has a description (data dictionary or mapping note), one declared type, and says whether it holds personal data." ;
+    sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:minLength 3 ; sh:message "column without a description" ] ;
+    sh:property [ sh:path tb:valueType ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "column without exactly one type" ] ;
+    sh:property [ sh:path tb:containsPersonalData ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+                  sh:message "column does not say whether it holds personal data" ] .
+
+tbs:categorical_has_domain a sh:NodeShape ;
+    sh:targetClass tb:CategoricalVariable ;
+    sh:description "A categorical column names the reference list or code list its values come from." ;
+    sh:property [ sh:path tb:domainFrom ; sh:minCount 1 ; sh:message "categorical column without a reference or code list" ] .

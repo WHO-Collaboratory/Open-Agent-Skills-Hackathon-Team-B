@@ -10,9 +10,9 @@ The project keeps a living wiki in `Documentation/`. Its rules are in `Documenta
 - Insert the new subsection as the **first** subsection under `## Data mapping log`, so the newest run is at the top. Do not edit or delete earlier entries.
 - Include concise bullet points only:
   - **Source:** relative path to the extracted CSV folder (or config edited).
-  - **Configs written/updated:** count and list of files in `file_mappings/`.
+  - **Configs written/updated:** count and list of files in `outputs/03_mapping/`.
   - **Decisions recorded:** count of ambiguities resolved with the user (and summary by column/topic, without any cell values).
-  - **Reference datasets:** count present in workspace vs count recommended to create/source, linking to `file_mappings/_reference_datasets.json` if written.
+  - **Reference datasets:** count present in workspace vs count recommended to create/source, linking to `outputs/03_mapping/_reference_datasets.json` if written.
   - **Open items (`needs_review`):** any columns still awaiting user confirmation (marked **Open**), or `none`.
 - Do not change the "Creating and maintaining column mapping configs" how-to section unless the procedure itself has changed.
 - If `## Data mapping log` is missing from `Documentation/Wiki-Guide.md`, add it at the end of the page with a one-line introduction, then the entry.

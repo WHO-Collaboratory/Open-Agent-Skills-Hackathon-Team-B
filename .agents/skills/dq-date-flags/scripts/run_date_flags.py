@@ -3,8 +3,8 @@
 
 Usage (from the project root):
     python .agents/skills/dq-date-flags/scripts/run_date_flags.py \
-        --rules outputs/03_dates/date_rules.json \
-        [--outdir outputs/03_dates]
+        --rules outputs/05_date_flags/date_rules.json \
+        [--outdir outputs/05_date_flags]
 
 Policy:
   - Never modifies the raw workbook.

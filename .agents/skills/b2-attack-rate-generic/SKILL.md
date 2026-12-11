@@ -168,3 +168,11 @@ Save deliverables in an output folder (default: `outputs/attack_rates/`):
 - **Rogan, W. J., & Gladen, B.** (1978). Estimating prevalence from the results of a screening test. *American Journal of Epidemiology*, 107(1), 71–76. *(Rogan-Gladen estimator adjusting apparent seropositivity for imperfect assay sensitivity and specificity.)*
 - **Láng, Z., & Reiczigel, J.** (2014). Confidence limits for prevalence of disease adjusted for estimated sensitivity and specificity. *Preventive Veterinary Medicine*, 113(1), 13–22. *(Confidence limits accounting for diagnostic test validation uncertainty in Rogan-Gladen estimates.)*
 - **Efron, B., & Tibshirani, R. J.** (1993). *An Introduction to the Bootstrap*. Chapman & Hall/CRC. *(Non-parametric bootstrap percentile confidence intervals for transformed prevalence estimators.)*
+
+
+## Assumptions Checklist
+Record all schema-agnostic attack-rate assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `schema_mapping.json` / report and verify:
+- [ ] **Automated schema & case-status mapping (`origin: Data-dictated`)**: Auto-discovered tables, case-status encodings, and dynamic age bins verified by a reviewer (`handling: Sensitivity`).
+- [ ] **Closed static denominators & no fabricated splits (`origin: Data-dictated`)**: Never assumes 50/50 sex splits when sex denominators are absent; closed-cohort vs open-population setup distinguished (`handling: Limitation`).
+- [ ] **Uniform ascertainment & right-censoring (`origin: Data-dictated`)**: Area differences in alert investigation and pending follow-up flagged explicitly (`handling: Bias-Analysis`).
+- [ ] **No crude VE & no invented Se/Sp (`origin: Literature/External`)**: Naive vaccinated vs unvaccinated ARs are never reported as VE (delegate to `intervention-effectiveness`), and Rogan–Gladen is run only with documented assay Se/Sp (`handling: Bias-Analysis`).

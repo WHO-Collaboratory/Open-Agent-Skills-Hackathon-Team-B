@@ -28,7 +28,15 @@ Those prerequisites are the estimand, ascertainment direction, censoring and tru
 - Load during Stage 02 or Stage 04 when checking parameter conversions, operation ordering, Jacobians, priors, or PPCs: [references/modelling-pitfalls.md](references/modelling-pitfalls.md).
 - Load during Stage 03 before opening any CSV under `assets/fixtures/data/`: [assets/fixtures/README.md](assets/fixtures/README.md).
 - Load during Stage 05 to produce the auditable Charniga Tables 2 and 3 review: [references/charniga-checklist.md](references/charniga-checklist.md).
-- Load during Stage 05 when exporting PMFs, CDFs, or posterior draws to Rt or nowcasting pipelines: [references/downstream-handoff.md](references/downstream-handoff.md).
+- Load during Stage 05 when exporting PMFs, CDFs, or posterior draws to `nowcasting`, `rt-estimation`, `severity-estimation`, `forecasting`, or `intervention-effectiveness`: [references/downstream-handoff.md](references/downstream-handoff.md).
+
+## Assumptions Checklist
+Alongside the Charniga et al. (2024) checklist (`references/charniga-checklist.md`) in `delay-analysis-log.md`, record all key assumptions in the unified 12-column register (`outputs/modeling_assumptions.csv` when exporting to downstream modelling skills) and verify:
+- [ ] **Double interval censoring (`origin: Data-dictated`)**: Calendar-date observations modelled with double interval censoring rather than midpoint `+0.5` or single censoring (`handling: Propagate`).
+- [ ] **Ascertainment direction (`origin: Data-dictated`)**: Primary-ascertained right censoring (`ccdf`) strictly separated from secondary-ascertained right truncation (`cdf`), with zero double-adjustment of forward truncation and backward $e^{-rx}$ weighting (`handling: Sensitivity`).
+- [ ] **Family & parameterisation check (`origin: Analyst choice`)**: $\ge 2$ parametric families compared on shared natural-scale priors; scale vs rate and `meanlog`/`sdlog` conversions verified (`handling: Sensitivity`).
+- [ ] **Small-$N$ prior dominance (`origin: Analyst choice`)**: Shifted-prior sensitivity rerun at actual study $N$ (not only large canonical fixtures) (`handling: Sensitivity`).
+- [ ] **Handoff indexing & no double-counting (`origin: Analyst choice`)**: `delay-handoff.json` states lag-1-first GI vs lag-0-first observation PMF, SI-as-GI proxy caveat, and warns `nowcasting` not to double-count linelist delays on the same triangle (`handling: Limitation`).
 
 ## Hard Guardrails
 

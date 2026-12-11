@@ -1,0 +1,246 @@
+# contracts.yaml: what each stage must hand over, and what the gate proves about it.
+#
+# For every stage the gate (scripts/harness.py gate <stage>) runs, in this order:
+#   1 layout      outputs only in the stage's folder; no stray writes in the project
+#   2 contract    every listed output exists, is non-empty, CSVs carry the listed columns
+#   3 own check   the stage's own formal report (where it has one) says PASS
+#   4 validator   scripts/validators/<validator>.py recomputes from upstream files, never from
+#                 the stage's own counts, and returns checks and facts
+#   5 privacy     no identifying value from the raw data appears in an output (pii policy in layout.yaml)
+#   6 integrity   raw inputs, and every upstream stage's outputs, unchanged since they were gated;
+#                 upstream checkpoints approved for exactly those outputs
+#   7 Z3          the facts from 1-6 and the stage's obligations below, in one SMT-LIB file
+#   8 semantic    OWL 2 RL + SHACL shapes (semantic-check skill) where `semantic` is set
+# A stage passes only if every enabled step passes. Changing this file is a team decision.
+#
+# Obligation kinds (as in AJ's epi-pipeline): consistency/witness expect sat; theorem asserts the
+# negation and expects unsat. `each: <prefix>` makes one conjunct per fact <prefix>__<k>, with
+# {k} in `expr` replaced by k. Fact names are SMT-LIB constants written by the gate.
+version: "1.0"
+
+# Run first for every stage.
+common_formal:
+  - {id: facts_consistent, kind: consistency, expr: "true",
+     desc: "vacuity guard: the facts do not contradict each other, so an unsat below is not trivial"}
+  - {id: outputs_present, kind: theorem, expr: "(and (= n_missing_outputs 0) (= n_bad_columns 0) (> n_output_files 0))",
+     desc: "every contracted output exists, is non-empty and has its columns"}
+  - {id: own_formal_check_passed, kind: theorem, expr: "(=> own_formal_required own_formal_passed)",
+     desc: "where a stage checks itself with Z3, that report says PASS"}
+  - {id: no_identifying_values, kind: theorem, expr: "(=> pii_check_on (= n_pii_hits 0))",
+     desc: "no value from an identifying column of the raw data appears in an output the policy keeps free of them"}
+  - {id: inputs_unchanged, kind: theorem, expr: "(= n_inputs_changed 0)",
+     desc: "the raw and processed input files are byte-identical to the snapshot taken at init"}
+  - {id: upstream_unchanged, kind: theorem, expr: "(= n_upstream_changed 0)",
+     desc: "every upstream stage's outputs are byte-identical to what its gate passed"}
+  - {id: upstream_gated, kind: theorem, expr: "(= n_upstream_not_passed 0)",
+     desc: "every upstream stage this stage reads passed its gate or was skipped with a reason"}
+  - {id: upstream_checkpoints_approved, kind: theorem, expr: "(= n_upstream_unapproved 0)",
+     desc: "every checkpoint stage upstream was approved by a person for exactly its current outputs"}
+  - {id: no_stray_writes, kind: theorem, expr: "(= n_stray_writes 0)",
+     desc: "nothing was written under a read-only root or outside outputs/ and the declared external paths"}
+
+# Contracts for Domains 2-4 stages without their own entry: at least one output, no personal data.
+defaults:
+  domain2: {outputs: [{glob: "**/*", min: 1}], validator: aggregate}
+  domain3: {outputs: [{glob: "**/*", min: 1}], validator: aggregate}
+  domain4: {outputs: [{glob: "**/*", min: 1}], validator: aggregate}
+
+stages:
+  pipeline:
+    outputs:
+      - {glob: settings.json}
+      - {glob: input_manifest.json}
+      - {glob: manifest.json}
+    validator: none
+
+  aims:
+    outputs:
+      - {glob: aims.json}
+      - {glob: aims.smt2}
+      - {glob: z3_report.json}
+      - {glob: formalized_aim.md}
+    own_formal: {file: z3_report.json, key: result, value: PASS}
+    validator: aims
+    formal:
+      - {id: aims_present, kind: theorem, expr: "(and (> n_aims 0) (> n_requirements 0))",
+         desc: "at least one aim and one requirement"}
+      - {id: time_windows_within_data, kind: theorem, expr: "(= n_windows_outside 0)",
+         desc: "every aim's T window lies in [study_start, data_end]; only predictive aims look past data_end"}
+      - {id: every_requirement_served, kind: theorem, expr: "(= n_requirements_unserved 0)",
+         desc: "every requirement is served by an aim or out of scope with a reason (recounted)"}
+    semantic: aims
+
+  extract:
+    outputs:
+      - {glob: "*/*.csv", min: 1}
+      - {glob: "*/_manifest.json", min: 1}
+      - {glob: "*/_extraction_advisory.md", min: 1}
+    validator: extract
+    formal:
+      - {id: every_sheet_extracted, kind: theorem, expr: "(= n_sheets_missing 0)",
+         desc: "every sheet of every raw workbook has its CSV"}
+      - {id: rows_match_workbook, kind: theorem, each: xlsx_rows, expr: "(= xlsx_rows__{k} csv_rows__{k})",
+         desc: "each CSV has exactly the non-empty data rows of its sheet, counted from the workbook"}
+      - {id: headers_match_workbook, kind: theorem, expr: "(= n_header_mismatch 0)",
+         desc: "each CSV header equals its sheet's header row"}
+      - {id: values_present_as_stored, kind: theorem, expr: "(= n_nonblank_mismatch 0)",
+         desc: "per column, the number of non-blank cells equals the workbook's (nothing dropped or added)"}
+
+  mapping:
+    outputs:
+      - {glob: "*.json", min: 1}
+    validator: mapping
+    formal:
+      - {id: every_dataset_mapped, kind: theorem, expr: "(= n_datasets_unmapped 0)",
+         desc: "every extracted CSV has a mapping config"}
+      - {id: every_column_mapped, kind: theorem, expr: "(= n_columns_unmapped 0)",
+         desc: "every column of every extracted CSV is a source_column of its config (headers read from the CSVs)"}
+      - {id: targets_unique, kind: theorem, expr: "(= n_target_duplicates 0)",
+         desc: "target column names are unique within a dataset"}
+      - {id: nothing_left_for_review, kind: theorem, expr: "(= n_needs_review 0)",
+         desc: "no column is still needs_review when the mapping is handed on"}
+      - {id: pii_declared, kind: theorem, expr: "(= n_pii_flag_missing 0)",
+         desc: "every column says whether it holds personal data"}
+    semantic: dictionary
+
+  quality:
+    outputs:
+      - {glob: dq_checks.json}
+      - {glob: dq_findings.csv, columns: [check_id, status]}
+      - {glob: dq_z3_report.json}
+      - {glob: dq_profile.md}
+    own_formal: {file: dq_z3_report.json, key: result, value: PASS}
+    validator: quality
+    formal:
+      - {id: one_finding_per_check, kind: theorem, expr: "(and (= n_checks_without_finding 0) (= n_findings_without_check 0))",
+         desc: "dq_findings.csv has exactly one row per check in dq_checks.json (recounted)"}
+
+  date_flags:
+    outputs:
+      - {glob: date_rules.json}
+      - {glob: "date_flags_*.csv", min: 1, columns: [excel_row]}
+      - {glob: date_flag_summary.csv}
+      - {glob: date_z3_report.json}
+      - {glob: date_audit_report.md}
+    own_formal: {file: date_z3_report.json, key: result, value: PASS}
+    validator: date_flags
+    formal:
+      - {id: rows_cover_sheet, kind: theorem, each: sheet_rows, expr: "(= sheet_rows__{k} flag_rows__{k})",
+         desc: "each flag table has one row per data row of its sheet"}
+      - {id: excel_rows_valid, kind: theorem, expr: "(= n_excel_row_bad 0)",
+         desc: "excel_row values are unique and point to rows that exist"}
+
+  clean_dates:
+    outputs:
+      - {glob: date_cleaning_plan.json}
+      - {glob: "cleaned_dates_*.csv", min: 1, columns: [excel_row]}
+      - {glob: date_change_log.csv, columns: [sheet, excel_row, column, new_clean]}
+      - {glob: date_unresolved_log.csv}
+      - {glob: date_clean_z3_report.json}
+      - {glob: date_cleaning_report.md}
+    own_formal: {file: date_clean_z3_report.json, key: result, value: PASS}
+    validator: clean_dates
+    formal:
+      - {id: rows_cover_sheet, kind: theorem, each: sheet_rows, expr: "(= sheet_rows__{k} clean_rows__{k})",
+         desc: "each cleaned table has one row per data row of its sheet"}
+      - {id: raw_kept_verbatim, kind: theorem, expr: "(= n_raw_not_verbatim 0)",
+         desc: "every <col>__raw equals the workbook cell (recomputed from the raw workbook)"}
+      - {id: ledger_covers_changes, kind: theorem, expr: "(and (= n_changes_unlogged 0) (= n_log_without_change 0))",
+         desc: "every cell whose clean value differs from its raw value is in the change log with that value, and nothing else is"}
+      - {id: clean_dates_in_window, kind: theorem,
+         expr: "(=> has_window (and (>= min_clean_day study_start_day) (<= max_clean_day data_end_day)))",
+         desc: "every cleaned date lies in [study_start, data_end] from aims.json"}
+
+  clean_data:
+    outputs:
+      - {glob: data_cleaning_plan.json}
+      - {glob: "cleaned_*.csv", min: 1, columns: [record_uid, source_excel_rows]}
+      - {glob: data_change_log.csv}
+      - {glob: dedup_merge_log.csv}
+      - {glob: data_unresolved_log.csv}
+      - {glob: data_clean_z3_report.json}
+      - {glob: data_cleaning_report.md}
+    own_formal: {file: data_clean_z3_report.json, key: result, value: PASS}
+    validator: clean_data
+    formal:
+      - {id: rows_partitioned, kind: theorem, each: sheet_rows, expr: "(= sheet_rows__{k} covered_rows__{k})",
+         desc: "every raw data row is in exactly one cleaned record (source_excel_rows partition the sheet)"}
+      - {id: no_row_twice, kind: theorem, expr: "(and (= n_rows_twice 0) (= n_rows_unknown 0))",
+         desc: "no raw row is claimed by two records, and no record claims a row that does not exist"}
+      - {id: record_uids_unique, kind: theorem, expr: "(= n_uid_duplicates 0)",
+         desc: "record_uid is unique within each cleaned table"}
+      - {id: merges_logged, kind: theorem, expr: "(= n_merges_unlogged 0)",
+         desc: "every record built from more than one raw row has its merge in dedup_merge_log.csv"}
+      - {id: every_sheet_cleaned, kind: theorem, expr: "(= n_sheets_missing 0)",
+         desc: "every data sheet (settings: clean_exclude_sheets aside) has a cleaned table"}
+
+  dedup:
+    outputs:
+      - {glob: "*_deduplicated.csv", min: 1, columns: [row_id]}
+      - {glob: "*_duplicates_removed.csv", min: 1, columns: [row_id]}
+      - {glob: deduplication_report.md}
+    validator: dedup
+    formal:
+      - {id: rows_reconciled, kind: theorem, each: input_rows, expr: "(= input_rows__{k} (+ kept_rows__{k} removed_rows__{k}))",
+         desc: "per table, rows in = rows kept + rows removed (input counted from the upstream file)"}
+      - {id: kept_unique, kind: theorem, expr: "(= n_kept_id_duplicates 0)", desc: "row_id unique among kept rows"}
+      - {id: kept_and_removed_disjoint, kind: theorem, expr: "(= n_kept_removed_overlap 0)",
+         desc: "no row is both kept and removed"}
+
+  pii:
+    outputs:
+      - {glob: "*.csv", min: 1}
+      - {glob: _pii_columns.csv, columns: [file, column, class, action]}
+      - {glob: _pii_report.md}
+      - {glob: _pii_vault.enc.json}
+    validator: pii
+    formal:
+      - {id: rows_preserved, kind: theorem, each: input_rows, expr: "(= input_rows__{k} output_rows__{k})",
+         desc: "redaction keeps every row of every table"}
+      - {id: every_column_classed, kind: theorem, expr: "(= n_columns_unclassed 0)",
+         desc: "every column of every table has a class and an action in _pii_columns.csv"}
+      - {id: row_keys_unique, kind: theorem, expr: "(= n_pii_key_duplicates 0)", desc: "pii_key unique per table"}
+      - {id: nothing_redacted_in_place, kind: theorem, expr: "(= n_inplace_redactions 0)",
+         desc: "no file outside 09_pii carries pii_key or a vault (redaction writes copies, never in place)"}
+
+  validation:
+    outputs:
+      - {glob: validation_summary.json}
+    validator: validation
+    formal:
+      - {id: readiness_gate_passed, kind: theorem, expr: "readiness_passed",
+         desc: "the read-only validation says the data are ready for export"}
+
+  export:
+    outputs:
+      - {glob: export_manifest.md}
+      - {glob: "**/*.csv", min: 1}
+    validator: export
+    formal:
+      - {id: every_export_has_source, kind: theorem, expr: "(= n_exports_unmatched 0)",
+         desc: "every exported table matches a table of 09_pii (or 08_dedup when PII redaction was skipped)"}
+      - {id: content_read_back_equal, kind: theorem, expr: "(= n_content_mismatch 0)",
+         desc: "each exported table, read back, has the same header and the same multiset of rows as its source"}
+      - {id: published_tables_pseudonymised, kind: theorem, expr: "(=> pii_stage_ran (= n_exports_from_unredacted 0))",
+         desc: "when PII redaction ran, only redacted tables are published"}
+
+  modeling_audit:
+    outputs: [{glob: "**/*", min: 1}]
+    validator: aggregate
+  package:
+    outputs:
+      - {glob: crate/ro-crate-metadata.json}
+      - {glob: crate/ro-crate-preview.html}
+      - {glob: package_report.json}
+    own_formal: {file: package_report.json, key: result, value: PASS}
+    validator: package
+    formal:
+      - {id: every_file_described, kind: theorem, expr: "(and (= n_files_undescribed 0) (= n_entities_without_file 0))",
+         desc: "the File entities of the crate are exactly its files"}
+      - {id: checksums_match, kind: theorem, expr: "(= n_checksum_mismatch 0)",
+         desc: "sha256 and size of every file recomputed"}
+      - {id: row_level_policy_respected, kind: theorem, expr: "(= n_row_level_leaks 0)",
+         desc: "no row-level file is in the crate unless settings allow it; otherwise a withheld entity with its checksum"}
+      - {id: stages_provenanced, kind: theorem, expr: "(= n_stages_without_action 0)",
+         desc: "every passed stage has a CreateAction, every approval a ReviewAction"}
+    semantic: crate

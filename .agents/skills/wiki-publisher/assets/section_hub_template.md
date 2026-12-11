@@ -19,12 +19,16 @@ Analytical skills remain standalone and repo-agnostic; the separate `wiki-publis
 
 ::: mermaid
 flowchart LR
-  D["Processed Surveillance Data"] --> F["outbreak-forecast"]
-  D --> S["outbreak-severity"]
-  D --> O["Future Domain Skills"]
-  F --> P["wiki-publisher skill"]
+  D["Processed Surveillance Data"] --> N["nowcasting"]
+  D --> R["rt-estimation"]
+  D --> F["forecasting"]
+  D --> S["severity-estimation"]
+  D --> I["intervention-effectiveness"]
+  N --> P["wiki-publisher skill"]
+  R --> P
+  F --> P
   S --> P
-  O --> P
+  I --> P
   P --> W["Living Wiki (Pages + .attachments/)"]
-  P --> V["check_wiki.mjs (10/10 Gates)"]
+  P --> V["check_wiki.mjs (12/12 Gates)"]
 :::

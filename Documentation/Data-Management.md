@@ -1,38 +1,49 @@
 # Data Management
 
-Domain 1: turning the briefing and the raw workbook into something the other domains can depend on, with a clear record of what was found, what was changed and what could not be resolved. Status: **Proposed.** Two skills are drafted; neither has been through the test harness yet. Written 10 December 2026.
+Domain 1: turning the briefing and the raw workbook into something the other domains can depend on, with a clear record of what was found, what was changed and what could not be resolved. Status: **Proposed.** Written 10 December 2026; skills table, folders and checks updated 11 December 2026 for the shared [Pipeline](Pipeline.md) layout and gate.
 
 | Page | Use it for |
 |---|---|
 | [Formal Checks](Data-Management/Formal-Checks.md) | How the Domain 1 skills check their own output files with Z3 before writing the readable version |
+| [Pipeline](Pipeline.md) | How every step is gated, approved and packaged, and where every step writes ([Data Layout](Pipeline/Data-Layout.md)) |
 
 > [!NOTE]
 > This section describes methods and files only. It quotes no figures from the data, so that a test run that reads the wiki learns nothing about the answers. See [The wiki is visible to test runs](Skill/Testing-and-Evaluation.md#the-wiki-is-visible-to-test-runs).
 
 ## Skills
 
-| Skill | What it does | Reads | Changes data? | Status |
-|---|---|---|---|---|
-| `picot-aims` | Extracts the data pipeline's requirements from the briefing, each with the briefing's words and line numbers, and defines one or more aims in PICOT form (population, intervention, comparison, outcome, time), each linked to columns of the data dictionary | Briefing; the workbook's data dictionary | No | Drafted |
-| `dq-dimensions` | Lists every way the data could be wrong, in 12 dimensions, checks each one on every column and sheet, and writes a data-quality profile with the questions a person must settle before cleaning | Raw workbook; briefing; boundary files | No | Drafted |
-| Cleaning skill | Applies the fixes decided from the profile, and records every change and every problem left unresolved | Raw workbook; the profile | Yes, into new files only | Planned |
+In pipeline order. Each step writes to its own folder under `outputs/` ([Data Layout](Pipeline/Data-Layout.md)) and passes the [Stage Gate](Pipeline/Stage-Gate.md) before the next may use it. ✋ marks a checkpoint a person approves. `data-management-pipeline` runs them in this order.
 
-Each skill finds or decides; only the cleaning skill changes anything, and never the source files. As the brief requires, Domain 1 works from the **raw** workbook (see [Hackathon Brief](Project/Hackathon-Brief.md#the-four-domains)).
+| # | Skill | What it does | Folder (`outputs/…`) | Changes data? | Gate validator recomputes |
+|---|---|---|---|---|---|
+| 1 | `picot-aims` | Requirements from the briefing with their line numbers, and aims in PICOT form linked to the data dictionary; Z3-checked | `01_aims/` ✋ | No | time windows, requirements served |
+| 2 | `data-extraction-skill` | One CSV per sheet, values as stored, with an advisory | `02_extract/` | No | rows, header and non-blank cells per sheet, from the workbook |
+| 3 | `data-mapping-configs` | One mapping config per table: names, types, personal data, reference lists, decisions | `03_mapping/` ✋ | No | every CSV column mapped, none left for review |
+| 4 | `dq-dimensions` | Every way the data could be wrong, in 12 dimensions, checked on every column and sheet; Z3-checked | `04_quality/` | No | one finding per check |
+| 5 | `dq-date-flags` | Date problems flagged, nothing changed; Z3-checked | `05_date_flags/` | No | one flag row per data row |
+| 6 | `dq-date-clean` | Cleaned dates beside raw dates, every changed cell logged; Z3-checked | `06_clean_dates/` | New files | raw kept verbatim, every change logged, dates in the study window |
+| 7 | `dq-data-clean` | All other values cleaned, staged merges logged; Z3-checked | `07_clean_data/` ✋ | New files | cleaned records partition the raw rows |
+| 8 | `deduplicate-records` | Duplicates removed in tiers, every removal documented | `08_dedup/` | New files | rows in = kept + removed |
+| 9 | `pii-redaction` (optional) | Names and identifiers replaced by keyed tokens on copies; originals in an encrypted vault | `09_pii/` ✋ | New files | rows kept, every column classed, nothing redacted in place |
+| 11 | `data-validation` | Read-only validation across tables and boundaries, with a readiness gate | `11_validation/` ✋ | No | readiness gate passed |
+| 12 | `export-data` | The published dataset in the chosen formats, read back | `12_export/` | New files | every table read back equal to its source |
+
+Each skill finds, decides or writes new files; none changes the source files or an earlier step's folder. As the brief requires, Domain 1 works from the **raw** workbook (see [Hackathon Brief](Project/Hackathon-Brief.md#the-four-domains)). Step 10 (linked data) has no skill yet.
 
 ## Output files
 
-Written relative to the project root, so in a test run they land inside the run folder. Numbered folders keep the order of the pipeline visible (proposal P10 in the [Decision Log](Project/Decision-Log.md)).
+Written relative to the project root, so in a test run they land inside the run folder. Every step's files are listed in its `SKILL.md` and its contract (`pipeline-harness/references/contracts.yaml`). The files other domains are most likely to read:
 
 | File | Written by | Contents |
 |---|---|---|
-| `outputs/01_aims/aims.json` | `picot-aims` | The requirements and the aims, in a fixed structure |
-| `outputs/01_aims/formalized_aim.md` | `picot-aims` | The same, readable: one PICOT table per aim, the requirements with briefing line numbers, what is out of scope. Written only if the check passes. |
-| `outputs/02_quality/dq_checks.json` | `dq-dimensions` | Every check: dimension, columns, rule in words, severity, and the helper that runs it |
-| `outputs/02_quality/dq_findings.csv` | `dq-dimensions` | One row per check: problem present or absent, rows affected, percentage, examples without names or identifiers, first Excel rows affected |
-| `outputs/02_quality/dq_profile.md` | `dq-dimensions` | The same, readable: a grid of columns against dimensions, every problem found, questions to settle. Written only if the check passes. |
-| `*.smt2`, `*z3_report.json` | both | The Z3 formalisation and its result. See [Formal Checks](Data-Management/Formal-Checks.md). |
+| `outputs/01_aims/aims.json`, `formalized_aim.md` | `picot-aims` | The requirements and the aims; the readable version only if the check passes |
+| `outputs/03_mapping/<table>.json` | `data-mapping-configs` | Column names, types, personal-data flags and reference lists of each table |
+| `outputs/04_quality/dq_findings.csv`, `dq_profile.md` | `dq-dimensions` | One row per check; the readable profile only if the check passes |
+| `outputs/12_export/` | `export-data` | The published, pseudonymised dataset Domains 2 to 4 read in an end-to-end run |
+| `outputs/00_pipeline/` | `pipeline-harness` | The gate's records of every step, approvals and the log ([Stage Gate](Pipeline/Stage-Gate.md#what-the-gate-writes)) |
+| `*.smt2`, `*z3_report.json` | the Z3-checked skills | The formalisation and its result. See [Formal Checks](Data-Management/Formal-Checks.md) |
 
-Other domains can read these files. Whether they will is [open question T10](Project/Open-Questions.md).
+Other domains read the published export in an end-to-end run, and may read the aims and the mapping (open question T10, answered by the layout: see [Data Layout](Pipeline/Data-Layout.md#the-folders)).
 
 ## The 12 dimensions
 
@@ -64,5 +75,6 @@ What `dq-dimensions` asks of every column (D02, D03, D04, D09, D12) or every she
 | Need | For |
 |---|---|
 | R with `readxl`, `stringdist`, `jsonlite` | Running the data-quality checks |
+| Python 3 with `pyyaml`, `z3-solver`, `openpyxl`, `rdflib`, `pyshacl`, `owlrl` | The stage gate and the semantic checks ([Pipeline](Pipeline.md#quick-start)) |
 | Python 3 with `z3-solver`, `openpyxl` | The formal checks |
 | No network | Once the packages are installed |

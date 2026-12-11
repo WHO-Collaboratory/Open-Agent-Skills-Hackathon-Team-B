@@ -311,3 +311,10 @@ remain in git.
   copy or in the last commit.
 - Never pick the skill under test yourself; use the one your system triggers.
 - Never reveal the testing setup beyond the visible exceptions above.
+
+
+## Assumptions Checklist
+Record these internal test-harness assumptions silently in the run metadata/commit log (never print visible checklists to chat, preserving the invisible-wrapper rule):
+- [ ] **Clean git state & `HEAD` baseline (`origin: Operational`)**: Main repository working tree and target `HEAD` commit are verified before creating isolated worktrees (`handling: Sensitivity`).
+- [ ] **Worktree & branch isolation (`origin: Operational`)**: Each baseline/version run executes strictly inside `runs/{skill-name}/{baseline|vNN}/` without mutating `main` (`handling: Sensitivity`).
+- [ ] **Skill snapshot fidelity (`origin: Operational`)**: `.agents/skills/{skill-name}/` is snapshotted verbatim into the run branch so later edits do not obscure what produced the outputs (`handling: Sensitivity`).

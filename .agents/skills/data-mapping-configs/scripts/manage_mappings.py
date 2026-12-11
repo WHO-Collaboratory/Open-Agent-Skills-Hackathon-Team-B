@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 manage_mappings.py — Inspect extracted CSVs and create, edit, diff, or validate
-per-dataset column mapping configs in file_mappings/.
+per-dataset column mapping configs in outputs/03_mapping/.
 
 Standard-library only for JSON (default). Optional YAML support when PyYAML is
 installed and --format yaml (or a .yaml/.yml path) is specified.
@@ -24,7 +24,7 @@ from typing import Any
 
 SCHEMA_VERSION = "1.0"
 NAMING_CONVENTION = "lowercase_snake_case"
-DEFAULT_OUTPUT_DIR = "file_mappings"
+DEFAULT_OUTPUT_DIR = "outputs/03_mapping"
 
 SNAKE_CASE_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -2017,7 +2017,7 @@ def cmd_build_ref_index(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="manage_mappings.py",
-        description="Inspect extracted CSVs and create, edit, diff, or validate column mapping configs in file_mappings/.",
+        description="Inspect extracted CSVs and create, edit, diff, or validate column mapping configs in outputs/03_mapping/.",
     )
     parser.add_argument(
         "--root",
@@ -2035,7 +2035,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_insp.set_defaults(func=cmd_inspect)
 
     # create
-    p_create = sub.add_parser("create", help="Create a new dataset mapping config in file_mappings/.")
+    p_create = sub.add_parser("create", help="Create a new dataset mapping config in outputs/03_mapping/.")
     p_create.add_argument("--dataset", default=None, help="Dataset name (lowercase snake_case; defaults to CSV stem).")
     p_create.add_argument("--from-csv", default=None, help="Bootstrap columns and metadata from an extracted CSV file.")
     p_create.add_argument("--source-file", default=None, help="Source file path when creating without --from-csv.")
@@ -2079,7 +2079,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_edit.set_defaults(func=cmd_edit)
 
     # list
-    p_list = sub.add_parser("list", help="List all mapping config files in file_mappings/.")
+    p_list = sub.add_parser("list", help="List all mapping config files in outputs/03_mapping/.")
     p_list.add_argument("--dir", default=DEFAULT_OUTPUT_DIR, help=f"Mappings directory (default: {DEFAULT_OUTPUT_DIR}).")
     p_list.set_defaults(func=cmd_list)
 
@@ -2090,7 +2090,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_show.set_defaults(func=cmd_show)
 
     # validate
-    p_val = sub.add_parser("validate", help="Validate one config file or an entire file_mappings/ folder.")
+    p_val = sub.add_parser("validate", help="Validate one config file or an entire outputs/03_mapping/ folder.")
     p_val.add_argument("target", nargs="?", default=DEFAULT_OUTPUT_DIR, help=f"Config file or folder (default: {DEFAULT_OUTPUT_DIR}).")
     p_val.add_argument("--strict", action="store_true", help="Treat unresolved 'needs_review' columns as validation errors.")
     p_val.add_argument("--check-sources", action="store_true", help="Also compare each config against its source CSV headers.")

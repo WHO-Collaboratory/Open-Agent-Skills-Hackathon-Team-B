@@ -184,3 +184,12 @@ Topic skills, in this order:
   not labelled.
 - A person should check the data-quality counts and the sign of crude
   versus delay-adjusted case fatality before using the briefing.
+
+
+## Assumptions Checklist
+Record all descriptive-orchestration assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `schema_mapping.json` / summary report and verify:
+- [ ] **Processed input & cut-off accuracy (`origin: Data-dictated`)**: Input dataset is cleaned/processed and `T_cutoff` matches the true surveillance extract date (`handling: Sensitivity`).
+- [ ] **Consistent deduplicated denominators (`origin: Data-dictated`)**: All component modules use the identical deduplicated unique-person denominator (except name-linked transmission trees where noted) (`handling: Sensitivity`).
+- [ ] **Denominator-driven stratification (`origin: Data-dictated`)**: Population denominators are never fabricated (e.g., no assumed 50/50 sex split when sex denominators are absent) (`handling: Limitation`).
+- [ ] **No silent proxy dates (`origin: Analyst choice`)**: Missing onset dates are never silently replaced with reporting dates without explicit labelling (`handling: Sensitivity`).
+- [ ] **Descriptive scope boundary (`origin: Operational`)**: Purely descriptive analysis; Rt (`rt-estimation`), causal VE (`intervention-effectiveness`), and delay-adjusted IFR (`severity-estimation`) are explicitly delegated to Domain 3 (`handling: Limitation`).

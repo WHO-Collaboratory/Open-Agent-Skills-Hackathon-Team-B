@@ -73,3 +73,11 @@ definitions, the overall counts, and the alerts comparison.
   is the lab-positivity skill. It is not an attack rate.
 - A person should check that "Not a case" was kept out of later disease
   numerators.
+
+
+## Assumptions Checklist
+Record all case-count assumptions (with `origin`, `handling`, `impact_if_violated`, `reviewer_check`, and `status`) in `case_counts.md` and verify:
+- [ ] **Case-status & test mapping (`origin: Data-dictated`)**: `Confirmed` = test positive, `Not a case` = test negative, `Suspected` = awaiting test, and `date_test` accurately flags tested records (`handling: Sensitivity`).
+- [ ] **Pending-test denominator bias (`origin: Data-dictated`)**: Excluding pending suspected cases from the tested positivity denominator assumes pending specimens have similar positivity (`handling: Sensitivity`).
+- [ ] **Alerts vs line-list alignment (`origin: Data-dictated`)**: Alerts sheet counts by alert date while line list counts by onset/report date; differences are explained rather than forced to match (`handling: Limitation`).
+- [ ] **Deduplication basis (`origin: Data-dictated`)**: Counts reflect deduplicated unique individuals rather than raw alert rows (`handling: Sensitivity`).

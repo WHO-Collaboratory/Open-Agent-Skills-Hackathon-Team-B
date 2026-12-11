@@ -104,6 +104,38 @@ check("python non-ISO dates: clear stop", run(py, c("estimate", "--input", wcsv(
 check("python fit-delay too few: clear stop", run(py, c("fit-delay", "--input", wcsv(data.frame(a = d0 + 0:2, b = d0 + 3:5), "py6.csv"),
                                                         "--primary", "a", "--secondary", "b"), "python3"), FALSE, "too few")
 
+# ---- New consolidated handoff, nowcast-draws & gp_renewal tests -------------
+nc_days <- d0 + 0:39
+nc_rows <- do.call(rbind, lapply(1:25, function(dr) {
+  base_c <- round(10 * exp(0.05 * (0:39)) * exp(rnorm(40, 0, 0.12)))
+  data.frame(draw_id = dr, reference_date = as.character(nc_days), count = pmax(1, base_c))
+}))
+p_nc <- wcsv(nc_rows, "nc_draws.csv")
+p_nc1 <- wcsv(nc_rows[nc_rows$draw_id == 1, ], "nc_point.csv")
+check("nowcast-draws point-only rejected by default",
+      run(est, c("--nowcast-draws", p_nc1, gi, outd("nc_rej"))), FALSE, "correlated posterior draws")
+nc_out_dir <- file.path(tmp, "nc_ok")
+check("nowcast-draws with gp_renewal works",
+      run(est, c("--nowcast-draws", p_nc, gi, "--methods", "cori,gp_renewal", "--out-dir", nc_out_dir, "--nsim", "40")),
+      TRUE, "GP-Renewal backend")
+post_ok <- FALSE
+post_p <- file.path(nc_out_dir, "rt_posterior.csv")
+draws_p <- file.path(nc_out_dir, "rt_draws.csv")
+assump_p <- file.path(nc_out_dir, "outputs", "modeling_assumptions.csv")
+if (file.exists(post_p) && file.exists(draws_p) && file.exists(assump_p)) {
+  pf <- read.csv(post_p)
+  qcols <- c("rt_q01", "rt_q025", "rt_q05", "rt_q25", "rt_q50", "rt_q75", "rt_q95", "rt_q975", "rt_q99")
+  af <- read.csv(assump_p)
+  req_acols <- c("assumption_id", "domain", "origin", "assumption", "value_or_spec", "basis",
+                 "alternatives_considered", "handling", "sensitivity_or_check", "impact_if_violated", "reviewer_check", "status")
+  pf_ok <- pf[is.finite(pf$rt_q50), , drop = FALSE]
+  mono <- nrow(pf_ok) > 0 && all(apply(pf_ok[, qcols], 1, function(v) all(diff(as.numeric(v)) >= -1e-6)))
+  post_ok <- all(qcols %in% names(pf)) && mono && all(pf_ok$prob_rt_gt_1 >= 0 & pf_ok$prob_rt_gt_1 <= 1) &&
+    all(req_acols %in% names(af)) && file.exists(file.path(nc_out_dir, "modeling_assumptions.md"))
+}
+results[[length(results) + 1]] <- data.frame(test = "rt_posterior 9-quantile monotonic + rt_draws + 12-col assumptions", pass = post_ok)
+if (!post_ok) cat("FAIL rt_posterior 9-quantile monotonic + rt_draws + 12-col assumptions\n")
+
 res <- do.call(rbind, results)
 cat(sprintf("\n%d of %d tests passed\n", sum(res$pass), nrow(res)))
 print(res[!res$pass, , drop = FALSE], row.names = FALSE)

@@ -76,7 +76,7 @@ From the project root, after the skill has written its structured file:
 ```bash
 python .agents/skills/picot-aims/scripts/check_aims.py --aims outputs/01_aims/aims.json --briefing README.md --workbook data-scenario-B/raw/outbreak_data_2026-04-29.xlsx --outdir outputs/01_aims
 
-python .agents/skills/dq-dimensions/scripts/check_dq.py --checks outputs/02_quality/dq_checks.json --findings outputs/02_quality/dq_findings.csv --custom outputs/02_quality/dq_custom.R
+python .agents/skills/dq-dimensions/scripts/check_dq.py --checks outputs/04_quality/dq_checks.json --findings outputs/04_quality/dq_findings.csv --custom outputs/04_quality/dq_custom.R
 ```
 
 | Exit code | Meaning |
@@ -95,4 +95,8 @@ The SitRep design already has a step of the same shape: `check_report.py` verifi
 2. Write each rule as a named statement, so a failure names the rule.
 3. Write the readable output only on a pass.
 
-Whether other domains adopt it is [open question T10](../Project/Open-Questions.md).
+Whether other domains adopt it inside their skills is still [open question T10](../Project/Open-Questions.md).
+
+## From one skill to the whole pipeline
+
+Since 11 December 2026 the same three ideas also run **between** skills, for every stage of every domain: the [Stage Gate](../Pipeline/Stage-Gate.md) writes the facts its independent validators recompute as one SMT-LIB file per stage, with obligations named in `contracts.yaml` and a vacuity guard first, and writes the stage record only from what was checked. It requires each skill's own report on this page to say PASS (`own_formal_check_passed`). The two levels answer different questions: the skill's check asks whether its own files are complete and consistent; the gate asks whether they agree with the raw data and with earlier stages, whether anything changed afterwards, and whether a person approved them. See [Approaches](../Pipeline/Approaches.md).

@@ -1,220 +1,93 @@
 ---
 name: rt-estimation
-description: Estimates the reproduction number (R0, time-varying Rt, case
-  reproduction number) of an outbreak from case data, with the delay
-  distributions it needs (generation/serial interval, incubation period,
-  reporting delay) and full uncertainty. Chooses between renewal-equation
-  (Cori/EpiEstim, EpiNow2), Wallinga-Teunis, exponential growth rate,
-  branching-process/contact-tracing, compartmental-model and final-size or
-  serology methods according to the data and their assumptions, and
-  cross-checks with a second method. Language-agnostic method specification,
-  reference implementation in R (core also in Python). Use when asked for Rt, R0, R, reproduction
-  number, transmissibility, "is the epidemic growing", "is the intervention
-  working", growth rate or doubling time.
+description: Single source of truth for reproduction number estimation (R0, time-varying instantaneous Rt, case reproduction number Rc, growth rate, and doubling time) from outbreak case data or correlated nowcast draws, with full delay and overdispersion uncertainty. Unifies the 5-stage Gostic et al. (2020) canonical-fixture protocol with tested R (Cori/EpiEstim, Wallinga-Teunis, growth rate, Richardson-Lucy deconvolution, and EpiNow2 / Matern-3/2 GP-Renewal Laplace) and Python reference implementations. Use when asked for Rt, R0, R, reproduction number, transmissibility, growth rate, or doubling time. Do not duplicate Rt inside nowcasting, forecasting, or intervention-effectiveness skills.
 ---
 
-# Rt estimation
+# Reproduction Number Estimation (`rt-estimation`)
 
-Estimate how many secondary cases each case causes, how that changes over
-time, and how sure we are. The method rules in `references/` are written as
-formulas and pseudocode so they can be implemented in any language. **R is the
-default** and a tested implementation is bundled in `scripts/`; its core
-methods are also bundled in Python (standard library only).
+**Single Source of Truth:** All reproduction number ($R_0$, instantaneous $R_t$, case $R_c$, growth rate $r_t$) estimation across the modelling suite lives in this skill. Downstream skills (`forecasting`, `intervention-effectiveness`, `forecast-evaluation`) **consume** `rt_posterior.csv` and `rt_draws.csv` from `rt-estimation` rather than re-implementing Cori or EpiNow2 inline.
 
-## Inputs
-- Required: case data with dates. Either a **line list** (one row per case,
-  ideally onset date and report date) or **daily incidence** (date, cases).
-- Required for most methods: a **generation interval (GI)**. Estimate it from
-  linked case pairs (serial interval) if available, else take mean and SD
-  from the literature with their uncertainty. Never invent one silently.
-- Optional, strongly recommended:
-  - report dates, to fit the reporting delay and nowcast recent cases
-  - exposure windows (contact tracing), for the incubation period
-  - case status (confirmed, suspected, not a case) and test positivity
-  - imported versus locally acquired cases
-  - transmission pairs or clusters (offspring distribution), serology,
-    population size, vaccination coverage
-- The extract date: the last date the data are complete up to.
+This skill unifies two complementary layers:
+- **Mode A — Method-Neutral 5-Stage Audited Protocol** (`references/01-scope-and-audit.md` through `05-report-and-handoff.md`, `references/gostic-best-practices.md`, `references/delay-handoff-contract.md`, `references/rt-checklist.md`, and canonical fixtures `assets/fixtures/R1–R4`). Required when building custom Bayesian/Julia/Stan models or running via `transmission-modelling`.
+- **Mode B — Tested Reference Implementation** (`references/methods.md`, `delays.md`, `uncertainty.md`, `porting.md`, and `scripts/` in R + stdlib Python), supporting Cori with quasi-likelihood overdispersion $\phi$, Wallinga–Teunis, growth rate (onset & report-date), Richardson–Lucy infection deconvolution, and `gp_renewal` (native `EpiNow2::epinow` Stan HMC or offline R Matérn-3/2 GP-Renewal Laplace fallback).
 
+## Inputs & Upstream Handoffs
+- **Required (one of)**:
+  - Correlated nowcast posterior draws `--nowcast-draws <nowcasting_out>/outputs/nowcast_draws.csv` (`draw_id, reference_date, count`, $\ge 10$ distinct draws) from the **`nowcasting`** skill (**preferred** in real-time outbreaks — never plug in point/median nowcasts without explicit override and warning).
+  - Case line list `--input CSV` (with `--date-col`, optional `--report-col`, `--weight-col`, `--imported-col`, `--filter`).
+  - Daily incidence `--incidence CSV` (`date, cases [, imported]`).
+- **Required for renewal / growth methods**: Generation interval (`--gi-fit` from **`delay-distribution`** / `fit_delay.R` or `--gi DIST:MEAN:SD[:MEAN_SE:SD_SE]`, strictly lag-1-first with $g_0 = 0$). Use `--gi-from-si yes --incubation-fit` when deriving GI from a serial interval.
+- **Optional**: Incubation period (`--incubation-fit`), testing/alerts tables for `scripts/check_ascertainment.R`, and `--nowcast-summary` (`daily_nowcast.csv` for `completeness_cdf`).
 
-## Tools and resources
-- `references/methods.md`: catalogue of Rt methods with assumptions, data
-  needs, when to use and **when not to use**, uncertainty, R and Python
-  packages, and how the bundled methods performed in validation. Read it
-  before choosing.
-- `references/delays.md`: how to estimate GI, serial interval (including
-  negative values), incubation and reporting delays with censoring and right
-  truncation, and how to nowcast.
-- `references/uncertainty.md`: every source of uncertainty and how to
-  propagate it, ascertainment checks, what intervals to report.
-- `references/porting.md`: language-neutral pseudocode of the bundled
-  algorithms and the status of the Python port.
-- `scripts/` (R; needs only base R, MASS optional):
-  - `fit_delay.R`: fits lognormal, gamma and Weibull delays (or a normal
-    serial interval with `--allow-negative yes`) with daily censoring,
-    exposure windows and truncation; compares them by AIC; prints a
-    truncation-adjusted mean delay per week to detect trends
-  - `estimate_rt.R`: Cori renewal, Wallinga-Teunis, growth rate, growth rate
-    by report date (nowcast check) and renewal on back-calculated infections
-    (Rt by infection date); nowcasting, weighted and imported cases,
-    overdispersion, simulation-based uncertainty, reliability flags
-  - `check_ascertainment.R`: weekly tests, positivity, alerts investigated
-    and validated, untested suspected cases; flags changes that could mimic
-    a change in transmission
-  - `validate.R`: simulates outbreaks with a known Rt in six scenarios
-    (baseline, reporting delay change, drop in detection, imported cases,
-    small outbreak, long incubation) and checks coverage, bias and that the
-    expected warnings fire. Run after changing any script.
-  - `tests/run_tests.R`: edge-case tests (single case, sparse data, bad
-    dates, missing columns, bad options, Python port). Run after changing
-    any script; all must pass.
-  - `rt_lib.R`: the functions the scripts share
-  - `python/rt_estimate.py`: standard-library Python port of `fit_delay` and
-    the Cori, Wallinga-Teunis and growth methods; same CSV outputs
-- If R packages `EpiEstim`, `EpiNow2`, `epidist` or `primarycensored` are
-  installed and the user prefers them, use them; the bundled scripts are a
-  dependency-free fallback.
+## Mode A: 5-Stage Method-Neutral Protocol (Gostic et al. 2020 + Canonical Fixtures)
+Follow stages 1–5 in order and append each exit gate to `rt-analysis-log.md`:
+1. **Stage 1 (Scope & Audit):** [references/01-scope-and-audit.md](references/01-scope-and-audit.md)
+2. **Stage 2 (Specification & Delay Alignment):** [references/02-specification.md](references/02-specification.md)
+3. **Stage 3 (Canonical Verification `R1–R4`, commit-before-reveal):** [references/03-verify-canonical.md](references/03-verify-canonical.md)
+4. **Stage 4 (Fit, Diagnostics & PPCs):** [references/04-fit-and-diagnose.md](references/04-fit-and-diagnose.md)
+5. **Stage 5 (Checklist Reporting & Handoff):** [references/05-report-and-handoff.md](references/05-report-and-handoff.md)
 
-## Instructions
-1. **Language.** Use R unless the user asks for another language or the
-   project clearly uses one. For Python use `scripts/python/rt_estimate.py`
-   (core methods; see the parity table in `references/porting.md`). In
-   another language, implement from `references/porting.md`. Keep the same
-   steps, checks and outputs.
-2. **Understand the data.** Find the date fields, the extract date, case
-   classification, duplicates and missing dates. Remove duplicates and report
-   how many. Decide which cases count (confirmed; suspected weighted by test
-   positivity; not "not a case"). Separate imported cases if recorded.
-   **Weighting untested suspected cases:** give each the test positivity
-   among tested alerts with a similar date, matched on the same date the
-   series uses (onset date for an onset series), pooled over ±3 days, and by
-   area or age group if positivity differs between them and there are 30
-   or more tested per stratum. Do not use one overall positivity when it
-   changes over time. Report the values used.
-3. **Check ascertainment** with `check_ascertainment.R` (tested people,
-   alerts, untested suspects). Report its flags. Rising positivity with flat
-   testing can be real growth against a stable background of other illness,
-   or a testing ceiling: say which the data support.
-4. **Estimate the delays** (`references/delays.md`):
-   - serial interval from transmission pairs. If negative intervals occur,
-     fit with `--allow-negative yes` and derive the GI with `--gi-from-si yes`
-     (needs the incubation period); otherwise the serial interval is used
-     as the GI. Use pairs where both are cases by the same definition used
-     for incidence.
-   - incubation period from exposure windows (also used for Rt by infection
-     date).
-   - onset-to-report delay from **every record that enters the case series**
-     (including weighted suspected cases): truncation acts on the report
-     date, so leaving out recently reported records biases the delay short.
-   Report mean, SD, median and 95th percentile with 95% intervals, and the
-   weekly trend `fit_delay.R` prints.
-5. **Choose the methods** with the decision table in `references/methods.md`.
-   Default for an ongoing outbreak with daily case counts (what
-   `estimate_rt.R` runs when the inputs allow):
-   - primary: renewal equation (Cori) by onset date, with nowcasting and
-     overdispersion
-   - Rt by infection date (renewal on back-calculated infections) when the
-     incubation period is known: report it, as this is the date
-     decision-makers usually assume
-   - Wallinga-Teunis when looking back at cohorts or interventions
-   - cross-checks: growth rate of nowcast onsets, and growth rate by report
-     date (does not depend on the nowcast). They are only valid where Rt was
-     stable over their window and imported cases are under 10% of it; the
-     script flags this. In validation their
-     intervals covered the truth less often in harder scenarios (down to 72%), so never report
-     them as the primary estimate.
-   - Do not use a method whose assumptions are violated; say which you
-     rejected and why.
-6. **Run** with uncertainty in every input that has it (GI parameters,
-   reporting-delay parameters, nowcast, weighted cases, overdispersion). R:
+On-demand methodological references:
+- Best practices (Gostic et al. 2020): [references/gostic-best-practices.md](references/gostic-best-practices.md)
+- Delay & nowcast handoff contract: [references/delay-handoff-contract.md](references/delay-handoff-contract.md)
+- Auditable 12-item $R_t$ checklist: [references/rt-checklist.md](references/rt-checklist.md)
+- Fixture manifest digest (`SHA256SUMS`): verify with `shasum -a 256 -c assets/fixtures/SHA256SUMS` before Stage 3. Never open `assets/fixtures/reference/tier2/` before committing blind estimates to `rt-analysis-log.md`.
+
+## Mode B: Tested Reference Implementation (R Default, Python Core)
+Reference guides: [references/methods.md](references/methods.md) (9-method decision table), [references/delays.md](references/delays.md), [references/uncertainty.md](references/uncertainty.md), [references/porting.md](references/porting.md).
+
+1. **Consume upstream nowcast draws (preferred)** or run directly on a line list:
+   ```bash
+   # Preferred: consume correlated joint draws from the nowcasting skill
+   Rscript .agents/skills/rt-estimation/scripts/estimate_rt.R \
+     --nowcast-draws outputs/nowcast/outputs/nowcast_draws.csv \
+     --nowcast-summary outputs/nowcast/outputs/daily_nowcast.csv \
+     --gi gamma:3.1:1.8 \
+     --methods cori,wt,growth,gp_renewal \
+     --out-dir outputs/rt
+
+   # Standalone line-list mode (uses lightweight fallback nowcast_draw if report-col supplied)
+   Rscript .agents/skills/rt-estimation/scripts/estimate_rt.R \
+     --input cases.csv --date-col date_onset --report-col date_reporting \
+     --gi-fit si_fit.csv --gi-from-si yes --incubation-fit inc_fit.csv \
+     --methods cori,wt,growth,growth_report,cori_infection,gp_renewal \
+     --out-dir outputs/rt
    ```
-   Rscript scripts/fit_delay.R --input pairs.csv --primary onset_infector \
-     --secondary onset_infectee --truncation-date <extract> --out si_fit.csv
-   Rscript scripts/fit_delay.R --input exposures.csv --primary-lower start \
-     --primary-upper end --secondary onset --truncation-date <extract> \
-     --out inc_fit.csv
-   Rscript scripts/estimate_rt.R --input cases.csv --date-col date_onset \
-     --report-col date_reporting [--weight-col w] [--imported-col imported] \
-     --gi-fit si_fit.csv --incubation-fit inc_fit.csv --out-dir <run>/rt
-   Rscript scripts/check_ascertainment.R --tests tested.csv \
-     --date-col date_onset --result-col result [--alerts alerts.csv] \
-     [--pending suspects.csv] --out-dir <run>/ascertainment
+2. **Audit ascertainment stability** whenever testing or alerts tables exist:
+   ```bash
+   Rscript .agents/skills/rt-estimation/scripts/check_ascertainment.R \
+     --tests tests.csv --date-col date_onset --result-col result \
+     --positive-value positive --out-dir outputs/rt
    ```
-   Run the scripts from any folder; write outputs to the user's analysis or
-   run folder, never into the skill folder.
-   Sensitivity runs: `--gi-dist gamma` (or `--rep-dist`) uses another family
-   from the same fit file; `--window 14`; `--rep-days 14` when the
-   reporting delay changed; `--filter "area=X"` for one area;
-   `--overdispersion none` only to show its effect.
-   If the preferred method (for example EpiNow2) is not installed, say so,
-   use the bundled methods, and do not install packages without asking.
-7. **Check** (see success criteria): agreement between methods; the nowcast
-   check (Cori against report-date growth); the reporting-delay stability
-   warning; enough cases per window; sensitivity to the GI and the
-   reporting-delay family. If two distributions give different answers,
-   report both.
-8. **Stop and tell the user** instead of reporting a number when:
-   - fewer than about 12 cases fall in every window, or the outbreak has
-     fewer than about 30 cases in total: give a range from the growth rate or
-     from secondary cases in contact tracing, clearly marked as rough
-   - no GI is available from the data or a credible source
-   - case ascertainment or the case definition changed sharply during the
-     period, so changes in counts are not changes in transmission
-   - most recent cases have not been reported yet (completeness under 50%
-     for the whole last GI): give the latest reliable estimate and its date
-     instead
+3. **Cross-check with at least two independent methods** (e.g., `cori` with overdispersion $\phi$ vs `gp_renewal` or `wt` or `growth_report`), and never rely on naive unshifted report-date fitting or median-only nowcast plug-ins.
+4. **Optional meta-audit & human review:** Run `modeling-audit` (`--task rt`) and `human-review-report` (`crude_checks.R rt`) before releasing $R_t$ conclusions.
 
-## Outputs
-Save in the user's output folder:
-- `*_fit.csv` (+ `*_by_week.csv`): each fitted delay, all candidate
-  distributions with AIC, and the weekly trend
-- `rt/rt_estimates.csv`: date, method, median, 50% and 95% intervals,
-  P(R > 1), completeness, reliable flag, date type (onset or infection),
-  checks (curvature, R stable over the growth window)
-- `rt/incidence.csv`: observed and nowcast cases per day, overdispersion
-- `rt/rt_plot.png`, `rt/summary.txt`
-- `ascertainment/`: weekly table, flags, plot
-- a short written summary containing:
-  - the **latest reliable Rt** with 95% interval, its date, whether the date
-    is onset or infection, and P(R > 1)
-  - the trajectory (rising, stable, falling; when it changed)
-  - the delays used, with their source and any trend
-  - methods used and methods rejected, with the reason; agreement between
-    methods and the result of the nowcast check
-  - ascertainment flags
-  - assumptions and limitations (`references/uncertainty.md`)
+## Outputs & Downstream Handoff Contract
+- `rt_posterior.csv` (and `outputs/rt_posterior.csv`): Standardized 9-quantile grid (`day_or_date, rt_q01, rt_q025, rt_q05, rt_q25, rt_q50, rt_q75, rt_q95, rt_q975, rt_q99, prob_rt_gt_1, infections_q50, infections_q025, infections_q975, method, date_type, is_right_edge, reliable`) consumed by **`forecasting`** (`--rt-file`) and **`forecast-evaluation`**.
+- `rt_draws.csv` (and `outputs/rt_draws.csv`): Long-format correlated posterior draws (`draw_id, date, method, rt`) consumed by **`intervention-effectiveness`** (Track A `M6`/`M7` and Track B ITS/DiD) so full $R_t$ uncertainty is propagated.
+- `rt_estimates.csv`, `incidence.csv`, `summary.txt`, `rt_plot.png`, plus optional `ascertainment.csv` and `rt-analysis-log.md`.
+- `outputs/data_capabilities.csv`, `outputs/modeling_choices.csv`, `outputs/run_metadata.csv`, `outputs/modeling_assumptions.csv`, and `modeling_assumptions.md`.
 
-## Success criteria
-- Every Rt has a 95% interval that includes GI, nowcast and overdispersion
-  uncertainty, not only Poisson noise.
-- The latest estimate called reliable has at least 80% of its cases already
-  reported on every day of its window (90% for infection-date estimates), at
-  least 12 observed cases in the window, and the cut-off is stated.
-- At least two independent methods were run when their assumptions hold, and
-  their agreement or disagreement is reported.
-- Delays were fitted with censoring and truncation, and their source,
-  uncertainty and trend are given.
-- Ascertainment was checked and its flags are reported.
-- A reader can rerun the analysis from the saved code, inputs and options.
+## Success Criteria
+1. Single-source compliance: no median-only nowcast plug-in; correlated draws propagated when `--nowcast-draws` is supplied.
+2. All 9 quantiles in `rt_posterior.csv` are finite, strictly positive, and monotonically ordered (`rt_q01 <= ... <= rt_q99`), with `prob_rt_gt_1` in `[0, 1]`.
+3. At least two independent methods compared when assumptions allow, with overdispersion $\phi$ (or NegBin likelihood in `gp_renewal`) enabled.
+4. Right-edge truncation / completeness cut-off (`>= 80%` onset / `>= 90%` infection) clearly flagged and never reported as an epidemic decline.
+5. `outputs/modeling_assumptions.csv` (12-column schema) and `modeling_assumptions.md` produced with zero PII leakage.
+6. Unit tests (`Rscript scripts/tests/run_tests.R`) and fixture digests (`SHA256SUMS`) pass.
 
-## Limitations and human review
-- Rt measures transmission among detected cases; a change in testing,
-  case definition or reporting changes Rt estimates without a change in
-  transmission. A person should review the ascertainment flags.
-- The GI derived from the serial interval assumes incubation periods are
-  independent of each other and of infectiousness; the script warns when
-  this is implausible.
-- Nowcasts assume the reporting delay stays as fitted. If the system is
-  overwhelmed, the nowcast and recent Rt are too high; the report-date
-  growth check helps to spot this.
-- Back-calculated infections are unreliable for the last incubation period;
-  those estimates are flagged.
-- In validation (`scripts/validate.R`, six scenarios) the renewal and
-  Wallinga-Teunis 95% intervals covered the realised Rt 88–100% of the time
-  except when detection changed mid-outbreak (76–86%, flagged by the
-  ascertainment check); growth-rate intervals 72–100%. Details in
-  `references/methods.md`.
-- Rt for a whole country can hide areas with very different transmission;
-  stratify by area if numbers allow (`--filter`).
-- An epidemiologist should check the GI source, the case selection, and the
-  wording of the conclusion before it is shared.
+## Assumptions Checklist
+Every run MUST emit `outputs/modeling_assumptions.csv` and `modeling_assumptions.md` using the unified 12-column register (`assumption_id, domain, origin, assumption, value_or_spec, basis, alternatives_considered, handling, sensitivity_or_check, impact_if_violated, reviewer_check, status`) and verify every item below:
+- [ ] **Estimand clarity (`origin: Analyst choice`)**: Instantaneous $R_t$ vs case $R_c$ vs exponential growth $r_t$ explicitly named and matched to the policy question (`handling: Sensitivity`).
+- [ ] **Generation interval & indexing (`origin: Data-dictated | Literature/External`)**: GI is strictly lag-1-first ($g_0 = 0$), source & uncertainty are propagated across draws, and any SI-as-GI proxy or variance-floor warning is explicitly logged (`handling: Propagate`).
+- [ ] **Delay alignment (`origin: Analyst choice`)**: Infection-to-observation delay handled via forward convolution (`gp_renewal`) or deconvolution (`cori_infection`) rather than naive mean-date shifting (`handling: Sensitivity`).
+- [ ] **Right-edge truncation (`origin: Data-dictated`)**: Correlated nowcast draws from `nowcasting` propagated (or standalone fallback explicitly flagged `Requires-Human-Review`), with unreliable right-edge days masked/shaded (`handling: Propagate`).
+- [ ] **Observation overdispersion (`origin: Data-dictated`)**: Quasi-likelihood $\phi$ or NegBin dispersion estimated rather than assuming Poisson noise (`handling: Propagate`).
+- [ ] **Ascertainment & testing stability (`origin: Data-dictated`)**: Testing volume, positivity ceiling, and alert-investigation stability audited via `check_ascertainment.R` (`handling: Bias-Analysis`).
+- [ ] **Smoothness & seeding history (`origin: Analyst choice`)**: Window width / GP lengthscale and pre-$t=1$ seeding history documented and checked against abrupt changepoints (`handling: Sensitivity`).
+- [ ] **Spatial & importation homogeneity (`origin: Data-dictated`)**: Imported cases separated where recorded; sub-national heterogeneity checked (`--filter`) before reporting aggregate $R_t$ (`handling: Limitation`).
+
+## Limitations and Human Review
+- $R_t$ measures transmission among *detected* cases; testing or case-definition shifts mimic transmission changes unless reviewed via `check_ascertainment.R`.
+- Back-calculated or GP-Renewal infection-date $R_t$ at the right edge is prior-influenced and sensitive to reporting-delay drift.
+- An epidemiologist must review `modeling_assumptions.md`, the GI source, ascertainment flags, and right-edge wording before sharing results.

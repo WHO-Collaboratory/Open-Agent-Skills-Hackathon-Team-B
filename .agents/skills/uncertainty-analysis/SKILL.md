@@ -133,8 +133,16 @@ written in any language can use them.
    reach different conclusions, the result is dominated by an assumption
    rather than data (present scenarios, not a probability), or the analysis
    fails for part of the plausible input range.
-10. **Hand over** the register and sensitivity results to the
-    `human-review-report` skill if a review file is produced.
+10. **Hand over** the register (`uncertainty_register.md`, aligned with the unified 12-column `outputs/modeling_assumptions.csv` schema used by `nowcasting`, `rt-estimation`, `severity-estimation`, `intervention-effectiveness`, `forecasting`, and `modeling-audit`) and sensitivity results to the `human-review-report` skill if a review file is produced.
+
+## Assumptions Checklist
+Every uncertainty analysis MUST populate `uncertainty_register.md` (and sync driving assumptions into `outputs/modeling_assumptions.csv` when paired with Domain 3 modelling skills) and verify:
+- [ ] **Zero silent omissions (`origin: Analyst choice`)**: Every identified uncertainty source is explicitly assigned `Propagate | Sensitivity | Scenario | Bias-Analysis | Limitation` (`handling: Sensitivity`).
+- [ ] **Joint correlated propagation (`origin: Data-dictated`)**: Parameters from the same fit (e.g., delay MLEs, `nowcast_draws.csv`, `rt_draws.csv`) are resampled jointly, never independently (`handling: Propagate`).
+- [ ] **Literature distribution fidelity (`origin: Literature/External`)**: Fitted distributions reproduce reported literature intervals within $\le 5\%$ mismatch (`params_from_ci.R`) and transferability to the current outbreak is assessed (`handling: Propagate`).
+- [ ] **Structural & bias exploration (`origin: Analyst choice`)**: At least one structural/model alternative tested (`combine_models.R`) and unmeasured confounding / misclassification evaluated via `bias_analysis.R` for observational estimates (`handling: Bias-Analysis`).
+- [ ] **Interval labelling & MCSE (`origin: Analyst choice`)**: Every interval explicitly labelled (`credible | confidence | prediction | uncertainty`), states what it excludes, and has small Monte Carlo error ($\ge 1,000$ draws for 95% intervals) (`handling: Sensitivity`).
+- [ ] **Honest stop rules (`origin: Analyst choice`)**: Refuses to report a single misleading interval when assumptions dominate data or plausible models flip the decision conclusion (`handling: Scenario`).
 
 ## Outputs
 Save in the user's output folder (never in the skill folder):

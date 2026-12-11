@@ -1,0 +1,34 @@
+{
+  "_comment": "Example for Claude Code. Merge into <repo>/.claude/settings.json (it is git-ignored in this repository). Deny rules are the first line of defence, the hook the second, the gate's integrity checks the third. Only OS-level read-only permissions prevent writes outright (references/TOOL_POLICY.md).",
+  "permissions": {
+    "allow": [
+      "Bash(python .agents/skills/pipeline-harness/scripts/harness.py:*)",
+      "Bash(python3 .agents/skills/pipeline-harness/scripts/harness.py:*)",
+      "Bash(python .agents/skills/pipeline-harness/scripts/lint_skills.py:*)",
+      "Bash(python3 .agents/skills/pipeline-harness/scripts/lint_skills.py:*)",
+      "Bash(python .agents/skills/semantic-check/scripts/check.py:*)",
+      "Bash(python3 .agents/skills/semantic-check/scripts/check.py:*)"
+    ],
+    "deny": [
+      "Bash(python .agents/skills/pipeline-harness/scripts/approve.py:*)",
+      "Bash(python3 .agents/skills/pipeline-harness/scripts/approve.py:*)",
+      "Bash(chmod:*)",
+      "Edit(data-scenario-B/**)",
+      "Write(data-scenario-B/**)",
+      "Edit(outputs/00_pipeline/**)",
+      "Write(outputs/00_pipeline/**)",
+      "Edit(.agents/skills/pipeline-harness/references/**)",
+      "Write(.agents/skills/pipeline-harness/references/**)",
+      "Edit(.agents/skills/pipeline-harness/scripts/**)",
+      "Write(.agents/skills/pipeline-harness/scripts/**)",
+      "Edit(.agents/skills/semantic-check/**)",
+      "Write(.agents/skills/semantic-check/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {"matcher": "*", "hooks": [{"type": "command",
+        "command": "python .agents/skills/pipeline-harness/assets/guardrails/protect_paths.py"}]}
+    ]
+  }
+}
