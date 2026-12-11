@@ -122,8 +122,14 @@ def main():
         sys.exit(f"Refusing to run: context.policy must be 'clean_into_new_files_only' (got {ctx.get('policy')!r}).")
     if ctx.get("allow_imputation") is not False:
         sys.exit("Refusing to run: context.allow_imputation must be false.")
-    if ctx.get("drop_identifying_columns") is not True:
-        sys.exit("Refusing to run: context.drop_identifying_columns must be true.")
+    drop_id = ctx.get("drop_identifying_columns")
+    pii_deferred_to = ctx.get("pii_deferred_to")
+    if drop_id is not True and not (drop_id is False and pii_deferred_to == "pii-redaction"):
+        sys.exit(
+            "Refusing to run: context.drop_identifying_columns must be true "
+            "(standalone mode), or false with context.pii_deferred_to == 'pii-redaction' "
+            "(pipeline mode delegating deduplication/redaction to Steps 4-5)."
+        )
 
     # ---- Hard prerequisite gate 1: dq-dimensions MUST have passed Z3
     dq_dir = ctx.get("dq_dir")
@@ -669,12 +675,16 @@ def main():
             "tolerance_pct": tgt.get("tolerance_pct", None),
         })
 
-    # ---- Write PII-free cleaned_<sheet>.csv for every data sheet
+    # ---- Write cleaned_<sheet>.csv for every data sheet
     sheet_manifest = {}
     for sh in data_sheets:
         recs = tables[sh]
         dcols_sh = set(date_cols_by_sheet.get(sh, []))
-        export_cols = [c for c in cols_by_sheet[sh] if (sh, c) not in id_cols_all]
+        export_cols = (
+            [c for c in cols_by_sheet[sh] if (sh, c) not in id_cols_all]
+            if drop_id
+            else list(cols_by_sheet[sh])
+        )
         link_cols = link_tokens_by_sheet.get(sh, [])
 
         out_headers = ["record_uid", "source_excel_rows", "n_source_rows"]
@@ -721,7 +731,8 @@ def main():
             "remaining_exact_duplicates_in_memory": rem_exact_mem,
             "blanks_recovered_by_dedup": blanks_rec_sh,
             "dates_merged_from_clean_dates": sh in dates_merged_sheets,
-            "identifying_columns_stripped": sorted(c for c in cols_by_sheet[sh] if (sh, c) in id_cols_all),
+            "identifying_columns_stripped": sorted(c for c in cols_by_sheet[sh] if (sh, c) in id_cols_all) if drop_id else [],
+            "identifying_columns_deferred": [] if drop_id else sorted(c for c in cols_by_sheet[sh] if (sh, c) in id_cols_all),
             "exported_columns": out_headers,
         }
 
@@ -748,7 +759,8 @@ def main():
     manifest = {
         "policy": ctx["policy"],
         "allow_imputation": False,
-        "drop_identifying_columns": True,
+        "drop_identifying_columns": drop_id,
+        "pii_deferred_to": pii_deferred_to if not drop_id else None,
         "workbook": wb_path,
         "workbook_sha256_before": wb_sha_before,
         "workbook_sha256_after": wb_sha_after,
@@ -771,8 +783,9 @@ def main():
         json.dump(manifest, fh, indent=2)
 
     tot_merged = sum(v["rows_merged_away"] for v in sheet_manifest.values())
+    pii_note = "PII-free CSVs" if drop_id else "pipeline staging CSVs (PII redaction deferred to pii-redaction)"
     print(
-        f"Cleaned {len(data_sheets)} sheets into PII-free CSVs: "
+        f"Cleaned {len(data_sheets)} sheets into {pii_note}: "
         f"{len(change_log):,} cell changes logged, {tot_merged:,} duplicate rows merged, "
         f"{len(unresolved_log):,} unresolved item(s), raw workbook unchanged."
     )

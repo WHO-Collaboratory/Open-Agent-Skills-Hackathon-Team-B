@@ -154,7 +154,7 @@ The same applies to redacted files. Pseudonyms (`PER-` and the like) and `pii_ke
 
 ## Data extraction log
 
-One subsection per extraction run, newest first, written by the `data-extraction-skill`. Each entry gives the run's status, what changed since the previous run, and what needs a person, as counts and names of sheets and columns only. The detail is in the advisory each entry links to.
+One subsection per extraction run, newest first, written by the `data-extraction-skill`. Each entry gives the run's status, what changed since the previous run, key decisions, caveats, and what needs a person, as counts and names of sheets and columns only. The detail is in the advisory each entry links to.
 
 ### 2026-12-10 14:32 UTC: outbreak_data_2026-04-29.xlsx
 
@@ -167,11 +167,11 @@ One subsection per extraction run, newest first, written by the `data-extraction
 
 ## Data mapping log
 
-One subsection per mapping run, newest first, written by the `data-mapping-configs` skill. Each entry lists the source folder, configs created or updated in `file_mappings/`, ambiguity decisions recorded, reference dataset counts, and any open `needs_review` items — as counts and names of datasets and columns only (no personal data).
+One subsection per mapping run, newest first, written by the `data-mapping-configs` skill. Each entry lists the source folder, configs created or updated in `file_mappings/`, ambiguity decisions recorded, caveats (open `needs_review` items, missing recommended reference tables, fragile joins), and reference dataset counts — as counts and names of datasets and columns only (no personal data).
 
 ## PII redaction log
 
-One subsection per redaction run, newest first, written by the `pii-redaction` skill. Each entry lists the redacted fields, the columns kept as geography, facility or quasi-identifiers, and what needs a person, as counts and names of files and columns only. The detail is in the report each entry links to.
+One subsection per redaction run, newest first, written by the `pii-redaction` skill. Each entry lists the redacted fields, the columns kept as geography, facility, provenance keys or quasi-identifiers, key decisions, caveats, and what needs a person, as counts and names of files and columns only. The detail is in the report each entry links to.
 
 ### 2026-12-10 15:47 UTC: outbreak_data_2026-04-29
 
@@ -195,3 +195,8 @@ One subsection per redaction run, newest first, written by the `pii-redaction` s
 | `serosurvey.csv` | `named_by` | Person name | `PER-` + 12 hex characters | 542 |
 
 Each redacted file also has a new first column `pii_key`, the row key that links each row to its original values in the vault.
+
+## Data management pipeline & handover log
+
+One subsection per Domain 1 skill run or closing `data-management-pipeline` handover, newest first. Every Domain 1 skill without its own dedicated log section above (`picot-aims`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, `dq-data-clean`, `deduplicate-records`, `data-validation`, `export-data`, and `data-management-pipeline`) records its UTC timestamp, status/gate verdict, key **Decisions**, key **Caveats**, and relative links to its report and the handover document (`outputs/00_pipeline/pipeline_summary.md` and `outputs/00_pipeline/transformation_log.md`). Counts, dataset/column names, and schema/policy decisions only — never personal data, raw cell values, tokens, or vault keys.
+

@@ -25,13 +25,17 @@ config or from the user.
     each column, its type, whether it holds personal data, and whether the
     mapping is confirmed. Another data dictionary with the same information
     serves equally.
+  - Optional expected post-deduplication record count (from the briefing or
+    upstream aims `validation_target`) checked in step 9.
   - The programming language chosen for the project (R or Python).
   - An expected number of records after deduplication.
   - A match tolerance for name columns (default: see step 6).
 
-Values should already be standardised (consistent labels, types and date
-formats). If they are not, say so before continuing: `F` and `female` in the
-same column will hide duplicates.
+When running inside `data-management-pipeline`, the inputs come from step 7
+(`outputs/07_clean_data/cleaned_<sheet>.csv`, or `outputs/02_extract/` when
+deduplicating raw-ID/name tables). Values should already be standardised
+(consistent labels, types and date formats). If they are not, say so before
+continuing: `F` and `female` in the same column will hide duplicates.
 
 ## Tools and resources
 
@@ -72,8 +76,11 @@ same column will hide duplicates.
    | Comparison columns | all others |
 
    The table may carry either the `source_column` or the `target_column`
-   names; match on whichever it uses. Tell the user which columns were
-   derived for each role, by column name only.
+   names (and cleaned date columns labeled `<col>__clean` from `dq-date-clean` /
+   `dq-data-clean`); match on whichever it uses. Exclude pipeline provenance
+   columns (`record_uid`, `source_excel_rows`, `n_source_rows`, `row_id`) from
+   comparison columns—preserve them alongside the kept row for audit traceability.
+   Tell the user which columns were derived for each role, by column name only.
 
    **Always ask the user to confirm the name columns**, even when the config
    is confirmed. The config does not say which columns are names, and the
@@ -85,7 +92,11 @@ same column will hide duplicates.
    the config gives no identifier or more than one, or if any column's
    `status` is not `confirmed`. Without a config, propose the columns from
    the data. Do not proceed on unconfirmed columns, and do not edit the
-   config.
+   config. *(Exception: if `outputs/00_pipeline/settings.json` explicitly sets
+   `decision_mode: "batch_in_handover"`, proceed using conservative exact-match
+   comparison columns, keep all ambiguous/conflicting groups in
+   `{table}_duplicates_review.csv`, and record every assumed role in
+   `pipeline_summary.md` as Pending human sign-off.)*
 
 4. **Add a row number.** Add a column `row_id` holding each row's position in
    the input, unless one exists. Use it, not the identifier, to refer to rows:
@@ -130,13 +141,19 @@ same column will hide duplicates.
    removed, if no comparison columns could be agreed, or if the result
    differs from an expected record count by more than 1%.
 
-10. **Write the outputs and report**, then state plainly what was removed
+10. **Log decisions and caveats to the handover document and wiki.**
+    - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording deduplication **decisions** (confirmed identifier/name/comparison column roles, fuzzy-match tolerance, table classifications, and any stop/override resolutions from step 9) and **caveats** (rows removed per tier, cells filled, count of ambiguous/conflicting rows left in `{table}_duplicates_review.csv` for human review, and any discrepancy vs expected record counts).
+    - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `deduplicate-records` counts, key **Decisions**, **Caveats**, and link to `outputs/08_dedup/deduplication_report.md` (refer to rows by `row_id` counts only — never print names or identifiers). If absent, skip and say so.
+
+11. **Write the outputs and report**, then state plainly what was removed
     and what was left for review.
 
 ## Outputs
 
 Saved in the project's output folder if one has been set, otherwise in
-`outputs/08_dedup/`. One set per table:
+`outputs/08_dedup/`. One set per record-level table (and pass through or list
+unchanged reference/aggregate tables so `pii-redaction` receives the complete
+table set):
 
 - `{table}_deduplicated.csv`: the table without the removed rows, with
   `row_id`. Values are unchanged except blanks filled in step 8.

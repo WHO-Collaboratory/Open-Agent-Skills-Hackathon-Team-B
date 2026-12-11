@@ -33,7 +33,7 @@ Perform a read-only, reproducible quality audit of epidemiological surveillance 
 
 ## Tools and resources
 
-- **Runtime & packages**: Python 3.10+ with `openpyxl` (for `.xlsx`), standard-library `csv`/`json`/`hmac`/`hashlib`/`difflib`, optional `pyarrow` or `polars` (when `.parquet` inputs are supported/requested), and `shapely` (with a pure-Python ray-casting fallback) for true point-in-polygon and polygon-dissolve checks; optional `geopandas`/`fiona`/`sqlite3` if `.gpkg` is supported.
+- **Runtime & packages**: Python 3.10+ with `openpyxl` (for `.xlsx`), standard-library `csv`/`json`/`hmac`/`hashlib`/`difflib`, optional `pyarrow` or `polars` (when `.parquet` inputs are supported/requested), and `shapely` (with a pure-Python ray-casting fallback) for true point-in-polygon and polygon-dissolve checks; optional `geopandas`/`fiona`/`sqlite3` if `.gpkg` is supported. *(Pipeline language pathway: if `outputs/00_pipeline/settings.json` sets `language: "R"` in an R-only environment without Python, implement the same read-only checks and `readiness_gate` outputs in R per `../data-management-pipeline/references/dependency-map.md` and log the language pathway in the handover report.)*
 - **Dependency declaration**: Embed PEP 723 inline script metadata (`# /// script`) or emit a dependency manifest (`requirements.txt`) so the validation script can be re-executed reproducibly (e.g., via `uv run` or `python`).
 - **Capability transparency**: Explicitly record in `validation_summary.json` (`metadata.capabilities`) which input formats, optional parameters, and spatial checks are supported, executed, or skipped, and raise an explicit error (never silent failure or silent no-op) when an unsupported format or unimplemented parameter is requested.
 - **Read-only constraint**: Open all input files in read-only mode. Never overwrite, edit, sort, or save over original input datasets.
@@ -154,6 +154,9 @@ Every logged entry MUST specify **finding category**, **severity tier**, and **g
 3. **Structured exit status & optional reference diffing**:
    - Support `--fail-on-critical` (non-zero exit when `CRITICAL` issues exist; exit `0` otherwise).
    - When `reference_dataset` is supplied, execute a structured schema/row-count/issue comparison section (`reference_diff` in JSON and report) without ever depending on it for standalone validation.
+4. **Log decisions and caveats to the handover document and wiki**:
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording validation **decisions** (`readiness_gate` verdict, configured thresholds such as `id_semantics`/`fuzzy_threshold`/`stale_outcome_days`, and any approved exceptions) and **caveats** (summary of `CRITICAL`/`HIGH`/`WARNING` findings, unmatched cross-table token or name links, occupancy uncertainty bounds, spatial caveats, and items requiring human review before export).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `data-validation` `readiness_gate` status, severity counts, key **Decisions**, **Caveats**, and link to `data_quality_report.md` (zero raw PII or unsalted tokens). If absent, skip and say so.
 
 ## Outputs
 

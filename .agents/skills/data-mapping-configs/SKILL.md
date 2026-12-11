@@ -37,7 +37,7 @@ Turn extracted CSV files into validated, human-confirmed per-dataset column mapp
 3. **ALWAYS ask the user for decisions on dealing with ambiguity.**
    - **Never silently guess.** Whenever *any* ambiguity exists — ambiguous abbreviations (`fname`, `dname`, `hosp`, `vax`), generic headers (`id`, `date`, `type`, `status`, `from`, `to`, `result`), columns matching the dataset name (`alerts.alerts`), context-dependent semantics (`contacts.ward` referring to the naming case's ward), cross-dataset naming inconsistencies (`age`/`sex` vs `contact_age`/`contact_sex`, `case_name` vs `from` vs `named_by`), target-name collisions, metadata sheets (`data_dictionary.csv`), existing-config drift, or uncertain PII flags — **stop and ask the user**.
    - Batch all ambiguities into a clear, numbered list grouped by dataset (plus a cross-dataset section). For each item, state the source column, why it is ambiguous, and numbered options with one `(Recommended)` choice.
-   - **Wait for the user's explicit answers** before writing final `confirmed` mappings. If the user wants a draft first, leave unresolved columns marked `status: "needs_review"`.
+   - **Wait for the user's explicit answers** before writing final `confirmed` mappings. If the user wants a draft first — or if `outputs/00_pipeline/settings.json` sets `decision_mode: "batch_in_handover"` — write recommended defaults with ambiguous columns left marked `status: "needs_review"` and log every assumed choice in `outputs/00_pipeline/pipeline_summary.md` (*Pending human sign-off*) and `Documentation/Wiki-Guide.md`.
 
 4. **Suggest reference datasets based on observations in the extracted datasets.**
    - Present a structured summary of reference datasets required for downstream cleaning, validation, and analysis, split clearly into:
@@ -84,8 +84,9 @@ Turn extracted CSV files into validated, human-confirmed per-dataset column mapp
      ```
    - Use `--strict` to verify zero columns remain in `needs_review` once the user has resolved all ambiguities. Fix any errors before reporting back.
 
-7. **Update the project wiki.**
-   - If `Documentation/Wiki-Guide.md` exists, follow [references/wiki-rules.md](references/wiki-rules.md) to add a concise run entry at the top of `## Data mapping log` (counts, dataset names, column names, decisions, and open items only — never personal data).
+7. **Update the handover document and the project wiki (decisions and caveats).**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` and ensure the handover report (`outputs/00_pipeline/pipeline_summary.md`) records all confirmed data mappings (`outputs/03_mapping/<dataset>.json`), the reference dataset index (`outputs/03_mapping/_reference_datasets.json`), user ambiguity **decisions**, and **caveats** (any remaining `needs_review` items, missing recommended reference tables/code lists, and fragile name-based join warnings).
+   - If `Documentation/Wiki-Guide.md` exists, follow [references/wiki-rules.md](references/wiki-rules.md) to add a concise run entry at the top of `## Data mapping log` including explicit **Decisions** and **Caveats** bullets (counts, dataset names, column names, and schema decisions only — never personal data).
    - If important cross-dataset naming or reference-data decisions were made, offer to record them in `Documentation/Project/Decision-Log.md`.
 
 8. **Report to the user**, concisely:

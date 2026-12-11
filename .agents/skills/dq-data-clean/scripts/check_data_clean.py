@@ -89,7 +89,8 @@ def collect_identifying_values(wb_data, id_cols):
 
 
 def verify_cleaned_csv(sh, raw_rows, csv_path, dcols_sh, date_suffix, id_cols_sh, id_vals,
-                       cat_allowed_sh, num_bounds_sh, check_no_exact_dups, unr_cells_sh):
+                       cat_allowed_sh, num_bounds_sh, check_no_exact_dups, unr_cells_sh,
+                       drop_id=True):
     res = {
         "exists": os.path.exists(csv_path),
         "n_rows": 0,
@@ -138,8 +139,9 @@ def verify_cleaned_csv(sh, raw_rows, csv_path, dcols_sh, date_suffix, id_cols_sh
                     dup_erows = True
                 seen_erows.add(e)
 
-            # Fast O(1) cell-level PII check
-            for c in data_cols:
+            # Fast O(1) cell-level PII check (in deferred pipeline mode, check non-identifying columns for leakage)
+            pii_scan_cols = data_cols if drop_id else [c for c in data_cols if c not in id_cols_sh]
+            for c in pii_scan_cols:
                 v = row.get(c, "").strip()
                 if v and v in id_vals:
                     n_pii += 1
@@ -240,12 +242,14 @@ def build(plan, dq_info, cd_info, wb_data, change_rows, merge_rows, unresolved_r
              "dq-date-clean cleaned the same raw workbook")
 
     # ---- Policy & Immutability
+    drop_id = ctx.get("drop_identifying_columns") is True
+    deferred_ok = (ctx.get("drop_identifying_columns") is False and ctx.get("pii_deferred_to") == "pii-redaction")
     rule("POL.new_files_only", z3.BoolVal(ctx.get("policy") == "clean_into_new_files_only"),
          "context.policy is 'clean_into_new_files_only'")
     rule("POL.no_imputation", z3.BoolVal(ctx.get("allow_imputation") is False),
          "context.allow_imputation is false")
-    rule("POL.drop_identifying", z3.BoolVal(ctx.get("drop_identifying_columns") is True),
-         "context.drop_identifying_columns is true")
+    rule("POL.drop_identifying", z3.BoolVal(drop_id or deferred_ok),
+         "context.drop_identifying_columns is true (standalone) or false with pii_deferred_to == 'pii-redaction' (pipeline)")
     rule("IMM.workbook_exists", z3.BoolVal(wb_exists), "raw workbook exists")
     rule("IMM.workbook_unchanged",
          z3.BoolVal(wb_exists and manifest.get("workbook_sha256_before") == wb_sha_now
@@ -352,7 +356,7 @@ def build(plan, dq_info, cd_info, wb_data, change_rows, merge_rows, unresolved_r
         vr = verify_cleaned_csv(
             sh, wb_data[sh]["rows"], csv_path, date_cols_by_sheet.get(sh, []), date_suffix,
             id_cols_sh, id_vals, cat_allowed.get(sh, {}), num_bounds.get(sh, {}),
-            sh in dedup_sheets, unr_cells.get(sh, set())
+            sh in dedup_sheets, unr_cells.get(sh, set()), drop_id=drop_id
         )
         rule(f"AUD.{sh}.csv_exists", z3.BoolVal(vr["exists"]), f"cleaned_{sh}.csv exists")
 
@@ -376,10 +380,14 @@ def build(plan, dq_info, cd_info, wb_data, change_rows, merge_rows, unresolved_r
             rule(f"POST.{sh}.zero_exact_duplicates",
                  z3.BoolVal(rem_mem == 0 and vr["no_exact_dups"]),
                  f"{sh}: zero exact duplicate rows remain after deduplication (in-memory: {rem_mem}, exported-keyed: {vr['n_exact_dups']})")
-        rule(f"PRV.{sh}.no_identifying_columns", z3.BoolVal(vr["no_id_columns"]),
-             f"cleaned_{sh}.csv contains no identifying columns")
-        rule(f"PRV.{sh}.no_pii_values", z3.BoolVal(vr["no_pii_values"]),
-             f"cleaned_{sh}.csv contains no names or alphanumeric identifiers")
+        if drop_id:
+            rule(f"PRV.{sh}.no_identifying_columns", z3.BoolVal(vr["no_id_columns"]),
+                 f"cleaned_{sh}.csv contains no identifying columns")
+            rule(f"PRV.{sh}.no_pii_values", z3.BoolVal(vr["no_pii_values"]),
+                 f"cleaned_{sh}.csv contains no names or alphanumeric identifiers")
+        else:
+            rule(f"PRV.{sh}.no_pii_leak_in_non_id_cols", z3.BoolVal(vr["no_pii_values"]),
+                 f"cleaned_{sh}.csv contains no personal data leaked into non-identifying columns (identifying columns deferred to pii-redaction)")
 
     # ---- Fast privacy scan on logs (O(1) cell lookup) & manifest (substring scan)
     csv_logs = [
@@ -410,11 +418,16 @@ def build(plan, dq_info, cd_info, wb_data, change_rows, merge_rows, unresolved_r
 
 def render_report(plan, manifest, change_rows, merge_rows, unresolved_rows, rules, plan_sha):
     ctx = plan["context"]
+    pii_summary = (
+        "**all personal identifiers stripped** from exported tables."
+        if ctx.get("drop_identifying_columns") is True
+        else "**identifying columns retained for downstream Step 4 (`deduplicate-records`) and Step 5 (`pii-redaction`)**; **0 personal data leaked** into non-identifying columns, logs, or manifest."
+    )
     out = [
         f"# Full Data Cleaning Report: `{ctx['workbook']}`",
         "",
         f"Policy: **`{ctx['policy']}`** — raw workbook **SHA-256 unchanged** (`{manifest['workbook_sha256_before'][:16]}`); "
-        f"**0 values imputed**; **all personal identifiers stripped** from exported tables.",
+        f"**0 values imputed**; {pii_summary}",
         "",
         f"**Upstream prerequisites:** `dq-dimensions` (**PASS**, `{ctx['dq_dir']}`)"
         + (f" and `dq-date-clean` (**PASS**, `{ctx['clean_dates_dir']}`)." if ctx.get("clean_dates_dir") else "."),

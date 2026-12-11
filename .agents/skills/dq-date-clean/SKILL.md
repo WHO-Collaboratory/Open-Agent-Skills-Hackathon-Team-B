@@ -12,6 +12,8 @@ This skill **must not run** until both upstream audit stages have completed and 
 
 Both `scripts/run_date_clean.py` and `scripts/check_date_clean.py` enforce these gates programmatically and in Z3. If `dq-dimensions` has not been run yet, **stop and run `dq-dimensions` first** (then `dq-date-flags`) before authoring a cleaning plan.
 
+> **Pipeline pathway (`outputs/00_pipeline/settings.json`):** When `z3_pathway == "skip_z3"` (e.g., R-only environment without Python/`z3-solver`), keep the same logical prerequisite order (`dq-dimensions` → `dq-date-flags` → `dq-date-clean`) in the user's chosen language per `../data-management-pipeline/references/dependency-map.md` (preserving `<col>__clean` + `<col>__raw`, zero raw edits, and zero imputation) and log `Z3 skipped` under **Decisions** and **Caveats**. When `decision_mode == "batch_in_handover"`, apply conservative non-imputing defaults and record every policy choice in `pipeline_summary.md` as *Pending human sign-off*.
+
 ## Inputs
 - Required: the raw data workbook (`.xlsx`) audited by `dq-dimensions` and `dq-date-flags`.
 - Required: completed `dq-dimensions` output directory (`dq_dir`, typically `outputs/04_quality/`) with `dq_z3_report.json` saying `PASS`.
@@ -64,7 +66,10 @@ Work through the steps in order. After each step tell the user in two or three l
    ```
    - **PASS (exit 0)**: `outputs/06_clean_dates/date_cleaning_report.md`, `date_cleaning_plan.smt2`, and `date_clean_z3_report.json` are written. Go to step 6.
    - **FAIL (exit 1)**: every violated rule is listed and any stale `date_cleaning_report.md` is removed. Fix `date_cleaning_plan.json` (or missing upstream prerequisites), re-run step 4, then step 5. Never pass by disabling checks or editing the scripts. After three failed runs, stop and report the broken rules.
-6. **Report to the user.** Summarise: confirmation that `dq-dimensions` and `dq-date-flags` passed first, which labeled `<col>__clean` columns were created, total cells changed grouped by rule and reason ("what changed and why"), before-vs-after range and chronological violation counts, remaining unresolved items, confirmation of `0` raw modifications and `0` imputed dates, and Z3 PASS status. Never write `date_cleaning_report.md` by hand.
+6. **Log decisions and caveats to the handover document and wiki.**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording approved date-cleaning **decisions** (locale choice, swap policy, heap-conflict scope, rules applied and cell counts changed) and **caveats** (increased missingness from cleared corrupted dates, `on_heap_day_unverified` residual caveats, and entries in `date_unresolved_log.csv` and `not_cleaned`).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `dq-date-clean` Z3 status, cells changed, key **Decisions**, **Caveats**, and link to `outputs/06_clean_dates/date_cleaning_report.md` (never quote names or IDs). If absent, skip and say so.
+7. **Report to the user.** Summarise: confirmation that `dq-dimensions` and `dq-date-flags` passed first, which labeled `<col>__clean` columns were created, total cells changed grouped by rule and reason ("what changed and why"), before-vs-after range and chronological violation counts, remaining unresolved items, confirmation of `0` raw modifications and `0` imputed dates, and Z3 PASS status. Never write `date_cleaning_report.md` by hand.
 
 ## Outputs
 All in `outputs/06_clean_dates/`:
