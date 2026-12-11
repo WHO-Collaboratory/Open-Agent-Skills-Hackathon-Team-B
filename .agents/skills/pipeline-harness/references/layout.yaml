@@ -155,7 +155,7 @@ stages:
     folder: 11_validation
     domain: 1
     skills: [data-validation]
-    reads: [raw_workbook, raw_boundaries, aims, mapping, dedup, pii, linked]
+    reads: [raw_workbook, raw_boundaries, aims, mapping, clean_data, dedup, pii, linked]
     row_level: false
     pii: forbidden
     checkpoint: true
