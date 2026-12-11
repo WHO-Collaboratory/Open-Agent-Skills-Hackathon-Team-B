@@ -1,0 +1,271 @@
+"date","method","median","lo50","hi50","lo95","hi95","p_above_1","completeness","enough_cases","reliable","curvature_p","date_type","r_stable","imported_share"
+2026-03-06,"cori",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-07,"cori",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-08,"cori",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-09,"cori",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-10,"cori",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-11,"cori",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-12,"cori",2.538,2.109,3.021,1.428,4.228,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-13,"cori",1.916,1.6,2.254,1.207,3.225,0.996,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-14,"cori",1.488,1.277,1.735,0.914,2.214,0.952,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-15,"cori",1.473,1.278,1.713,0.985,2.228,0.97,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-16,"cori",1.375,1.185,1.579,0.903,2.03,0.936,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-17,"cori",1.335,1.175,1.545,0.911,1.964,0.926,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-18,"cori",1.385,1.2,1.578,0.952,1.991,0.946,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-19,"cori",1.39,1.224,1.565,0.989,1.861,0.968,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-20,"cori",1.356,1.201,1.501,0.972,1.83,0.958,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-21,"cori",1.279,1.142,1.409,0.912,1.698,0.928,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-22,"cori",1.402,1.282,1.529,1.045,1.837,0.992,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-23,"cori",1.558,1.413,1.737,1.167,1.981,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-24,"cori",1.429,1.294,1.548,1.073,1.822,0.99,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-25,"cori",1.576,1.445,1.716,1.224,1.953,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-26,"cori",1.476,1.364,1.595,1.164,1.82,0.996,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-27,"cori",1.578,1.479,1.692,1.287,1.933,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-28,"cori",1.784,1.677,1.891,1.491,2.106,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-29,"cori",1.846,1.732,1.933,1.573,2.15,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-30,"cori",1.753,1.657,1.832,1.519,2.005,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-31,"cori",1.7,1.624,1.78,1.485,1.944,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-01,"cori",1.56,1.497,1.628,1.388,1.771,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-02,"cori",1.546,1.487,1.616,1.348,1.743,1,0.999,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-03,"cori",1.567,1.516,1.63,1.401,1.734,1,0.999,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-04,"cori",1.553,1.507,1.601,1.413,1.706,1,0.999,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-05,"cori",1.458,1.41,1.507,1.32,1.595,1,0.998,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-06,"cori",1.433,1.394,1.481,1.304,1.572,1,0.998,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-07,"cori",1.431,1.392,1.472,1.303,1.561,1,0.997,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-08,"cori",1.487,1.449,1.524,1.364,1.603,1,0.996,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-09,"cori",1.512,1.473,1.55,1.411,1.62,1,0.994,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-10,"cori",1.469,1.439,1.505,1.366,1.579,1,0.991,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-11,"cori",1.448,1.424,1.485,1.365,1.548,1,0.988,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-12,"cori",1.465,1.434,1.491,1.379,1.553,1,0.983,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-13,"cori",1.492,1.463,1.519,1.411,1.569,1,0.976,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-14,"cori",1.471,1.449,1.496,1.397,1.556,1,0.967,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-15,"cori",1.424,1.401,1.448,1.354,1.495,1,0.955,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-16,"cori",1.376,1.352,1.401,1.312,1.442,1,0.938,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-17,"cori",1.355,1.334,1.376,1.301,1.421,1,0.915,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-18,"cori",1.35,1.327,1.367,1.294,1.406,1,0.885,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-19,"cori",1.342,1.323,1.364,1.293,1.396,1,0.846,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-20,"cori",1.345,1.326,1.367,1.291,1.403,1,0.795,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-21,"cori",1.355,1.336,1.375,1.301,1.413,1,0.73,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-22,"cori",1.378,1.357,1.396,1.313,1.434,1,0.649,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-23,"cori",1.406,1.389,1.425,1.358,1.464,1,0.551,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-24,"cori",1.412,1.393,1.431,1.358,1.464,1,0.437,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-25,"cori",1.43,1.41,1.448,1.378,1.493,1,0.311,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-26,"cori",1.46,1.437,1.482,1.396,1.536,1,0.183,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-27,"cori",1.423,1.393,1.449,1.328,1.499,1,0.074,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-28,"cori",1.439,1.391,1.488,1.297,1.621,1,0.01,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-06,"wt",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-07,"wt",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-08,"wt",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-09,"wt",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-10,"wt",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-11,"wt",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-12,"wt",1.426,1.211,1.65,0.908,2.122,0.936,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-13,"wt",1.352,1.149,1.581,0.787,2.076,0.902,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-14,"wt",1.339,1.155,1.519,0.855,1.934,0.894,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-15,"wt",1.353,1.169,1.562,0.891,1.947,0.916,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-16,"wt",1.339,1.158,1.537,0.899,1.922,0.918,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-17,"wt",1.344,1.22,1.542,0.919,1.937,0.924,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-18,"wt",1.34,1.17,1.484,0.935,1.844,0.918,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-19,"wt",1.367,1.222,1.546,0.965,1.886,0.966,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-20,"wt",1.441,1.287,1.578,1.02,1.942,0.982,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-21,"wt",1.493,1.339,1.644,1.103,1.938,0.996,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-22,"wt",1.499,1.365,1.647,1.099,1.959,0.994,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-23,"wt",1.547,1.421,1.656,1.191,1.923,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-24,"wt",1.574,1.448,1.696,1.238,1.971,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-25,"wt",1.667,1.546,1.797,1.351,2.019,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-26,"wt",1.738,1.63,1.868,1.424,2.105,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-27,"wt",1.751,1.65,1.853,1.465,2.107,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-28,"wt",1.707,1.621,1.788,1.45,1.942,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-29,"wt",1.619,1.548,1.689,1.405,1.841,1,1,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-30,"wt",1.567,1.497,1.634,1.358,1.766,1,0.999,TRUE,TRUE,NA,"onset",NA,NA
+2026-03-31,"wt",1.538,1.472,1.595,1.37,1.718,1,0.999,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-01,"wt",1.523,1.465,1.578,1.368,1.673,1,0.999,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-02,"wt",1.5,1.45,1.559,1.346,1.668,1,0.998,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-03,"wt",1.462,1.415,1.51,1.319,1.591,1,0.998,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-04,"wt",1.451,1.403,1.494,1.334,1.576,1,0.997,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-05,"wt",1.457,1.423,1.497,1.342,1.611,1,0.995,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-06,"wt",1.473,1.435,1.517,1.361,1.591,1,0.993,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-07,"wt",1.477,1.436,1.515,1.364,1.585,1,0.99,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-08,"wt",1.468,1.433,1.504,1.365,1.575,1,0.987,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-09,"wt",1.465,1.429,1.493,1.37,1.562,1,0.981,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-10,"wt",1.463,1.434,1.494,1.38,1.548,1,0.974,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-11,"wt",1.461,1.428,1.486,1.38,1.532,1,0.965,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-12,"wt",1.437,1.409,1.463,1.371,1.513,1,0.952,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-13,"wt",1.403,1.376,1.425,1.339,1.465,1,0.934,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-14,"wt",1.373,1.353,1.395,1.317,1.441,1,0.911,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-15,"wt",1.357,1.336,1.378,1.298,1.422,1,0.881,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-16,"wt",1.352,1.33,1.373,1.3,1.414,1,0.842,TRUE,TRUE,NA,"onset",NA,NA
+2026-04-17,"wt",1.351,1.332,1.372,1.299,1.409,1,0.792,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-18,"wt",1.36,1.341,1.38,1.302,1.419,1,0.73,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-19,"wt",1.372,1.353,1.393,1.325,1.427,1,0.653,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-20,"wt",1.392,1.374,1.412,1.337,1.45,1,0.562,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-21,"wt",1.412,1.393,1.429,1.356,1.465,1,0.459,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-22,"wt",1.424,1.405,1.44,1.363,1.473,1,0.347,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-23,"wt",1.434,1.415,1.45,1.373,1.484,1,0.234,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-24,"wt",1.441,1.418,1.461,1.374,1.506,1,0.133,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-25,"wt",1.436,1.406,1.464,1.345,1.52,1,0.058,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-26,"wt",1.43,1.39,1.479,1.307,1.572,1,0.015,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-27,"wt",1.436,1.381,1.494,1.279,1.615,1,0.002,TRUE,FALSE,NA,"onset",NA,NA
+2026-04-28,"wt",1.435,1.378,1.504,1.257,1.657,1,0,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-06,"growth",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-07,"growth",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-08,"growth",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-09,"growth",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-10,"growth",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-11,"growth",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset",NA,NA
+2026-03-12,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-13,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-14,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-15,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-16,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-17,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",NA,NA
+2026-03-18,"growth",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset",FALSE,NA
+2026-03-19,"growth",1.445,1.354,1.549,1.178,1.734,1,1,TRUE,FALSE,0.636,"onset",FALSE,0
+2026-03-20,"growth",1.43,1.352,1.528,1.184,1.763,1,1,TRUE,FALSE,0.576,"onset",FALSE,0
+2026-03-21,"growth",1.339,1.264,1.434,1.114,1.617,0.998,1,TRUE,FALSE,0.216,"onset",FALSE,0
+2026-03-22,"growth",1.319,1.255,1.403,1.117,1.555,1,1,TRUE,FALSE,0.547,"onset",FALSE,0
+2026-03-23,"growth",1.391,1.324,1.471,1.207,1.638,1,1,TRUE,FALSE,0.146,"onset",FALSE,0
+2026-03-24,"growth",1.326,1.265,1.4,1.155,1.552,1,1,TRUE,FALSE,0.558,"onset",FALSE,0
+2026-03-25,"growth",1.474,1.409,1.539,1.27,1.686,1,1,TRUE,FALSE,0.09,"onset",FALSE,0
+2026-03-26,"growth",1.505,1.439,1.572,1.286,1.699,1,1,TRUE,FALSE,0.922,"onset",FALSE,0
+2026-03-27,"growth",1.589,1.526,1.651,1.41,1.776,1,1,TRUE,FALSE,0.636,"onset",FALSE,0
+2026-03-28,"growth",1.632,1.567,1.707,1.44,1.853,1,1,TRUE,FALSE,0.255,"onset",FALSE,0
+2026-03-29,"growth",1.683,1.624,1.748,1.504,1.892,1,1,TRUE,FALSE,0.179,"onset",FALSE,0
+2026-03-30,"growth",1.675,1.622,1.734,1.526,1.85,1,1,TRUE,FALSE,0.317,"onset",FALSE,0
+2026-03-31,"growth",1.668,1.612,1.726,1.536,1.818,1,1,TRUE,FALSE,0.872,"onset",FALSE,0
+2026-04-01,"growth",1.63,1.573,1.682,1.482,1.796,1,1,TRUE,FALSE,0.318,"onset",FALSE,0
+2026-04-02,"growth",1.612,1.569,1.662,1.477,1.735,1,0.999,TRUE,FALSE,0.047,"onset",FALSE,0
+2026-04-03,"growth",1.611,1.571,1.657,1.504,1.737,1,0.999,TRUE,FALSE,0.152,"onset",FALSE,0
+2026-04-04,"growth",1.581,1.548,1.616,1.49,1.697,1,0.999,TRUE,FALSE,0.414,"onset",FALSE,0
+2026-04-05,"growth",1.534,1.5,1.569,1.434,1.632,1,0.998,TRUE,FALSE,0.111,"onset",FALSE,0
+2026-04-06,"growth",1.509,1.475,1.547,1.417,1.613,1,0.998,TRUE,FALSE,0.056,"onset",FALSE,0
+2026-04-07,"growth",1.47,1.445,1.497,1.404,1.551,1,0.997,TRUE,FALSE,0.237,"onset",FALSE,0
+2026-04-08,"growth",1.489,1.463,1.51,1.42,1.565,1,0.996,TRUE,FALSE,0.441,"onset",FALSE,0
+2026-04-09,"growth",1.471,1.448,1.493,1.409,1.533,1,0.994,TRUE,FALSE,0.389,"onset",FALSE,0
+2026-04-10,"growth",1.456,1.439,1.477,1.4,1.521,1,0.991,TRUE,FALSE,0.463,"onset",FALSE,0
+2026-04-11,"growth",1.465,1.446,1.482,1.406,1.516,1,0.988,TRUE,FALSE,0.542,"onset",FALSE,0
+2026-04-12,"growth",1.467,1.45,1.486,1.419,1.519,1,0.983,TRUE,FALSE,0.848,"onset",FALSE,0
+2026-04-13,"growth",1.479,1.462,1.497,1.431,1.528,1,0.976,TRUE,FALSE,0.851,"onset",FALSE,0
+2026-04-14,"growth",1.468,1.453,1.481,1.425,1.518,1,0.967,TRUE,TRUE,0.372,"onset",TRUE,0
+2026-04-15,"growth",1.44,1.425,1.455,1.401,1.486,1,0.955,TRUE,TRUE,0.151,"onset",TRUE,0
+2026-04-16,"growth",1.414,1.4,1.43,1.374,1.461,1,0.938,TRUE,FALSE,0.043,"onset",TRUE,0
+2026-04-17,"growth",1.401,1.385,1.415,1.354,1.444,1,0.915,TRUE,FALSE,0.003,"onset",TRUE,0
+2026-04-18,"growth",1.388,1.373,1.403,1.348,1.434,1,0.885,TRUE,FALSE,0,"onset",TRUE,0
+2026-04-19,"growth",1.373,1.358,1.385,1.331,1.41,1,0.846,TRUE,FALSE,0.004,"onset",TRUE,0
+2026-04-20,"growth",1.369,1.357,1.381,1.335,1.408,1,0.795,TRUE,FALSE,0.307,"onset",TRUE,0
+2026-04-21,"growth",1.363,1.352,1.375,1.332,1.395,1,0.73,TRUE,FALSE,0.909,"onset",TRUE,0
+2026-04-22,"growth",1.372,1.36,1.383,1.34,1.403,1,0.649,TRUE,FALSE,0.229,"onset",TRUE,0
+2026-04-23,"growth",1.381,1.371,1.393,1.346,1.423,1,0.551,TRUE,FALSE,0.038,"onset",TRUE,0
+2026-04-24,"growth",1.382,1.37,1.392,1.349,1.417,1,0.437,TRUE,FALSE,0.016,"onset",TRUE,0
+2026-04-25,"growth",1.394,1.382,1.41,1.357,1.438,1,0.311,TRUE,FALSE,0.001,"onset",TRUE,0
+2026-04-26,"growth",1.418,1.404,1.437,1.377,1.467,1,0.183,TRUE,FALSE,0,"onset",TRUE,0
+2026-04-27,"growth",1.414,1.392,1.432,1.357,1.466,1,0.074,TRUE,FALSE,0.825,"onset",TRUE,0
+2026-04-28,"growth",1.43,1.405,1.464,1.348,1.542,1,0.01,TRUE,FALSE,0.48,"onset",TRUE,0
+2026-02-28,"growth_report",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-01,"growth_report",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-02,"growth_report",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-03,"growth_report",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-04,"growth_report",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-05,"growth_report",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-06,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-07,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-08,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-09,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-10,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-11,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-12,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,NA
+2026-03-13,"growth_report",NA,NA,NA,NA,NA,NA,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,0
+2026-03-14,"growth_report",2.317,1.875,2.747,1.315,3.912,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,0
+2026-03-15,"growth_report",1.51,1.329,1.704,1.032,2.081,0.98,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,0
+2026-03-16,"growth_report",1.493,1.31,1.661,1.055,2.038,0.988,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,0
+2026-03-17,"growth_report",1.596,1.385,1.81,1.072,2.211,0.986,1,TRUE,FALSE,NA,"onset (report date - mean delay)",NA,0
+2026-03-18,"growth_report",1.294,1.173,1.445,0.883,1.817,0.94,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-19,"growth_report",1.26,1.127,1.37,0.914,1.641,0.94,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-20,"growth_report",1.251,1.157,1.347,1.01,1.563,0.978,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-21,"growth_report",1.273,1.185,1.364,1.028,1.539,0.98,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-22,"growth_report",1.322,1.233,1.408,1.077,1.596,0.99,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-23,"growth_report",1.418,1.295,1.529,1.138,1.718,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-24,"growth_report",1.458,1.366,1.546,1.168,1.755,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-25,"growth_report",1.628,1.547,1.726,1.403,1.934,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-26,"growth_report",1.768,1.691,1.861,1.511,2.071,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-27,"growth_report",1.673,1.566,1.778,1.371,1.996,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-28,"growth_report",1.715,1.604,1.8,1.438,2.034,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-29,"growth_report",1.76,1.675,1.855,1.517,2.037,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-30,"growth_report",1.683,1.604,1.769,1.464,1.925,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-03-31,"growth_report",1.59,1.515,1.659,1.362,1.821,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-01,"growth_report",1.549,1.494,1.609,1.374,1.745,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-02,"growth_report",1.48,1.443,1.525,1.371,1.617,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-03,"growth_report",1.551,1.501,1.601,1.415,1.698,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-04,"growth_report",1.567,1.521,1.618,1.439,1.709,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-05,"growth_report",1.538,1.497,1.577,1.431,1.654,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-06,"growth_report",1.547,1.509,1.587,1.444,1.662,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-07,"growth_report",1.548,1.52,1.584,1.443,1.653,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-08,"growth_report",1.517,1.486,1.553,1.43,1.623,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-09,"growth_report",1.496,1.462,1.531,1.398,1.598,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-10,"growth_report",1.457,1.435,1.48,1.383,1.523,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-11,"growth_report",1.44,1.419,1.46,1.386,1.495,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-12,"growth_report",1.435,1.415,1.45,1.382,1.491,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-13,"growth_report",1.416,1.397,1.435,1.367,1.466,1,1,TRUE,FALSE,NA,"onset (report date - mean delay)",FALSE,0
+2026-04-14,"growth_report",1.41,1.392,1.428,1.366,1.462,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-15,"growth_report",1.393,1.378,1.41,1.351,1.44,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-16,"growth_report",1.398,1.383,1.412,1.353,1.442,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-17,"growth_report",1.379,1.365,1.395,1.338,1.418,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-18,"growth_report",1.366,1.354,1.379,1.331,1.403,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-19,"growth_report",1.357,1.347,1.37,1.322,1.392,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-20,"growth_report",1.36,1.349,1.372,1.33,1.393,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-21,"growth_report",1.363,1.352,1.375,1.331,1.397,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-04-22,"growth_report",1.375,1.363,1.387,1.34,1.41,1,1,TRUE,TRUE,NA,"onset (report date - mean delay)",TRUE,0
+2026-03-06,"cori_infection",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"infection",NA,NA
+2026-03-07,"cori_infection",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"infection",NA,NA
+2026-03-08,"cori_infection",NA,NA,NA,NA,NA,NA,1,FALSE,FALSE,NA,"infection",NA,NA
+2026-03-09,"cori_infection",1.531,1.161,1.879,0.501,2.697,0.832,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-10,"cori_infection",1.483,1.224,1.806,0.676,2.591,0.898,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-11,"cori_infection",1.268,1.047,1.514,0.642,2.134,0.8,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-12,"cori_infection",1.277,1.047,1.52,0.688,2.281,0.8,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-13,"cori_infection",1.464,1.201,1.762,0.759,2.776,0.888,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-14,"cori_infection",1.261,1.002,1.568,0.631,2.318,0.754,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-15,"cori_infection",1.42,1.179,1.73,0.698,2.566,0.882,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-16,"cori_infection",1.412,1.155,1.679,0.789,2.323,0.89,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-17,"cori_infection",1.444,1.205,1.706,0.796,2.278,0.926,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-18,"cori_infection",1.313,1.091,1.566,0.758,2.166,0.846,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-19,"cori_infection",1.227,0.998,1.467,0.654,1.966,0.746,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-20,"cori_infection",1.736,1.421,2.119,0.931,3.109,0.952,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-21,"cori_infection",1.57,1.264,1.889,0.771,2.567,0.922,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-22,"cori_infection",1.381,1.109,1.649,0.704,2.251,0.83,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-23,"cori_infection",1.701,1.419,1.999,1.03,2.761,0.978,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-24,"cori_infection",1.395,1.15,1.645,0.808,2.205,0.87,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-25,"cori_infection",1.793,1.566,2.057,1.137,2.802,0.998,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-26,"cori_infection",2.026,1.759,2.323,1.347,2.986,1,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-27,"cori_infection",1.779,1.584,2.012,1.232,2.419,0.996,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-28,"cori_infection",1.742,1.567,1.943,1.282,2.329,1,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-29,"cori_infection",1.685,1.534,1.882,1.254,2.229,1,1,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-30,"cori_infection",1.46,1.311,1.59,1.116,1.903,0.992,0.999,TRUE,TRUE,NA,"infection",NA,NA
+2026-03-31,"cori_infection",1.563,1.44,1.711,1.195,1.982,1,0.999,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-01,"cori_infection",1.615,1.488,1.757,1.285,2.021,1,0.999,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-02,"cori_infection",1.496,1.389,1.607,1.218,1.85,1,0.998,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-03,"cori_infection",1.397,1.313,1.503,1.103,1.718,1,0.998,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-04,"cori_infection",1.409,1.317,1.51,1.16,1.703,1,0.997,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-05,"cori_infection",1.452,1.355,1.526,1.189,1.73,1,0.995,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-06,"cori_infection",1.554,1.471,1.646,1.307,1.855,1,0.994,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-07,"cori_infection",1.5,1.418,1.584,1.285,1.746,1,0.991,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-08,"cori_infection",1.432,1.364,1.509,1.224,1.645,1,0.988,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-09,"cori_infection",1.441,1.378,1.514,1.261,1.665,1,0.983,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-10,"cori_infection",1.494,1.436,1.55,1.337,1.678,1,0.976,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-11,"cori_infection",1.514,1.462,1.57,1.359,1.657,1,0.967,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-12,"cori_infection",1.453,1.403,1.503,1.303,1.602,1,0.954,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-13,"cori_infection",1.375,1.337,1.42,1.256,1.507,1,0.938,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-14,"cori_infection",1.345,1.31,1.383,1.244,1.47,1,0.915,TRUE,TRUE,NA,"infection",NA,NA
+2026-04-15,"cori_infection",1.353,1.322,1.391,1.253,1.458,1,0.885,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-16,"cori_infection",1.338,1.307,1.372,1.238,1.448,1,0.846,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-17,"cori_infection",1.347,1.313,1.38,1.246,1.446,1,0.796,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-18,"cori_infection",1.346,1.31,1.382,1.25,1.454,1,0.733,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-19,"cori_infection",1.353,1.325,1.386,1.264,1.444,1,0.654,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-20,"cori_infection",1.414,1.381,1.452,1.318,1.524,1,0.559,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-21,"cori_infection",1.414,1.379,1.45,1.311,1.521,1,0.45,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-22,"cori_infection",1.387,1.35,1.422,1.28,1.491,1,0.331,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-23,"cori_infection",1.533,1.472,1.595,1.381,1.742,1,0.212,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-24,"cori_infection",1.351,1.281,1.429,1.104,1.564,1,0.109,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-25,"cori_infection",1.545,1.461,1.667,1.284,1.967,1,0.039,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-26,"cori_infection",1.302,1.184,1.428,0.997,1.705,0.97,0.007,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-27,"cori_infection",1.308,1.041,2.009,0.792,4.63,0.806,0.001,TRUE,FALSE,NA,"infection",NA,NA
+2026-04-28,"cori_infection",1.35,0.912,2.414,0.595,4.758,0.676,0,TRUE,FALSE,NA,"infection",NA,NA

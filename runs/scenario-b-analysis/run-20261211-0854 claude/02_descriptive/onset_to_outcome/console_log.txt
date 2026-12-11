@@ -1,0 +1,16 @@
+Read 52957 rows x 18 columns from data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx (sheet linelist) 
+Optional columns not found (features skipped): source ('source') 
+Deduplication: 482 exact duplicate rows removed. 
+Deduplication: 791 further rows merged into 791 records (same id, or id missing and compatible match); 0 merged records had conflicting values; 1 ambiguous id-less rows kept separate; 28 merged rows had neither id nor name. 
+Values: case classification Confirmed case=8642, Not a case=41114, Suspected case=1928; outcome died=166, recovered=40585, NA=10933; 0 unrecognised classifications, 0 unrecognised outcomes, 0 impossible ages. 
+Deduplication: 51684 records (from 52957 rows); 0 cross-id duplicate copies removed from primary; 0 records are unmerged possible duplicates. 
+Population: confirmed n=8642, suspected n=1928, not a case n=41114 (46 deaths among 'not a case' excluded: other illnesses), unclassified n=0. 
+Primary categories, confirmed: event=4336, no_date=257, no_onset=465, no_outcome=277, pending=3307 
+Data-quality outputs written (checks_summary.csv, data_quality_summary.csv, data_quality_log.csv). Starting analyses. 
+Population confirmed: 7643 analysed (101 died, 4235 recovered, 3307 pending censored); AJ conditional median onset->death 12 d, onset->recovery 9 d; tau=23 d. 
+Population confirmed_suspected: 9435 analysed (105 died, 4632 recovered, 4698 pending censored); AJ conditional median onset->death 12 d, onset->recovery 9 d; tau=23 d. 
+Complete-follow-up cohort (onset <= 2026-03-31, W = 28 d from p99 of unflagged delays, bounded 28-60): n=298, 2 pending, 3% flagged records. 
+Hospital pathway (confirmed): 1171 valid admissions; 27 of 116 deaths had no admission date. 
+SUMMARY: 0 STOP, 0 FLAG, 0 failed sections. Read checks_summary.csv first. 
+
+Outputs written to /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/02_descriptive/onset_to_outcome

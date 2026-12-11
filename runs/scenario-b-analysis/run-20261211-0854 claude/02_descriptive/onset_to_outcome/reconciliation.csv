@@ -1,0 +1,13 @@
+"quantity","this_run","official","difference"
+"records_after_exact_dedup",52475,,
+"records",51684,51673,11
+"confirmed",8642,8642,0
+"suspected",1928,1928,0
+"not_a_case",41114,41103,11
+"unclassified",0,,
+"deaths_confirmed",116,,
+"deaths_suspected",4,,
+"deaths_confirmed_suspected",120,122,-2
+"deaths_not_a_case",46,,
+"deaths_all",166,,
+"deaths_confirmed_suspected_incl_crossid_copies",120,,

@@ -1,0 +1,5 @@
+name,family,estimate,lo,hi,level,estimate_type,source
+peak_beds_tx,lognormal,5840,4628,7287,0.95,median,"outbreak-forecast posterior (250 draws), peak city outbreak beds wk1-4, transmission+ascertainment uncertainty only (03_modelling/forecast/outputs/scenario_horizon_summary.csv)"
+adm_4wk_tx,lognormal,15682,12430,18877,0.95,median,"outbreak-forecast posterior, admissions wk1-4 (scenario_horizon_summary.csv)"
+chr,beta,0.1548,0.1469,0.1627,0.95,median,"fit: delay-adjusted CHR, outbreak-severity (severity/outputs; STAGE3B)"
+los,lognormal,8.27,7.27,9.40,0.95,mean,"fit: RT-adjusted gamma hospital LOS (recovered), outbreak-forecast parameter_estimates.csv"

@@ -1,0 +1,17 @@
+metric,method,is_primary,estimate_pct,lo95_pct,hi95_pct,numerator,denominator,notes
+IFR,Primary: Serosurvey-anchored prior rho x Delay+Blank-adj CFR (Gamma),TRUE,1.09,0.63,1.74,Adj. confirmed deaths,Implied infections (rho=35.0% [20.0-50.0%]),Assumes ~100% fatal capture; see ifr_ihr_sensitivity.csv for alert-investigation adjustment
+IHR,Primary: Serosurvey-anchored prior rho x Delay-adj CHR (Gamma),TRUE,5.34,3.26,7.96,Hospitalized confirmed,Implied infections (rho=35.0% [20.0-50.0%]),Propagates CHR and ascertainment uncertainty
+CHR,Primary: Delay-adjusted (Gamma Onset->Adm),TRUE,15.48,14.69,16.24,1239,8003 eff. confirmed (of 8176 with onset),"Uses hospital column (0% random blanking), not date_admission"
+CFR,Primary: Delay+Blank-adjusted (Gamma Onset->Death),TRUE,3.19,2.44,4.15,109 obs / 115.9 blank-adj,3636 eff. confirmed (of 8176 with onset),"Gamma onset->death mean 13.08 d + 5.96% blanking; 1,000-draw joint bootstrap CI"
+CFR,Sensitivity: Delay+Blank-adjusted (Weibull),FALSE,3.09,2.54,3.64,115.9 blank-adj,3751 eff. confirmed,Weibull mean 12.38 d
+CFR,Sensitivity: Delay+Blank-adjusted (Lognormal),FALSE,3.58,2.94,4.22,115.9 blank-adj,3234 eff. confirmed,Lognormal mean 15.59 d
+CFR,Competing Risks: Aalen-Johansen (IPW blank-adj),FALSE,2.94,2.34,3.68,Non-parametric CIF,7642 confirmed (IPW w=1.128),Excludes blank-outcome resolved; IPW balances resolved vs pending
+CFR,Competing Risks: Aalen-Johansen (Unweighted),FALSE,2.98,2.36,3.77,Non-parametric CIF,7642 confirmed,Unweighted competing risks
+CFR,Complete Cohort: >=20d follow-up (blank-adj),FALSE,2.4,1.52,3.29,26 obs / 27.6 blank-adj,1151,Early cohort
+CFR,Complete Cohort: >=16d follow-up (resolved denom),FALSE,2.92,2.16,3.68,55,1884,Early cohort
+CFR,BIASED NAIVE: Deaths / all confirmed (unadjusted),FALSE,1.34,1.1,1.59,116,8640,Downward-biased by pending outcomes + random blanking
+CFR,BIASED NAIVE: Deaths / resolved (unadjusted),FALSE,2.38,1.95,2.81,116,4870,Downward-biased: recovery finishes faster than death
+HFR,"Primary: Delay+Blank-adj (Gamma Onset->Death, admitted)",TRUE,16.84,13.73,19.95,88 obs / 93.6 blank-adj,556 eff. admitted confirmed,Hospitalized confirmed fatality
+HFR,Cross-check: Delay+Blank-adj (Weibull Adm->Death),FALSE,17.19,14.04,20.34,89,551 eff. admissions,Adm->Death Weibull mean 10.83 d
+HFR,"Competing Risks: Aalen-Johansen (IPW, admitted)",FALSE,15.96,12.53,20.32,Non-parametric CIF,1169 admitted confirmed,Competing risks among admitted
+Non-hosp CFR,Delay+Blank-adj (not admitted confirmed),TRUE,0.73,0.43,1.02,21 obs / 22.3 blank-adj,3080 eff. non-admitted confirmed,19.8% of confirmed deaths occurred without recorded admission

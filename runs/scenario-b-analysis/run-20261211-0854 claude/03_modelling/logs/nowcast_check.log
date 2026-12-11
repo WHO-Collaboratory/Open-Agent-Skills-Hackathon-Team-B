@@ -1,0 +1,15 @@
+
+=== OUTBREAK-NOWCAST VERIFICATION (12 CRITERIA) ===
+[PASS] N1  Required artifacts present               | 10 CSVs + modeling_assumptions.md + 3 PNGs present
+[PASS] N2  Zero PII leakage                         | 0 PII column/token hits
+[PASS] N3  Reporting delay distribution valid       | sum_emp=1.000, sum_gam=1.000, mono=TRUE, max_drift=0.003
+[PASS] N4  Nowcast dominates raw onset & ordered PIs | incomplete_sum: nowcast=12483 vs raw=4688; ordered_PIs=TRUE
+[PASS] N5  Multi-framework cross-check              | 7d NB-GAM=8983 vs Chain-Ladder=6865 (diff=23.6% <=25%); alerts_Spearman=0.981
+[PASS] N6  Zero-leakage retrospective validation    | as-of 2026-04-14: WIS=13.3, CRPS=17.1, MAE=23.1, 95%PI=90%
+[PASS] N7  Calibration honesty (anti-gaming)        | cov95=90%, cov50=40%, rel95_width=0.243 (0.05..2.5)
+[PASS] N8  Nowcast skill beats naive baselines      | NB-GAM WIS=13.3 vs RawOnset=117.2 (relWIS=0.113) & Persist=146.9
+[FAIL] N9  Dual real-time Rt (EpiNow2 & Cori)       | EpiNow2=NA, Cori(nowcast)=1.38 vs Naive Cori(raw)=0.63
+[PASS] N10 Sensitivity completeness                 | 6 sensitivity/cross-check rows documented
+[PASS] N11 Visual & report integrity                | min_png=400KB (>40KB); report clean (4710 chars)
+[PASS] N12 Regional nowcast disaggregation          | 5 regions disaggregated in regional_nowcast.csv
+TOTAL: 11 PASS, 0 SKIP [N/A], 1 FAIL (of 12)

@@ -1,0 +1,6 @@
+date_column,n_included,n_missing,pct_missing,min,max,n_after_cutoff,n_before_onset,n_before_2026_03_06
+date_onset,10570,566,5.35,2026-03-06,2026-04-28,0,0,0
+date_reporting,10570,598,5.66,2026-03-13,2026-04-28,0,0,0
+date_test,10570,1928,18.24,2026-03-14,2026-04-28,0,0,0
+date_admission,10570,9178,86.83,2026-03-14,2026-04-28,0,0,0
+date_outcome,10570,5240,49.57,2026-03-09,2026-04-28,0,0,0

@@ -1,0 +1,7 @@
+"age_group","n","died","recovered","pending","cif_died_pct_at_tau","tau","median_onset_death","median_onset_recovery","note"
+"[0,5)",1354,34,773,547,4.89,18,12,8,""
+"[5,15)",2644,28,1443,1173,2.37,19,12,9,""
+"[15,45)",2244,17,1225,1002,1.66,19,12,8,""
+"[45,65)",674,6,389,279,1.82,15,,8,"deaths < 10: death-delay quantiles not estimated"
+"[65,Inf)",336,8,185,143,2.65,14,,8,"deaths < 10: death-delay quantiles not estimated"
+"missing",391,8,220,163,2.8,14,,7,"deaths < 10: death-delay quantiles not estimated"

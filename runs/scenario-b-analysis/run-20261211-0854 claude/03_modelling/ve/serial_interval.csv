@@ -1,0 +1,2 @@
+n_pairs_linked,n_pairs_positive_si,pct_nonpositive,empirical_mean,gamma_mean,gamma_sd,mean_lo95,mean_hi95,literature_comparator
+184,184,0,2.9,2.9,1.52,2.67,3.19,"Influenza: mean 3.6 d, SD 1.6 d (Cowling et al., Epidemiology 2009;20:344-347)"

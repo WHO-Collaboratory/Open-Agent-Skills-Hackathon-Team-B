@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "z3_version": "5.5.0",
+  "rules_sha256": "9caaf320166986f6c12a37227f9eb117ffaa59a74d42af70b57c22fc725c128e",
+  "n_rules": 636,
+  "n_summary_rows": 114,
+  "n_heaping_days": 1
+}

@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "z3_version": "5.5.0",
+  "plan_sha256": "ecaa7e83536e7e6fa56e34eddb1464e2fda8e32e188c927d0fcc5ffca6820ecc",
+  "n_rules": 129,
+  "total_cells_changed": 1547,
+  "total_unresolved_items": 0
+}

@@ -1,0 +1,162 @@
+"unit_type","unit","delay","n","median","p25","p75","p99","median_other_units","p","flag"
+"health_zone","Lifelo","onset to death",41,9,7,13,18,9,0.344,FALSE
+"health_zone","Mita","onset to death",20,9.5,6,13,16.62,9,0.512,FALSE
+"health_zone","Ostan","onset to death",11,8,6,10,14.7,9,0.21,FALSE
+"health_zone","Renren","onset to death",17,8,7,12,15.68,9,0.757,FALSE
+"health_zone","Renna","onset to death",16,8,6,11.25,23.1,9,0.543,FALSE
+"health_zone","Lifelo","onset to recovery",1573,7,4,10,21,6,0.000335,FALSE
+"health_zone","Mita","onset to recovery",1142,7,4,9,19,7,0.482,FALSE
+"health_zone","Ostan","onset to recovery",608,6,4,9,16.93,7,0.142,FALSE
+"health_zone","Renren","onset to recovery",719,6,4,9,17,7,0.0267,FALSE
+"health_zone","Renna","onset to recovery",590,6,4,9,18,7,0.771,FALSE
+"health_zone","Lifelo","onset to date_reporting",2716,4,3,7,15,3,4.56e-46,FALSE
+"health_zone","Mita","onset to date_reporting",2440,3,2,5,11,4,1.11e-34,FALSE
+"health_zone","Ostan","onset to date_reporting",1284,4,2,6,15,4,1.52e-09,FALSE
+"health_zone","Renren","onset to date_reporting",1549,3,2,5,13,4,0.0092,FALSE
+"health_zone","Renna","onset to date_reporting",1447,3,2,5,12,4,1.46e-09,FALSE
+"health_zone","Lifelo","admission to death",31,8,5,10,17,8,0.686,FALSE
+"health_zone","Mita","admission to death",15,8,4.5,11,15.72,7.5,0.596,FALSE
+"health_zone","Renren","admission to death",13,7,5,11,13.76,8,0.684,FALSE
+"health_zone","Renna","admission to death",13,8,3,10,18.64,8,0.862,FALSE
+"health_zone","Lifelo","admission to recovery",185,5,2,7,18.16,5,0.675,FALSE
+"health_zone","Mita","admission to recovery",138,5,3,8,14,5,0.252,FALSE
+"health_zone","Ostan","admission to recovery",69,5,2,7,13,5,0.818,FALSE
+"health_zone","Renren","admission to recovery",86,4.5,3,7.75,14.75,5,0.883,FALSE
+"health_zone","Renna","admission to recovery",68,4.5,2,7.25,13.33,5,0.609,FALSE
+"ward","Dabel","onset to death",24,10.5,6.75,13,18,9,0.28,FALSE
+"ward","Ilvelko","onset to death",12,9,8.25,13,16.56,9,0.534,FALSE
+"ward","Dabel","onset to recovery",965,7,5,10,22,6,2.93e-09,FALSE
+"ward","Ostsa","onset to recovery",317,6,4,9,20.68,7,0.482,FALSE
+"ward","Barko","onset to recovery",146,6,4,9,18.1,7,0.0657,FALSE
+"ward","Sakari","onset to recovery",117,7,5,9,15,7,0.525,FALSE
+"ward","Tabar","onset to recovery",72,7,5,10.25,21.87,7,0.377,FALSE
+"ward","Ilvelko","onset to recovery",685,6,4,10,19.16,7,0.462,FALSE
+"ward","Kopolko","onset to recovery",362,6,4,8,17.39,7,0.0241,FALSE
+"ward","Vakir","onset to recovery",180,7,5,9,18.21,7,0.579,FALSE
+"ward","Lilo","onset to recovery",108,6,4,9,14.93,7,0.188,FALSE
+"ward","Lira","onset to recovery",210,6,4,9,18.82,7,0.379,FALSE
+"ward","Anrentor","onset to recovery",153,7,4,10,17.96,7,0.34,FALSE
+"ward","Dukir","onset to recovery",85,7,4,9,16.48,7,0.977,FALSE
+"ward","Umanve","onset to recovery",131,7,4.5,9,17.4,7,0.743,FALSE
+"ward","Marte","onset to recovery",70,6,4,7,14.62,7,0.0412,FALSE
+"ward","Feostfe","onset to recovery",234,7,4,9,16.34,7,0.808,FALSE
+"ward","Feka","onset to recovery",32,7,5,9,23.14,7,0.744,FALSE
+"ward","Pollitor","onset to recovery",40,7.5,5,9.25,14,7,0.342,FALSE
+"ward","Sanos","onset to recovery",65,6,4,9,16.36,7,0.296,FALSE
+"ward","Nosbelli","onset to recovery",19,5,4.5,9,15.92,7,0.466,FALSE
+"ward","Torve","onset to recovery",23,6,5,8,15.56,7,0.809,FALSE
+"ward","Mimo","onset to recovery",128,6,4,8,16,7,0.035,FALSE
+"ward","Veil","onset to recovery",111,6,4,8,15.9,7,0.128,FALSE
+"ward","Nosmi","onset to recovery",55,8,6,10,16.92,7,0.0384,FALSE
+"ward","Zenmisa","onset to recovery",31,6,3.5,8.5,13.4,7,0.247,FALSE
+"ward","Renlo","onset to recovery",61,6,4,10,17.4,7,0.506,FALSE
+"ward","Vami","onset to recovery",19,6,4.5,8.5,12.64,7,0.63,FALSE
+"ward","Koli","onset to recovery",22,7,4.25,9.75,18.74,7,0.564,FALSE
+"ward","Feumlo","onset to recovery",73,6,4,8,15.56,7,0.0927,FALSE
+"ward","Velbelfe","onset to recovery",85,6,4,9,13,7,0.103,FALSE
+"ward","Dateri","onset to recovery",33,6,5,9,15.36,7,0.974,FALSE
+"ward","Dabel","onset to date_reporting",1558,4,3,6,14,3,3.14e-22,FALSE
+"ward","Ostsa","onset to date_reporting",578,4,3,6,17.46,4,1.28e-07,FALSE
+"ward","Barko","onset to date_reporting",339,3,2,5,11,4,0.0406,FALSE
+"ward","Sakari","onset to date_reporting",218,4,2,5.75,15,4,0.874,FALSE
+"ward","Tabar","onset to date_reporting",179,4,2,6,12.22,4,0.458,FALSE
+"ward","Ilvelko","onset to date_reporting",1470,3,2,4,10,4,4.56e-39,FALSE
+"ward","Kopolko","onset to date_reporting",842,3,2,4,10,4,3.85e-24,FALSE
+"ward","Vakir","onset to date_reporting",370,4,3,7,12.62,4,1.8e-06,FALSE
+"ward","Lilo","onset to date_reporting",210,5,3,7,14.82,4,4.21e-07,FALSE
+"ward","Lira","onset to date_reporting",576,2.5,1,4,8.25,4,6.17e-40,FALSE
+"ward","Anrentor","onset to date_reporting",328,3,2,5,12,4,0.0689,FALSE
+"ward","Dukir","onset to date_reporting",172,5,3,8,15.87,4,2.69e-09,FALSE
+"ward","Umanve","onset to date_reporting",261,4,2,7,13,4,0.0384,FALSE
+"ward","Marte","onset to date_reporting",136,5,3,7,14.65,4,1.99e-06,FALSE
+"ward","Feostfe","onset to date_reporting",458,4,3,7,18,4,2.15e-09,FALSE
+"ward","Feka","onset to date_reporting",38,5.5,3,8,20.52,4,0.00368,FALSE
+"ward","Pollitor","onset to date_reporting",71,4,3,7,19,4,0.014,FALSE
+"ward","Sanos","onset to date_reporting",136,4,2,6,13.3,4,0.0644,FALSE
+"ward","Nosbelli","onset to date_reporting",72,3,2,5,10.29,4,0.075,FALSE
+"ward","Torve","onset to date_reporting",51,5,3,7,15,4,0.0142,FALSE
+"ward","Mimo","onset to date_reporting",281,4,2,7,15,4,0.00521,FALSE
+"ward","Veil","onset to date_reporting",259,4,2,6,10.42,4,0.293,FALSE
+"ward","Nosmi","onset to date_reporting",114,5,3,7,16.61,4,4.29e-08,FALSE
+"ward","Zenmisa","onset to date_reporting",67,3,2.5,5,12.34,4,0.905,FALSE
+"ward","Renlo","onset to date_reporting",179,3,2,5,11.22,4,9.62e-06,FALSE
+"ward","Vami","onset to date_reporting",29,4,3,7,11,4,0.238,FALSE
+"ward","Koli","onset to date_reporting",56,4,2,5,11.7,4,0.639,FALSE
+"ward","Feumlo","onset to date_reporting",138,4,2,6,14.26,4,0.326,FALSE
+"ward","Velbelfe","onset to date_reporting",182,4,3,7,14.19,4,9.16e-05,FALSE
+"ward","Dateri","onset to date_reporting",68,4,2.75,6,10.33,4,0.489,FALSE
+"ward","Dabel","admission to death",20,8.5,4.75,10.25,17,8,0.637,FALSE
+"ward","Dabel","admission to recovery",120,6,3,8,17.81,5,0.196,FALSE
+"ward","Ostsa","admission to recovery",43,4,2,6,17.32,5,0.0266,FALSE
+"ward","Barko","admission to recovery",15,7,3.5,8,11,5,0.281,FALSE
+"ward","Sakari","admission to recovery",15,4,3,5,11.3,5,0.344,FALSE
+"ward","Ilvelko","admission to recovery",87,5,3,8.5,13.7,5,0.21,FALSE
+"ward","Kopolko","admission to recovery",45,4,3,8,12.56,5,0.761,FALSE
+"ward","Vakir","admission to recovery",19,5,3,6.5,9.82,5,0.657,FALSE
+"ward","Lira","admission to recovery",26,5,2,7,13.75,5,0.946,FALSE
+"ward","Anrentor","admission to recovery",15,5,3,8,14,5,0.462,FALSE
+"ward","Dukir","admission to recovery",11,6,3.5,8,13.4,5,0.491,FALSE
+"ward","Umanve","admission to recovery",11,4,2.5,5.5,18.2,5,0.669,FALSE
+"ward","Marte","admission to recovery",10,2.5,1.25,3.75,6.82,5,0.0141,FALSE
+"ward","Feostfe","admission to recovery",27,6,2,9,13,5,0.346,FALSE
+"ward","Mimo","admission to recovery",10,4.5,3.25,5.75,10.55,5,0.539,FALSE
+"ward","Veil","admission to recovery",17,5,3,6,10.84,5,0.87,FALSE
+"ward","Velbelfe","admission to recovery",11,5,3.5,5,11.7,5,0.675,FALSE
+"hospital","(missing)","onset to death",20,9,8,11.25,17.43,9,0.753,FALSE
+"hospital","Dabel Hospital","onset to death",13,11,6,12,18,9,0.682,FALSE
+"hospital","Ilvelko Hospital","onset to death",25,10,8,13,18,9,0.149,FALSE
+"hospital","(missing)","onset to recovery",4052,6,4,9,20,7,0.00316,FALSE
+"hospital","Dabel Hospital","onset to recovery",106,7,5,10,19.9,7,0.0597,FALSE
+"hospital","Ilvelko Hospital","onset to recovery",173,7,5,10,19,7,0.0329,FALSE
+"hospital","Ostsa Hospital","onset to recovery",40,6,4,8,20.22,7,0.234,FALSE
+"hospital","Sakari Hospital","onset to recovery",13,7,6,8,13.52,7,0.558,FALSE
+"hospital","Kopolko Hospital","onset to recovery",42,8,5.25,10,14.59,7,0.0652,FALSE
+"hospital","Anrentor Hospital","onset to recovery",12,5.5,4,9.25,16.89,7,0.911,FALSE
+"hospital","Vakir Hospital","onset to recovery",16,6.5,5,9.5,12,7,0.985,FALSE
+"hospital","Dukir Hospital","onset to recovery",10,8,5.25,9.75,18.19,7,0.388,FALSE
+"hospital","Feostfe Hospital","onset to recovery",25,8,6,11,15,7,0.0902,FALSE
+"hospital","Umanve Hospital","onset to recovery",11,6,4.5,8,22,7,0.866,FALSE
+"hospital","Lira Hospital","onset to recovery",22,6,5,10.75,14.79,7,0.683,FALSE
+"hospital","Marte Hospital","onset to recovery",11,5,3.5,5.5,8.9,7,0.0467,FALSE
+"hospital","Barko Hospital","onset to recovery",13,7,5,10,11.88,7,0.514,FALSE
+"hospital","Veil Hospital","onset to recovery",14,7,6,8,12.35,7,0.909,FALSE
+"hospital","Velbelfe Hospital","onset to recovery",10,7,6.25,7.75,12.82,7,0.681,FALSE
+"hospital","(missing)","onset to date_reporting",8128,4,2,6,14,4,0.484,FALSE
+"hospital","Dabel Hospital","onset to date_reporting",178,4,2,6,13,4,0.041,FALSE
+"hospital","Ilvelko Hospital","onset to date_reporting",424,3,2,5,14,4,0.0662,FALSE
+"hospital","Ostsa Hospital","onset to date_reporting",84,4.5,2,6,11.51,4,0.238,FALSE
+"hospital","Sakari Hospital","onset to date_reporting",23,4,3,5.5,10.34,4,0.505,FALSE
+"hospital","Kopolko Hospital","onset to date_reporting",85,3,2,4,8.16,4,0.00351,FALSE
+"hospital","Anrentor Hospital","onset to date_reporting",34,3,2,4,9,4,0.0679,FALSE
+"hospital","Vakir Hospital","onset to date_reporting",43,4,2,6,11,4,0.928,FALSE
+"hospital","Dukir Hospital","onset to date_reporting",26,4,3.25,6,13.25,4,0.0165,FALSE
+"hospital","Feostfe Hospital","onset to date_reporting",45,4,2,6,13.36,4,0.149,FALSE
+"hospital","Umanve Hospital","onset to date_reporting",23,4,3,6,8,4,0.536,FALSE
+"hospital","Lilo Hospital","onset to date_reporting",20,4,2,7.25,10.62,4,0.541,FALSE
+"hospital","Nosmi Hospital","onset to date_reporting",13,5,3,6,9.88,4,0.0806,FALSE
+"hospital","Lira Hospital","onset to date_reporting",61,2,2,3,7.59999999999999,4,7.49e-06,FALSE
+"hospital","Marte Hospital","onset to date_reporting",16,5.5,3.75,6.25,10.7,4,0.0671,FALSE
+"hospital","Barko Hospital","onset to date_reporting",33,3,2,5,8.68,4,0.241,FALSE
+"hospital","Veil Hospital","onset to date_reporting",42,3.5,2.25,5,9.59,4,0.812,FALSE
+"hospital","Velbelfe Hospital","onset to date_reporting",15,7,3.5,8.5,13.58,4,0.0204,FALSE
+"hospital","Mimo Hospital","onset to date_reporting",24,3,2,4.5,9.77,4,0.634,FALSE
+"hospital","Feumlo Hospital","onset to date_reporting",16,4,2.75,6,7.85,4,0.819,FALSE
+"hospital","Renlo Hospital","onset to date_reporting",27,4,2,6,11.48,4,0.952,FALSE
+"hospital","Tabar Hospital","onset to date_reporting",12,3.5,1,4,6.89,4,0.189,FALSE
+"hospital","Zenmisa Hospital","onset to date_reporting",12,3,2.75,4.25,6.78,4,0.558,FALSE
+"hospital","Dabel Hospital","admission to death",13,9,4,10,16.88,7.5,0.762,FALSE
+"hospital","Ilvelko Hospital","admission to death",25,8,6,11,16.76,7.5,0.207,FALSE
+"hospital","Dabel Hospital","admission to recovery",97,6,3,8,17.04,5,0.304,FALSE
+"hospital","Ilvelko Hospital","admission to recovery",161,5,3,8,16.2,5,0.362,FALSE
+"hospital","Ostsa Hospital","admission to recovery",37,4,2,6,17.56,5,0.0389,FALSE
+"hospital","Sakari Hospital","admission to recovery",13,4,3,5,11.4,5,0.618,FALSE
+"hospital","Kopolko Hospital","admission to recovery",41,5,3,8,12.6,5,0.509,FALSE
+"hospital","Anrentor Hospital","admission to recovery",12,4,3,8,14,5,0.839,FALSE
+"hospital","Vakir Hospital","admission to recovery",15,4,2.5,6,9.86,5,0.424,FALSE
+"hospital","Dukir Hospital","admission to recovery",10,5.5,3.25,7.5,13.46,5,0.687,FALSE
+"hospital","Feostfe Hospital","admission to recovery",23,6,2.5,9,13,5,0.275,FALSE
+"hospital","Umanve Hospital","admission to recovery",11,4,2.5,5.5,18.2,5,0.669,FALSE
+"hospital","Lira Hospital","admission to recovery",21,5,2,7,13.8,5,0.98,FALSE
+"hospital","Barko Hospital","admission to recovery",13,6,2,8,10.76,5,0.639,FALSE
+"hospital","Veil Hospital","admission to recovery",14,5,2.25,6,9.61,5,0.547,FALSE
+"hospital","Velbelfe Hospital","admission to recovery",10,5,4,5,11.73,5,0.974,FALSE

@@ -1,0 +1,5 @@
+"measure","deaths","denominator","cfr","lo","hi","note","unresolved_share"
+"naive (deaths / all cases)",116,8681,0.013362515839189,0.0110539333052721,0.0160056617917931,"biased low while outcomes are pending",0.436355258610759
+"upper bound ((deaths + unresolved) / all)",3904,8681,0.449717774449948,0.439213850579951,0.460255465820967,"every unresolved case dies",0.436355258610759
+"resolved (deaths / (deaths + recovered))",116,4893,0.023707337012058,0.0196284465928295,0.028367197547287,"biased high if deaths resolve faster than recoveries",0.436355258610759
+"mature cohort (onset >= 23 days before end)",19,728,0.0260989010989011,0.0157847519361046,0.0404575862756953,"least biased if follow-up is long enough",0.436355258610759

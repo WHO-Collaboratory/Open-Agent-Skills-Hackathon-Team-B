@@ -1,0 +1,20 @@
+Call: estimate_rt.R --date-col date_onset --report-col date_reporting --end-date 2026-04-28 --seed 20260429 --incubation-fit runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/incubation_fit.csv --input runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/input/cases.csv --weight-col weight --gi-fit runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/si_fit.csv --filter health_zone=Ostan --out-dir runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Ostan
+Filter health_zone=Ostan: 1416 rows
+Dropped 4 rows with no usable date
+Generation interval: lognormal, mean 2.76, SD 1.44
+Reporting delay stability: mean 8.98 (7.44-10.76) in the last 14 days vs 6.47 (5.87-7.17) before
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare.
+Reporting delay: gamma, mean 7.24, SD 4.57 (truncation-adjusted)
+Imputing 56 missing event dates from the report date
+Weighted rows: expected cases 1225 of 1412 rows
+
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.59 (1 = Poisson)
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases):
+  Renewal (Cori), Rt by onset date           2026-04-17 (onset)  R = 1.42 (95% CrI 1.26-1.60), P(R>1) = 1.00
+  Wallinga-Teunis, case Rt by infector onset 2026-04-14 (onset)  R = 1.43 (95% CrI 1.23-1.65), P(R>1) = 1.00
+  Growth rate of nowcast onsets              none
+  Growth rate by report date (no nowcast)    none
+  Renewal on back-calculated infections      2026-04-12 (infection)  R = 1.53 (95% CrI 1.10-2.30), P(R>1) = 0.99
+Growth method not log-linear (curvature p < 0.05) in windows ending: 13 Apr., 14 Apr., 17 Apr., 24 Apr., 28 Apr.
+
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-18 to 2026-04-28

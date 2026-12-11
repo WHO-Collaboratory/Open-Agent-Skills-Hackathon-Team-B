@@ -1,0 +1,4 @@
+"onset_from","onset_to","n","died","recovered","pending","min_followup_days","km_median_time_to_any_outcome","km_ci","cif_recovered_pct_day14","cif_died_pct_day14","aj_median_recovery","aj_median_death","tau","note"
+2026-03-18,2026-03-31,270,8,260,2,28,9,"8-10",77.8,2.22,8,,19,""
+2026-04-01,2026-04-14,2242,52,1954,236,14,9,"8-9",79.3,1.87,8,12,21,"incomplete follow-up: medians conditional on short tau"
+2026-04-15,2026-04-28,5103,41,1993,3069,0,9,"9-10",,,7,11,13,"incomplete follow-up: medians conditional on short tau"

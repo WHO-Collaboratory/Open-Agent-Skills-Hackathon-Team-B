@@ -1,0 +1,7 @@
+group,scenario,nowcast_7d_med,nowcast_7d_lo95,nowcast_7d_hi95,notes
+Primary,"NB-GAM (D_max=13d, p_pos=46.4%)",8983,7566,10607,Primary blanking-adjusted NB-GAM nowcast
+Cross-check,Empirical Mack Chain-Ladder,6865,5671,8332,Diff vs NB-GAM = 23.6%
+Max delay sensitivity,D_max = 10 days,8520,7269,10237,Tests sensitivity to right-truncation tail length
+Max delay sensitivity,D_max = 17 days,9153,7631,10870,Tests sensitivity to right-truncation tail length
+Pending-test sensitivity,Pending positivity = 36.4% (CL),6384,5341,7557,Chain-Ladder sensitivity to pending suspected test positivity
+Pending-test sensitivity,Pending positivity = 56.4% (CL),7346,6090,8807,Chain-Ladder sensitivity to pending suspected test positivity

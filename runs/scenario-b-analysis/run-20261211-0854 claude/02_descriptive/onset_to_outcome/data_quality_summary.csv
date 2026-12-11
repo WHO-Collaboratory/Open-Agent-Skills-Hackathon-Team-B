@@ -1,0 +1,8 @@
+"severity","issue","action","n_rows","n_confirmed","n_suspected"
+"info","exact duplicate row","removed",482,0,0
+"warning","onset date missing","excluded from primary; imputation sensitivity",2765,465,101
+"warning","outcome date recorded without outcome","excluded from primary; sensitivity bounds",2206,291,19
+"warning","outcome recorded without (valid) outcome date","excluded from primary; sensitivity bounds",2192,279,20
+"warning","onset-to-date_reporting delay outside -2..14 days (0.5-99.5% range)","kept; review",77,49,28
+"warning","notification-generated signature (onset = admission date and reporting date = outcome date)","kept; sensitivity removes; check for a community copy",3,3,0
+"warning","id missing; several compatible possible duplicates","kept separate; review",1,0,0

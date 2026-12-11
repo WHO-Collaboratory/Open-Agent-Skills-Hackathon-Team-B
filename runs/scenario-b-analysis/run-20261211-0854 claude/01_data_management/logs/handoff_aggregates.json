@@ -1,0 +1,250 @@
+{
+ "sheets": [
+  {
+   "sheet": "linelist",
+   "processed_rows": 52957,
+   "cleaned_records": 51681,
+   "merged_away": 1276,
+   "processed_rows_covered": 52957
+  },
+  {
+   "sheet": "contacts",
+   "processed_rows": 6354,
+   "cleaned_records": 6354,
+   "merged_away": 0,
+   "processed_rows_covered": 6354
+  },
+  {
+   "sheet": "vaccinations",
+   "processed_rows": 1080,
+   "cleaned_records": 1080,
+   "merged_away": 0,
+   "processed_rows_covered": 1080
+  },
+  {
+   "sheet": "serosurvey",
+   "processed_rows": 542,
+   "cleaned_records": 542,
+   "merged_away": 0,
+   "processed_rows_covered": 542
+  },
+  {
+   "sheet": "alerts",
+   "processed_rows": 1740,
+   "cleaned_records": 1740,
+   "merged_away": 0,
+   "processed_rows_covered": 1740
+  },
+  {
+   "sheet": "facilities",
+   "processed_rows": 30,
+   "cleaned_records": 30,
+   "merged_away": 0,
+   "processed_rows_covered": 30
+  },
+  {
+   "sheet": "population",
+   "processed_rows": 120,
+   "cleaned_records": 120,
+   "merged_away": 0,
+   "processed_rows_covered": 120
+  },
+  {
+   "sheet": "mobility",
+   "processed_rows": 900,
+   "cleaned_records": 900,
+   "merged_away": 0,
+   "processed_rows_covered": 900
+  }
+ ],
+ "key_fields": {
+  "case_type": {
+   "processed_all_rows": {
+    "Not a case": 42133,
+    "Confirmed case": 8852,
+    "Suspected case": 1972
+   },
+   "processed_rows_of_kept_records": {
+    "Not a case": 41109,
+    "Confirmed case": 8642,
+    "Suspected case": 1930
+   },
+   "cleaned": {
+    "Not a case": 41109,
+    "Confirmed case": 8642,
+    "Suspected case": 1930
+   },
+   "briefing": {
+    "Confirmed case": 8642,
+    "Not a case": 41103,
+    "Suspected case": 1928
+   }
+  },
+  "outcome": {
+   "processed_all_rows": {
+    "recovered": 41574,
+    "(blank)": 11214,
+    "died": 169
+   },
+   "processed_rows_of_kept_records": {
+    "recovered": 40581,
+    "(blank)": 10934,
+    "died": 166
+   },
+   "cleaned": {
+    "recovered": 40581,
+    "(blank)": 10934,
+    "died": 166
+   }
+  },
+  "deaths_not_ruled_out": {
+   "processed_all_rows": 122,
+   "processed_rows_of_kept_records": 120,
+   "cleaned": 120,
+   "briefing": 122
+  },
+  "sex": {
+   "processed_all_rows": {
+    "f": 25906,
+    "m": 24031,
+    "(blank)": 3020
+   },
+   "cleaned": {
+    "f": 25273,
+    "m": 23455,
+    "(blank)": 2953
+   }
+  }
+ },
+ "date_ranges": {
+  "date_onset": {
+   "processed_min": "2026-03-02",
+   "processed_max": "2026-04-28",
+   "processed_n": 50128,
+   "cleaned_min": "2026-03-02",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 48907
+  },
+  "date_reporting": {
+   "processed_min": "2026-03-02",
+   "processed_max": "2026-04-28",
+   "processed_n": 49948,
+   "cleaned_min": "2026-03-02",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 48143
+  },
+  "date_test": {
+   "processed_min": "2026-03-02",
+   "processed_max": "2026-04-28",
+   "processed_n": 50985,
+   "cleaned_min": "2026-03-02",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 49744
+  },
+  "date_admission": {
+   "processed_min": "2026-03-03",
+   "processed_max": "2026-04-28",
+   "processed_n": 2109,
+   "cleaned_min": "2026-03-03",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 2048
+  },
+  "date_outcome": {
+   "processed_min": "2026-03-03",
+   "processed_max": "2026-04-28",
+   "processed_n": 41764,
+   "cleaned_min": "2026-03-03",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 40760
+  },
+  "date_first_contact": {
+   "processed_min": "2026-03-11",
+   "processed_max": "2026-04-26",
+   "processed_n": 918,
+   "cleaned_min": "2026-03-11",
+   "cleaned_max": "2026-04-26",
+   "cleaned_n": 897
+  },
+  "date_last_contact": {
+   "processed_min": "2026-03-16",
+   "processed_max": "2026-04-28",
+   "processed_n": 929,
+   "cleaned_min": "2026-03-16",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 905
+  },
+  "date_vaccination": {
+   "processed_min": "2026-03-24",
+   "processed_max": "2026-04-28",
+   "processed_n": 8326,
+   "cleaned_min": "2026-03-24",
+   "cleaned_max": "2026-04-28",
+   "cleaned_n": 8149
+  }
+ },
+ "wards": {
+  "linelist.ward": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "contacts.ward": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "vaccinations.ward": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "serosurvey.ward": {
+   "processed_distinct": 29,
+   "cleaned_distinct": 29,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "alerts.ward": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "facilities.ward": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "population.ward": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "mobility.origin": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  },
+  "mobility.destination": {
+   "processed_distinct": 30,
+   "cleaned_distinct": 30,
+   "same_set": true,
+   "only_processed": [],
+   "only_cleaned": []
+  }
+ }
+}

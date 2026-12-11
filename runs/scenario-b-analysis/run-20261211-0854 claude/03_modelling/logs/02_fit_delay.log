@@ -1,0 +1,68 @@
+### SI
+
+Mean delay by week of primary event (lognormal, truncation-adjusted; weeks with short follow-up are uncertain):
+     week   n mean lo95 hi95 min_follow_up
+ 2026-W14  35 2.87 2.43 3.39            23
+ 2026-W15 130 2.87 2.60 3.18            16
+ 2026-W16 165 2.79 2.58 3.02             9
+ 2026-W17  60 2.33 2.03 2.68             3
+
+      dist   n  dAIC  mean mean_lo mean_hi    sd sd_lo sd_hi median median_lo
+ lognormal 408  0.00 2.764   2.617   2.924 1.440 1.274 1.637  2.451     2.324
+     gamma 408 11.16 2.752   2.612   2.898 1.359 1.243 1.489  2.532     2.379
+   weibull 408 49.35 2.745   2.603   2.900 1.471 1.368 1.578  2.564     2.417
+ median_hi   q95 q95_lo q95_hi  best
+     2.584 5.489  5.071  5.966  TRUE
+     2.668 5.298  4.957  5.638 FALSE
+     2.741 5.441  5.168  5.730 FALSE
+Saved runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/si_fit.csv 
+### INCUBATION
+      dist   n   dAIC  mean mean_lo mean_hi     sd  sd_lo sd_hi median
+ lognormal 754  0.000 2.855   2.701   3.033 0.9383 0.8059 1.100  2.712
+     gamma 754  5.903 2.871   2.709   3.040 0.9572 0.8309 1.097  2.766
+   weibull 754 23.690 2.875   2.713   3.053 1.0800 0.9702 1.204  2.841
+ median_lo median_hi   q95 q95_lo q95_hi  best
+     2.553     2.891 4.593  4.283  4.955  TRUE
+     2.604     2.961 4.605  4.332  4.949 FALSE
+     2.668     3.046 4.713  4.460  4.986 FALSE
+Saved runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/incubation_fit.csv 
+### REPORTING DELAY (all case-series records)
+
+Mean delay by week of primary event (gamma, truncation-adjusted; weeks with short follow-up are uncertain):
+     week    n mean lo95         hi95 min_follow_up
+ 2026-W12   38 6.22 4.81 7.960000e+00            37
+ 2026-W13  156 5.57 4.99 6.150000e+00            30
+ 2026-W14  464 5.62 5.26 5.990000e+00            23
+ 2026-W15 1335 5.53 5.31 5.760000e+00            16
+ 2026-W16 2988 6.08 5.82 6.320000e+00             9
+ 2026-W17 4244 6.56 5.93 7.250000e+00             2
+ 2026-W18  196 1.24 0.00 6.816459e+29             0
+
+      dist    n  dAIC  mean mean_lo mean_hi    sd sd_lo sd_hi median median_lo
+ lognormal 9442 101.2 7.243   6.927   7.588 7.010 6.495 7.605  5.205     5.049
+     gamma 9442   0.0 5.843   5.712   5.971 3.826 3.708 3.953  5.033     4.922
+   weibull 9442 165.5 5.741   5.627   5.855 3.502 3.404 3.596  5.174     5.073
+ median_hi   q95 q95_lo q95_hi  best
+     5.371 19.82  18.69  21.07 FALSE
+     5.129 13.21  12.86  13.59  TRUE
+     5.275 12.33  12.02  12.61 FALSE
+Saved runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/reporting_delay_fit.csv 
+### REPORTING DELAY last 28d (onset >= 2026-03-31)
+
+Mean delay by week of primary event (gamma, truncation-adjusted; weeks with short follow-up are uncertain):
+     week    n mean lo95        hi95 min_follow_up
+ 2026-W14  421 5.55 5.19 5.93000e+00            23
+ 2026-W15 1335 5.53 5.31 5.75000e+00            16
+ 2026-W16 2988 6.08 5.81 6.33000e+00             9
+ 2026-W17 4244 6.56 5.96 7.26000e+00             2
+ 2026-W18  196 1.24 0.00 4.68193e+29             0
+
+      dist    n   dAIC  mean mean_lo mean_hi    sd sd_lo sd_hi median median_lo
+ lognormal 9184  78.07 7.390   7.041   7.775 7.237 6.663 7.901  5.279     5.107
+     gamma 9184   0.00 5.841   5.706   5.974 3.818 3.695 3.950  5.034     4.919
+   weibull 9184 163.50 5.725   5.607   5.843 3.478 3.377 3.575  5.166     5.062
+ median_hi   q95 q95_lo q95_hi  best
+     5.460 20.34  19.09  21.73 FALSE
+     5.134 13.19  12.83  13.58  TRUE
+     5.269 12.26  11.94  12.55 FALSE
+Saved runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/reporting_delay_fit_last28d.csv 

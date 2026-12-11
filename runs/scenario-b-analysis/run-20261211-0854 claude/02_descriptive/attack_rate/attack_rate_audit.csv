@@ -1,0 +1,11 @@
+item,n
+de-duplicated line-list records,51684
+Not a case excluded from numerators,41114
+confirmed (primary numerator),8642
+confirmed + suspected (sensitivity numerator),10570
+eligible cases missing age,554
+eligible cases missing sex,594
+eligible cases missing ward,0
+population total (population sheet),857900
+population total (areas.geojson),857900
+"population (briefing, rounded)",858000

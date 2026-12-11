@@ -1,0 +1,50 @@
+                                                                    quantity
+                                                                      <char>
+1: Ascertainment rho (serosurvey contacts: notified / RG-corrected infected)
+2:                                                  IFR (%) = CFR x rho_sero
+3:                                                  IHR (%) = CHR x rho_sero
+4:                              Ascertainment rho (forecast SEIRV posterior)
+5:                                                 IFR (%) = CFR x rho_SEIRV
+6:                                                 IHR (%) = CHR x rho_SEIRV
+7:                                                     IFR (%) skill default
+                                                                                               source
+                                                                                               <char>
+1:                                                                   Serosurvey x contacts (this run)
+2:                       Serosurvey-anchored (contacts; likely UPPER bound on rho -> upper-bound IFR)
+3:                                                        Serosurvey-anchored (contacts; upper-bound)
+4:                                   outbreak-forecast posterior (Beta(7,13) prior + alerts/case fit)
+5:                                                                        Transmission-model anchored
+6:                                                                        Transmission-model anchored
+7: outbreak-severity skill primary row: uncited default prior rho=35% [20-50%] - NOT used as headline
+   estimate  lo95  hi95
+      <num> <num> <num>
+1:    49.51 40.36 59.90
+2:     1.58  1.13  2.19
+3:     7.68  6.19  9.30
+4:    40.51 28.42 54.19
+5:     1.29  0.84  1.94
+6:     6.27  4.39  8.42
+7:     1.09  0.63  1.74
+linked 542/542 sero participants; crude Ab+ 26.8%; RG prev 29.8%; notified share 14.8%
+                                                                            check
+                                                                           <char>
+1:                                      Processed linelist: records with age == 0
+2:                                   Processed linelist: records with 0 < age < 1
+3:                                                Processed linelist: minimum age
+4:                                                Processed linelist: age missing
+5: Raw linelist: age strings indicating months/<1 (e.g. 'mo', 'month', '<1', '0')
+6:                        Processed outcome values not already lower-case/trimmed
+7:                     Skill age_group cut (breaks -1,4,14,64,200) includes age 0
+8:                             Skill age_fine cut (breaks 0,2,...) includes age 0
+9:                       Patched vs unpatched severity outputs (all primary CSVs)
+                                                                        result
+                                                                        <char>
+1:                                                                           0
+2:                                                                           0
+3:                                                                           1
+4:                                                                        2912
+5:                                                                           0
+6:                                                                           0
+7:                                                                         yes
+8: NO - latent bug (age 0 would fall outside fine bands); patched copy uses -1
+9:                                              identical (0 records affected)

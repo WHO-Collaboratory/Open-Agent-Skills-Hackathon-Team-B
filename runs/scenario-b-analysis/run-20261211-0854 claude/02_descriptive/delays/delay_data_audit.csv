@@ -1,0 +1,9 @@
+interval,cohort,n_records,n_missing_either_date,pct_missing,n_negative,pct_negative,n_zero
+onset_to_reporting,confirmed,8642,934,10.807683406618839,0,0.0,151
+onset_to_reporting,confirmed+suspected,10570,1134,10.728476821192054,0,0.0,182
+onset_to_admission,confirmed,8642,7471,86.44989585744041,0,0.0,28
+onset_to_admission,confirmed+suspected,10570,9260,87.60643330179754,0,0.0,32
+onset_to_test,confirmed,8642,465,5.380698912288822,0,0.0,71
+onset_to_test,confirmed+suspected,10570,2393,22.639545884578997,0,0.0,71
+reporting_to_test,confirmed,8642,495,5.727840777597779,0,0.0,3093
+reporting_to_test,confirmed+suspected,10570,2423,22.92336802270577,0,0.0,3093

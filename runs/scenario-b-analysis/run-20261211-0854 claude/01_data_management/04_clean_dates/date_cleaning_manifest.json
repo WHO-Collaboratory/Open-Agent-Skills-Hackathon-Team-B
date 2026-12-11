@@ -1,0 +1,261 @@
+{
+  "policy": "clean_into_labeled_columns",
+  "clean_suffix": "__clean",
+  "allow_imputation": false,
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "workbook_sha256_before": "648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a",
+  "workbook_sha256_after": "648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a",
+  "workbook_unchanged": true,
+  "plan_sha256": "ecaa7e83536e7e6fa56e34eddb1464e2fda8e32e188c927d0fcc5ffca6820ecc",
+  "date_rules_sha256": "9caaf320166986f6c12a37227f9eb117ffaa59a74d42af70b57c22fc725c128e",
+  "total_cells_changed": 1547,
+  "total_unresolved_items": 0,
+  "changes_by_action": {
+    "swap_columns": 920,
+    "clear_heap_conflict": 604,
+    "clear_order_conflict": 23
+  },
+  "changes_by_rule": {
+    "CLN_SWAP_LL_ONSET_REPORTING": 904,
+    "CLN_HEAP_LL_REPORTING": 604,
+    "CLN_SWAP_LL_ONSET_OUTCOME": 14,
+    "CLN_RES_ORD_LL": 23,
+    "CLN_SWAP_LL_ONSET_ADMISSION": 2
+  },
+  "sheets": {
+    "alerts": {
+      "n_rows": 1740,
+      "date_columns": [
+        "date"
+      ],
+      "clean_columns": [
+        "date__clean"
+      ],
+      "output_csv": "cleaned_dates_alerts.csv",
+      "before": {
+        "format_counts": {
+          "excel_date": 1740
+        },
+        "out_of_range_cells": 0,
+        "order_violations": {},
+        "total_order_violations": 0
+      },
+      "after": {
+        "out_of_range_cells": 0,
+        "order_violations": {},
+        "total_order_violations": 0
+      },
+      "n_format_standardizations": 0,
+      "clean_status_breakdown": {
+        "clean_unchanged": 1740
+      }
+    },
+    "contacts": {
+      "n_rows": 6354,
+      "date_columns": [
+        "date_first_contact",
+        "date_last_contact",
+        "date_vaccination"
+      ],
+      "clean_columns": [
+        "date_first_contact__clean",
+        "date_last_contact__clean",
+        "date_vaccination__clean"
+      ],
+      "output_csv": "cleaned_dates_contacts.csv",
+      "before": {
+        "format_counts": {
+          "excel_date": 13603,
+          "blank": 5459
+        },
+        "out_of_range_cells": 0,
+        "order_violations": {
+          "ORD_CT_FIRST_CONTACT_LAST_CONTACT": 0
+        },
+        "total_order_violations": 0
+      },
+      "after": {
+        "out_of_range_cells": 0,
+        "order_violations": {
+          "ORD_CT_FIRST_CONTACT_LAST_CONTACT": 0
+        },
+        "total_order_violations": 0
+      },
+      "n_format_standardizations": 0,
+      "clean_status_breakdown": {
+        "clean_unchanged": 6354
+      }
+    },
+    "linelist": {
+      "n_rows": 52957,
+      "date_columns": [
+        "date_onset",
+        "date_reporting",
+        "date_test",
+        "date_admission",
+        "date_outcome",
+        "date_first_contact",
+        "date_last_contact",
+        "date_vaccination"
+      ],
+      "clean_columns": [
+        "date_onset__clean",
+        "date_reporting__clean",
+        "date_test__clean",
+        "date_admission__clean",
+        "date_outcome__clean",
+        "date_first_contact__clean",
+        "date_last_contact__clean",
+        "date_vaccination__clean"
+      ],
+      "output_csv": "cleaned_dates_linelist.csv",
+      "before": {
+        "format_counts": {
+          "text_iso": 196781,
+          "blank": 218549,
+          "excel_date": 8326
+        },
+        "out_of_range_cells": 0,
+        "order_violations": {
+          "ORD_LL_ONSET_REPORTING": 468,
+          "ORD_LL_ONSET_TEST": 7,
+          "ORD_LL_REPORTING_TEST": 595,
+          "ORD_LL_ONSET_ADMISSION": 15,
+          "ORD_LL_ONSET_OUTCOME": 96,
+          "ORD_LL_ADMISSION_OUTCOME": 0,
+          "ORD_LL_FIRST_CONTACT_LAST_CONTACT": 0,
+          "ORD_LL_FIRST_CONTACT_ONSET": 0
+        },
+        "total_order_violations": 1181
+      },
+      "after": {
+        "out_of_range_cells": 0,
+        "order_violations": {
+          "ORD_LL_ONSET_REPORTING": 0,
+          "ORD_LL_ONSET_TEST": 0,
+          "ORD_LL_REPORTING_TEST": 0,
+          "ORD_LL_ONSET_ADMISSION": 0,
+          "ORD_LL_ONSET_OUTCOME": 0,
+          "ORD_LL_ADMISSION_OUTCOME": 0,
+          "ORD_LL_FIRST_CONTACT_LAST_CONTACT": 0,
+          "ORD_LL_FIRST_CONTACT_ONSET": 0
+        },
+        "total_order_violations": 0
+      },
+      "n_format_standardizations": 0,
+      "clean_status_breakdown": {
+        "clean_unchanged": 50846,
+        "cleaned_valid": 1051,
+        "cleaned_with_caveat": 1060
+      }
+    },
+    "serosurvey": {
+      "n_rows": 542,
+      "date_columns": [
+        "date_sampled"
+      ],
+      "clean_columns": [
+        "date_sampled__clean"
+      ],
+      "output_csv": "cleaned_dates_serosurvey.csv",
+      "before": {
+        "format_counts": {
+          "excel_date": 542
+        },
+        "out_of_range_cells": 0,
+        "order_violations": {},
+        "total_order_violations": 0
+      },
+      "after": {
+        "out_of_range_cells": 0,
+        "order_violations": {},
+        "total_order_violations": 0
+      },
+      "n_format_standardizations": 0,
+      "clean_status_breakdown": {
+        "clean_unchanged": 542
+      }
+    },
+    "vaccinations": {
+      "n_rows": 1080,
+      "date_columns": [
+        "date"
+      ],
+      "clean_columns": [
+        "date__clean"
+      ],
+      "output_csv": "cleaned_dates_vaccinations.csv",
+      "before": {
+        "format_counts": {
+          "excel_date": 1080
+        },
+        "out_of_range_cells": 0,
+        "order_violations": {},
+        "total_order_violations": 0
+      },
+      "after": {
+        "out_of_range_cells": 0,
+        "order_violations": {},
+        "total_order_violations": 0
+      },
+      "n_format_standardizations": 0,
+      "clean_status_breakdown": {
+        "clean_unchanged": 1080
+      }
+    }
+  },
+  "not_cleaned": [
+    {
+      "sheet": "linelist",
+      "columns": [
+        "date_onset",
+        "date_reporting",
+        "date_test",
+        "date_admission",
+        "date_outcome",
+        "date_first_contact",
+        "date_last_contact",
+        "date_vaccination"
+      ],
+      "issue": "Missing values (blanks)",
+      "reason": "Missing dates are never imputed; some may be recovered from duplicate copies of the same record in dq-data-clean; downstream analyses report completeness on <col>__clean."
+    },
+    {
+      "sheet": "linelist",
+      "columns": [
+        "date_reporting"
+      ],
+      "issue": "Non-conflicting rows on heap day 2026-04-16 (on_heap_day_unverified)",
+      "reason": "The spike may be a genuine catch-up of reporting; rows whose chronology holds are kept and caveated; sensitivity analyses may exclude that reporting day."
+    },
+    {
+      "sheet": "linelist",
+      "columns": [
+        "date_onset",
+        "date_reporting",
+        "date_test"
+      ],
+      "issue": "Long delays (DLY_* flags) and right-truncation near the cut-off",
+      "reason": "Long delays are possible and right-truncation is a property of the extract, not of single cells; handled by nowcasting downstream."
+    },
+    {
+      "sheet": "linelist",
+      "columns": [
+        "outcome",
+        "date_outcome",
+        "hospital",
+        "date_admission"
+      ],
+      "issue": "Paired field missing (DEP_* flags)",
+      "reason": "A missing partner value cannot be inferred; left blank and reported."
+    },
+    {
+      "sheet": "contacts",
+      "columns": [
+        "date_last_contact"
+      ],
+      "issue": "Blank last contact (459 rows)",
+      "reason": "Likely ongoing exposure or not yet recorded; never imputed."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+rule_id,family,dimension,sheet,columns,severity,status,n_flagged,n_checked,pct_flagged,notes,first_excel_rows
+FMT_ALERTS_DATE_UNPARSEABLE,format,D02,alerts,date,high,clean,0,1740,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_ALERTS_DATE_AMBIGUOUS,format,D02,alerts,date,high,clean,0,1740,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_ALERTS_DATE_NON_ISO,format,D02,alerts,date,medium,clean,0,1740,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_ALERTS_DATE_TEXT,format,D02,alerts,date,low,clean,0,1740,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_ALERTS_DATE,range,D03,alerts,date,high,clean,0,1740,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_ALERTS_DATE,completeness,D04,alerts,date,medium,clean,0,1740,0.0,"0 blank, 0 placeholder (allow_blank=false)",
+FMT_CONTACTS_DATE_FIRST_CONTACT_UNPARSEABLE,format,D02,contacts,date_first_contact,high,clean,0,6354,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_CONTACTS_DATE_FIRST_CONTACT_AMBIGUOUS,format,D02,contacts,date_first_contact,high,clean,0,6354,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_CONTACTS_DATE_FIRST_CONTACT_NON_ISO,format,D02,contacts,date_first_contact,medium,clean,0,6354,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_CONTACTS_DATE_FIRST_CONTACT_TEXT,format,D02,contacts,date_first_contact,low,clean,0,6354,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_CONTACTS_DATE_FIRST_CONTACT,range,D03,contacts,date_first_contact,high,clean,0,6354,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_CONTACTS_DATE_FIRST_CONTACT,completeness,D04,contacts,date_first_contact,medium,clean,0,6354,0.0,"0 blank, 0 placeholder (allow_blank=false)",
+FMT_CONTACTS_DATE_LAST_CONTACT_UNPARSEABLE,format,D02,contacts,date_last_contact,high,clean,0,6354,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_CONTACTS_DATE_LAST_CONTACT_AMBIGUOUS,format,D02,contacts,date_last_contact,high,clean,0,6354,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_CONTACTS_DATE_LAST_CONTACT_NON_ISO,format,D02,contacts,date_last_contact,medium,clean,0,6354,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_CONTACTS_DATE_LAST_CONTACT_TEXT,format,D02,contacts,date_last_contact,low,clean,0,6354,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_CONTACTS_DATE_LAST_CONTACT,range,D03,contacts,date_last_contact,high,clean,0,6354,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_CONTACTS_DATE_LAST_CONTACT,completeness,D04,contacts,date_last_contact,low,flagged,459,6354,7.22,"459 blank, 0 placeholder (allow_blank=true)",3;16;56;57;58;90;91;102;103;110;112;113;118;130;159
+FMT_CONTACTS_DATE_VACCINATION_UNPARSEABLE,format,D02,contacts,date_vaccination,high,clean,0,6354,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_CONTACTS_DATE_VACCINATION_AMBIGUOUS,format,D02,contacts,date_vaccination,high,clean,0,6354,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_CONTACTS_DATE_VACCINATION_NON_ISO,format,D02,contacts,date_vaccination,medium,clean,0,6354,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_CONTACTS_DATE_VACCINATION_TEXT,format,D02,contacts,date_vaccination,low,clean,0,6354,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_CONTACTS_DATE_VACCINATION,range,D03,contacts,date_vaccination,high,clean,0,6354,0.0,Allowed range 2026-03-24 to 2026-04-28,
+MIS_CONTACTS_DATE_VACCINATION,completeness,D04,contacts,date_vaccination,low,flagged,5000,6354,78.69,"5000 blank, 0 placeholder (allow_blank=true)",2;4;7;8;9;11;12;13;14;15;16;17;18;19;21
+DEP_CT_DATE_FIRST_CONTACT_DATE_LAST_CONTACT,dependent_completeness,D05,contacts,date_first_contact;date_last_contact,low,flagged,459,6354,7.22,A contact period needs its end,3;16;56;57;58;90;91;102;103;110;112;113;118;130;159
+ORD_CT_FIRST_CONTACT_LAST_CONTACT,order,D07,contacts,date_first_contact;date_last_contact,high,clean,0,6354,0.0,date_last_contact must not precede date_first_contact,
+DLY_CT_FIRST_CONTACT_LAST_CONTACT_30,delay_plausibility,D09,contacts,date_first_contact;date_last_contact,low,clean,0,6354,0.0,"Delay from date_first_contact to date_last_contact exceeds 30 days | valid delay median 6, p90 9, p99 12, max 17 days",
+HEP_CT_FIRST_CONTACT,heaping,D09,contacts,date_first_contact,medium,clean,0,6354,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=75)",
+HEP_CT_LAST_CONTACT,heaping,D09,contacts,date_last_contact,medium,clean,0,6354,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=75)",
+FMT_LINELIST_DATE_ONSET_UNPARSEABLE,format,D02,linelist,date_onset,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_ONSET_AMBIGUOUS,format,D02,linelist,date_onset,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_ONSET_NON_ISO,format,D02,linelist,date_onset,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_ONSET,range,D03,linelist,date_onset,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_ONSET,completeness,D04,linelist,date_onset,medium,flagged,2829,52957,5.34,"2829 blank, 0 placeholder (allow_blank=false)",26;73;116;119;121;124;141;183;204;226;234;256;305;309;342
+FMT_LINELIST_DATE_REPORTING_UNPARSEABLE,format,D02,linelist,date_reporting,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_REPORTING_AMBIGUOUS,format,D02,linelist,date_reporting,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_REPORTING_NON_ISO,format,D02,linelist,date_reporting,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_REPORTING,range,D03,linelist,date_reporting,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_REPORTING,completeness,D04,linelist,date_reporting,medium,flagged,3009,52957,5.68,"3009 blank, 0 placeholder (allow_blank=false)",4;16;34;49;51;52;82;108;203;209;242;261;278;285;289
+FMT_LINELIST_DATE_TEST_UNPARSEABLE,format,D02,linelist,date_test,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_TEST_AMBIGUOUS,format,D02,linelist,date_test,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_TEST_NON_ISO,format,D02,linelist,date_test,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_TEST,range,D03,linelist,date_test,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_TEST,completeness,D04,linelist,date_test,low,flagged,1972,52957,3.72,"1972 blank, 0 placeholder (allow_blank=true)",744;1304;1359;1748;2706;2813;2824;2900;2917;3033;3122;3217;3285;3328;3380
+FMT_LINELIST_DATE_ADMISSION_UNPARSEABLE,format,D02,linelist,date_admission,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_ADMISSION_AMBIGUOUS,format,D02,linelist,date_admission,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_ADMISSION_NON_ISO,format,D02,linelist,date_admission,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_ADMISSION,range,D03,linelist,date_admission,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_ADMISSION,completeness,D04,linelist,date_admission,low,flagged,50848,52957,96.02,"50848 blank, 0 placeholder (allow_blank=true)",2;3;4;5;6;7;8;9;10;11;12;13;14;15;16
+FMT_LINELIST_DATE_OUTCOME_UNPARSEABLE,format,D02,linelist,date_outcome,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_OUTCOME_AMBIGUOUS,format,D02,linelist,date_outcome,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_OUTCOME_NON_ISO,format,D02,linelist,date_outcome,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_OUTCOME,range,D03,linelist,date_outcome,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_OUTCOME,completeness,D04,linelist,date_outcome,low,flagged,11193,52957,21.14,"11193 blank, 0 placeholder (allow_blank=true)",10;53;65;80;86;102;121;153;224;229;255;269;279;284;288
+FMT_LINELIST_DATE_FIRST_CONTACT_UNPARSEABLE,format,D02,linelist,date_first_contact,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_FIRST_CONTACT_AMBIGUOUS,format,D02,linelist,date_first_contact,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_FIRST_CONTACT_NON_ISO,format,D02,linelist,date_first_contact,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_FIRST_CONTACT,range,D03,linelist,date_first_contact,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_FIRST_CONTACT,completeness,D04,linelist,date_first_contact,low,flagged,52039,52957,98.27,"52039 blank, 0 placeholder (allow_blank=true)",2;3;4;5;6;7;8;9;10;11;12;13;14;15;16
+FMT_LINELIST_DATE_LAST_CONTACT_UNPARSEABLE,format,D02,linelist,date_last_contact,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_LAST_CONTACT_AMBIGUOUS,format,D02,linelist,date_last_contact,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_LAST_CONTACT_NON_ISO,format,D02,linelist,date_last_contact,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+RNG_LINELIST_DATE_LAST_CONTACT,range,D03,linelist,date_last_contact,high,clean,0,52957,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_LINELIST_DATE_LAST_CONTACT,completeness,D04,linelist,date_last_contact,low,flagged,52028,52957,98.25,"52028 blank, 0 placeholder (allow_blank=true)",2;3;4;5;6;7;8;9;10;11;12;13;14;15;16
+FMT_LINELIST_DATE_VACCINATION_UNPARSEABLE,format,D02,linelist,date_vaccination,high,clean,0,52957,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_LINELIST_DATE_VACCINATION_AMBIGUOUS,format,D02,linelist,date_vaccination,high,clean,0,52957,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_LINELIST_DATE_VACCINATION_NON_ISO,format,D02,linelist,date_vaccination,medium,clean,0,52957,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_LINELIST_DATE_VACCINATION_TEXT,format,D02,linelist,date_vaccination,low,clean,0,52957,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_LINELIST_DATE_VACCINATION,range,D03,linelist,date_vaccination,high,clean,0,52957,0.0,Allowed range 2026-03-24 to 2026-04-28,
+MIS_LINELIST_DATE_VACCINATION,completeness,D04,linelist,date_vaccination,low,flagged,44631,52957,84.28,"44631 blank, 0 placeholder (allow_blank=true)",2;3;4;5;6;7;8;9;10;11;12;13;14;15;16
+DEP_LL_OUTCOME_DATE_OUTCOME,dependent_completeness,D05,linelist,outcome;date_outcome,medium,flagged,2241,52957,4.23,An outcome (death or recovery) needs its date,10;53;65;80;86;102;121;153;224;255;269;279;284;288;295
+DEP_LL_DATE_OUTCOME_OUTCOME,dependent_completeness,D05,linelist,date_outcome;outcome,medium,flagged,2262,52957,4.27,An outcome date needs the outcome it dates,6;15;124;133;135;199;223;238;308;363;373;399;413;425;431
+DEP_LL_HOSPITAL_DATE_ADMISSION,dependent_completeness,D05,linelist,hospital;date_admission,medium,flagged,129,52957,0.24,A hospital needs its admission date,13;23;104;308;449;514;559;771;920;1115;1146;1236;1668;1772;1817
+DEP_LL_DATE_ADMISSION_HOSPITAL,dependent_completeness,D05,linelist,date_admission;hospital,medium,clean,0,52957,0.0,An admission date needs the hospital,
+DEP_LL_DATE_FIRST_CONTACT_DATE_LAST_CONTACT,dependent_completeness,D05,linelist,date_first_contact;date_last_contact,low,flagged,49,52957,0.09,A contact period needs its end,256;322;416;767;786;1545;1806;2490;2677;2793;3124;3354;3434;4583;4691
+DEP_LL_DATE_VACCINATION_VACCINATION_STATUS,dependent_completeness,D05,linelist,date_vaccination;vaccination_status,medium,clean,0,52957,0.0,A vaccination date needs the vaccination status,
+ORD_LL_ONSET_REPORTING,order,D07,linelist,date_onset;date_reporting,high,flagged,468,52957,0.88,"date_reporting must not precede date_onset | days out of order: median -5, range -20 to -1",53;88;146;150;436;481;723;894;992;1233;1245;1467;1489;1582;1704
+ORD_LL_ONSET_TEST,order,D07,linelist,date_onset;date_test,high,flagged,7,52957,0.01,"date_test must not precede date_onset | days out of order: median -6, range -9 to -3",992;1245;14616;14793;14908;14926;46782
+ORD_LL_REPORTING_TEST,order,D07,linelist,date_reporting;date_test,high,flagged,595,52957,1.12,"date_test must not precede date_reporting | days out of order: median -6, range -9 to -2",107;234;296;353;385;390;411;416;426;448;469;477;497;502;519
+ORD_LL_ONSET_ADMISSION,order,D07,linelist,date_onset;date_admission,high,flagged,15,52957,0.03,"date_admission must not precede date_onset | days out of order: median -3, range -11 to -1",53;1704;1856;3361;5913;6096;7672;9201;13950;24165;24761;27979;34078;41609;44774
+ORD_LL_ONSET_OUTCOME,order,D07,linelist,date_onset;date_outcome,high,flagged,96,52957,0.18,"date_outcome must not precede date_onset | days out of order: median -4, range -16 to -1",146;481;589;1704;1856;1934;3186;3205;3275;4392;4439;5699;10091;10542;11528
+ORD_LL_ADMISSION_OUTCOME,order,D07,linelist,date_admission;date_outcome,high,clean,0,52957,0.0,date_outcome must not precede date_admission,
+ORD_LL_FIRST_CONTACT_LAST_CONTACT,order,D07,linelist,date_first_contact;date_last_contact,high,clean,0,52957,0.0,date_last_contact must not precede date_first_contact,
+ORD_LL_FIRST_CONTACT_ONSET,order,D07,linelist,date_first_contact;date_onset,high,clean,0,52957,0.0,date_onset must not precede date_first_contact,
+DLY_LL_ONSET_REPORTING_30,delay_plausibility,D09,linelist,date_onset;date_reporting,medium,flagged,5,52957,0.01,"Delay from date_onset to date_reporting exceeds 30 days | valid delay median 4, p90 10, p99 17, max 41 days",20299;28165;34158;51598;51710
+DLY_LL_ONSET_TEST_30,delay_plausibility,D09,linelist,date_onset;date_test,medium,flagged,8,52957,0.02,"Delay from date_onset to date_test exceeds 30 days | valid delay median 5, p90 11, p99 18, max 41 days",20299;20374;23782;28165;34158;51598;51710;51770
+DLY_LL_ONSET_ADMISSION_30,delay_plausibility,D09,linelist,date_onset;date_admission,medium,clean,0,52957,0.0,"Delay from date_onset to date_admission exceeds 30 days | valid delay median 2, p90 4, p99 5, max 6 days",
+DLY_LL_ONSET_OUTCOME_60,delay_plausibility,D09,linelist,date_onset;date_outcome,low,clean,0,52957,0.0,"Delay from date_onset to date_outcome exceeds 60 days | valid delay median 8, p90 16, p99 25, max 49 days",
+DLY_LL_ADMISSION_OUTCOME_60,delay_plausibility,D09,linelist,date_admission;date_outcome,low,clean,0,52957,0.0,"Delay from date_admission to date_outcome exceeds 60 days | valid delay median 5, p90 13, p99 20, max 37 days",
+DLY_LL_FIRST_CONTACT_LAST_CONTACT_30,delay_plausibility,D09,linelist,date_first_contact;date_last_contact,low,clean,0,52957,0.0,"Delay from date_first_contact to date_last_contact exceeds 30 days | valid delay median 6, p90 9, p99 11, max 13 days",
+DLY_LL_LAST_CONTACT_ONSET_14,delay_plausibility,D09,linelist,date_last_contact;date_onset,medium,clean,0,52957,0.0,"Delay from date_last_contact to date_onset exceeds 14 days | valid delay median 1, p90 3, p99 6, max 14 days",
+DLY_LL_ONSET_REPORTING_14,delay_timeliness_truncation,D10,linelist,date_onset;date_reporting,low,flagged,1181,52957,2.23,"Delay from date_onset to date_reporting exceeds 14 days | valid delay median 4, p90 10, p99 17, max 41 days",38;50;80;107;115;125;197;222;264;286;296;353;362;385;390
+DLY_LL_REPORTING_TEST_7,delay_timeliness_truncation,D10,linelist,date_reporting;date_test,low,flagged,150,52957,0.28,"Delay from date_reporting to date_test exceeds 7 days | valid delay median 1, p90 2, p99 2, max 22 days",53;436;481;1728;1856;2037;3005;3275;3742;4208;4439;5699;10091;10542;11528
+HEP_LL_ONSET,heaping,D09,linelist,date_onset,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=250)",
+HEP_LL_REPORTING,heaping,D09,linelist,date_reporting,medium,flagged,1647,52957,3.11,"1 heap day(s) detected: 2026-04-16 (n=1647, med=1081.5, 1.523x)",107;222;234;286;296;353;385;390;411;416;426;448;469;477;497
+HEP_LL_TEST,heaping,D09,linelist,date_test,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=250)",
+HEP_LL_OUTCOME,heaping,D09,linelist,date_outcome,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=250)",
+HEP_LL_ADMISSION,heaping,D09,linelist,date_admission,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=25)",
+HEP_LL_FIRST_CONTACT,heaping,D09,linelist,date_first_contact,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=10)",
+HEP_LL_LAST_CONTACT,heaping,D09,linelist,date_last_contact,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=10)",
+HEP_LL_VACCINATION,heaping,D09,linelist,date_vaccination,medium,clean,0,52957,0.0,"No heap days detected (window=±7d, ratio>=1.5x, excess>=60)",
+FMT_SEROSURVEY_DATE_SAMPLED_UNPARSEABLE,format,D02,serosurvey,date_sampled,high,clean,0,542,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_SEROSURVEY_DATE_SAMPLED_AMBIGUOUS,format,D02,serosurvey,date_sampled,high,clean,0,542,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_SEROSURVEY_DATE_SAMPLED_NON_ISO,format,D02,serosurvey,date_sampled,medium,clean,0,542,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_SEROSURVEY_DATE_SAMPLED_TEXT,format,D02,serosurvey,date_sampled,low,clean,0,542,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_SEROSURVEY_DATE_SAMPLED,range,D03,serosurvey,date_sampled,high,clean,0,542,0.0,Allowed range 2026-03-01 to 2026-04-28,
+MIS_SEROSURVEY_DATE_SAMPLED,completeness,D04,serosurvey,date_sampled,medium,clean,0,542,0.0,"0 blank, 0 placeholder (allow_blank=false)",
+DEP_SS_RESULT_DATE_SAMPLED,dependent_completeness,D05,serosurvey,result;date_sampled,medium,clean,0,542,0.0,A serology result needs its sampling date,
+FMT_VACCINATIONS_DATE_UNPARSEABLE,format,D02,vaccinations,date,high,clean,0,1080,0.0,Non-blank cell cannot be parsed as a valid calendar date,
+FMT_VACCINATIONS_DATE_AMBIGUOUS,format,D02,vaccinations,date,high,clean,0,1080,0.0,Numeric date string is ambiguous between DD/MM/YYYY and MM/DD/YYYY (not guessed),
+FMT_VACCINATIONS_DATE_NON_ISO,format,D02,vaccinations,date,medium,clean,0,1080,0.0,Date written in a non-ISO text format (e.g. slash or month-name format),
+FMT_VACCINATIONS_DATE_TEXT,format,D02,vaccinations,date,low,clean,0,1080,0.0,Valid ISO date stored as text rather than native Excel date,
+RNG_VACCINATIONS_DATE,range,D03,vaccinations,date,high,clean,0,1080,0.0,Allowed range 2026-03-24 to 2026-04-28,
+MIS_VACCINATIONS_DATE,completeness,D04,vaccinations,date,medium,clean,0,1080,0.0,"0 blank, 0 placeholder (allow_blank=false)",

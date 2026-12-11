@@ -1,0 +1,5 @@
+case_type,N,bed_capacity
+Confirmed case,585,840
+Suspected case,124,840
+Not a case,103,840
+Total (lower bound),812,840

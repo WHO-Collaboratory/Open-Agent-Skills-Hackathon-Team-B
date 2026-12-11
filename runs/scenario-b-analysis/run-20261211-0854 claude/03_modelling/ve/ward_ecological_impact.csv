@@ -1,0 +1,2 @@
+model,ward_weeks,ward_weeks_cov_gt10pct,ratio_per_10pp_coverage,lo95,hi95,interpretation
+"Ward-week growth: log E[cases_t] = log(cases_t-1) + b*coverage(14d-lagged, mid-week) + cumulative attack rate + week FE (quasi-Poisson)",53,0,0.444,0.124,1.594,Ratio <1 = slower week-on-week growth per +10 percentage points protected coverage; ecological and confounded by targeting (wards chosen because they had cases)

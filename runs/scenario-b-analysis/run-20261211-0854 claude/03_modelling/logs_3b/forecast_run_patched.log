@@ -1,0 +1,54 @@
+======================================================================
+SECTION 1: FORMAT-AGNOSTIC DATA DISCOVERY & STAGED DEDUPLICATION
+======================================================================
+Data source: data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx
+  [linelist    ] <- outbreak_data_processed_2026-04-29.xlsx::linelist [xlsx, 52957 rows x 18 cols]
+  [alerts      ] <- outbreak_data_processed_2026-04-29.xlsx::alerts [xlsx, 1740 rows x 6 cols]
+  [population  ] <- outbreak_data_processed_2026-04-29.xlsx::population [xlsx, 120 rows x 3 cols]
+  [vaccinations] <- outbreak_data_processed_2026-04-29.xlsx::vaccinations [xlsx, 1080 rows x 4 cols]
+  [contacts    ] <- outbreak_data_processed_2026-04-29.xlsx::contacts [xlsx, 6354 rows x 11 cols]
+  [serosurvey  ] <- outbreak_data_processed_2026-04-29.xlsx::serosurvey [xlsx, 542 rows x 9 cols]
+  [facilities  ] <- outbreak_data_processed_2026-04-29.xlsx::facilities [xlsx, 30 rows x 6 cols]
+  [mobility    ] <- outbreak_data_processed_2026-04-29.xlsx::mobility [xlsx, 900 rows x 3 cols]
+Capability Profile: Tier 2: Modular Spatial-Age SEIRV (30 regions x 4 ages) (scope=auto, regions=30, ages=4, vacc=TRUE, mob=TRUE)
+Input: data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx | Cut-off: 2026-04-28 | Horizon: 28 d
+Raw rows: 52957 | Merged: 1285 | Deduplicated: 51672 (Confirmed=8640, Suspected=1928, Not=41104, Deaths=120 [116 conf])
+Detected index ward: Dabel (first onset 2026-03-06, seed day idx=3) | Referral: Ilvelko Hospital (242/840 beds)
+
+======================================================================
+SECTION 2: EMPIRICAL EPIDEMIOLOGICAL PARAMETER ESTIMATION
+======================================================================
+Serial interval (un-truncated, n=184): mean=2.90 d (SD=1.73 d)
+
+======================================================================
+SECTION 3: SPATIAL-AGE SEIRV MODEL & BAYESIAN POSTERIOR SAMPLING
+======================================================================
+MAP converged (code=0): beta=0.5590, alpha=0.559, rho=0.402, VE=0.346, I0=11.84, disp=156.3
+SNIS Kish ESS = 214.4 / 5000
+MCMC acceptance = 31.3% | thinned ESS ~ 164.8
+
+======================================================================
+SECTION 4: FORWARD PROJECTIONS & CLINICAL BURDEN CONVOLUTIONS
+======================================================================
+Calibration: cutoff onset pred=1942 vs obs=1919 | cum deaths pred=141 vs blank-adj obs=128
+
+======================================================================
+
+======================================================================
+SECTION 5: HINDCASTS, PROBABILISTIC SCORING & NAIVE BASELINE BENCHMARKS
+======================================================================
+Hindcast 14d: SEIRV WIS=31.1 (relWIS vs Persist=0.05, LogLin=0.09, RawOnset=0.12), MAPE=4.2%, 95%PI=100% | Spatial Spearman=0.956, Ward MAE=75.7 vs Naive Uniform=154.9 (skill=51.1%)
+
+======================================================================
+SECTION 6: EXPORTING CSV TABLES, METADATA & 4 FIGURES
+======================================================================
+Rt cross-check at cut-off (2026-04-28): SEIRV NGM=1.36 | EpiNow2=NA [off] | Cori 7d=1.36 [EpiEstim::estimate_R (native)]
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+ALL DONE! Outputs saved to runs/scenario-b-analysis/run-20261211-0854/03_modelling/forecast (runtime 156.3s).

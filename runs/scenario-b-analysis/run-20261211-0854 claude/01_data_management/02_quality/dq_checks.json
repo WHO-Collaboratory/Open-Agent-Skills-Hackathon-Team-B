@@ -1,0 +1,5072 @@
+{
+ "context": {
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "briefing": "README.md",
+  "study_start": "2026-03-06",
+  "data_end": "2026-04-28"
+ },
+ "columns": [
+  {
+   "sheet": "linelist",
+   "column": "id",
+   "kind": "id"
+  },
+  {
+   "sheet": "linelist",
+   "column": "case_name",
+   "kind": "name"
+  },
+  {
+   "sheet": "linelist",
+   "column": "case_type",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "sex",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "age",
+   "kind": "number"
+  },
+  {
+   "sheet": "linelist",
+   "column": "health_zone",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_onset",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_reporting",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_test",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_admission",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "hospital",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "outcome",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_outcome",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_first_contact",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_last_contact",
+   "kind": "date"
+  },
+  {
+   "sheet": "linelist",
+   "column": "vaccination_status",
+   "kind": "category"
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_vaccination",
+   "kind": "date"
+  },
+  {
+   "sheet": "contacts",
+   "column": "from",
+   "kind": "name"
+  },
+  {
+   "sheet": "contacts",
+   "column": "health_zone",
+   "kind": "category"
+  },
+  {
+   "sheet": "contacts",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "contacts",
+   "column": "to",
+   "kind": "name"
+  },
+  {
+   "sheet": "contacts",
+   "column": "contact_age",
+   "kind": "number"
+  },
+  {
+   "sheet": "contacts",
+   "column": "contact_sex",
+   "kind": "category"
+  },
+  {
+   "sheet": "contacts",
+   "column": "date_first_contact",
+   "kind": "date"
+  },
+  {
+   "sheet": "contacts",
+   "column": "date_last_contact",
+   "kind": "date"
+  },
+  {
+   "sheet": "contacts",
+   "column": "was_case",
+   "kind": "flag"
+  },
+  {
+   "sheet": "contacts",
+   "column": "status",
+   "kind": "category"
+  },
+  {
+   "sheet": "contacts",
+   "column": "date_vaccination",
+   "kind": "date"
+  },
+  {
+   "sheet": "vaccinations",
+   "column": "date",
+   "kind": "date"
+  },
+  {
+   "sheet": "vaccinations",
+   "column": "health_zone",
+   "kind": "category"
+  },
+  {
+   "sheet": "vaccinations",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "vaccinations",
+   "column": "doses",
+   "kind": "count"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "participant_id",
+   "kind": "id"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "contact_name",
+   "kind": "name"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "named_by",
+   "kind": "name"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "health_zone",
+   "kind": "category"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "date_sampled",
+   "kind": "date"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "age",
+   "kind": "number"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "sex",
+   "kind": "category"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "result",
+   "kind": "category"
+  },
+  {
+   "sheet": "alerts",
+   "column": "date",
+   "kind": "date"
+  },
+  {
+   "sheet": "alerts",
+   "column": "health_zone",
+   "kind": "category"
+  },
+  {
+   "sheet": "alerts",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "alerts",
+   "column": "alerts",
+   "kind": "count"
+  },
+  {
+   "sheet": "alerts",
+   "column": "investigated",
+   "kind": "count"
+  },
+  {
+   "sheet": "alerts",
+   "column": "validated",
+   "kind": "count"
+  },
+  {
+   "sheet": "facilities",
+   "column": "hospital",
+   "kind": "category"
+  },
+  {
+   "sheet": "facilities",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "facilities",
+   "column": "type",
+   "kind": "category"
+  },
+  {
+   "sheet": "facilities",
+   "column": "beds",
+   "kind": "count"
+  },
+  {
+   "sheet": "facilities",
+   "column": "longitude",
+   "kind": "coordinate"
+  },
+  {
+   "sheet": "facilities",
+   "column": "latitude",
+   "kind": "coordinate"
+  },
+  {
+   "sheet": "population",
+   "column": "ward",
+   "kind": "category"
+  },
+  {
+   "sheet": "population",
+   "column": "age_group",
+   "kind": "category"
+  },
+  {
+   "sheet": "population",
+   "column": "population",
+   "kind": "count"
+  },
+  {
+   "sheet": "mobility",
+   "column": "origin",
+   "kind": "category"
+  },
+  {
+   "sheet": "mobility",
+   "column": "destination",
+   "kind": "category"
+  },
+  {
+   "sheet": "mobility",
+   "column": "share_of_contacts",
+   "kind": "share"
+  }
+ ],
+ "checks": [
+  {
+   "id": "C001",
+   "dimension": "D01",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "linelist",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C002",
+   "dimension": "D01",
+   "sheet": "contacts",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "contacts",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C003",
+   "dimension": "D01",
+   "sheet": "vaccinations",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "vaccinations",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C004",
+   "dimension": "D01",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "serosurvey",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C005",
+   "dimension": "D01",
+   "sheet": "alerts",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "alerts",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C006",
+   "dimension": "D01",
+   "sheet": "facilities",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "facilities",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C007",
+   "dimension": "D01",
+   "sheet": "population",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "population",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C008",
+   "dimension": "D01",
+   "sheet": "mobility",
+   "columns": [],
+   "rule": "Sheet has the columns the data dictionary lists, and no column mixes cell kinds",
+   "severity": "medium",
+   "helper": "dq_structure",
+   "args": {
+    "wb": {
+     "wb": true
+    },
+    "sheet": "mobility",
+    "dict_cols": {
+     "dictionary_columns": true
+    }
+   }
+  },
+  {
+   "id": "C009",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Identifier written in one format (shape only, values never shown)",
+   "severity": "medium",
+   "helper": "dq_formats",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "id"
+   ]
+  },
+  {
+   "id": "C010",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "case_name"
+   ],
+   "rule": "Name written consistently: no extra spaces, not all lower/upper case (values never shown)",
+   "severity": "low",
+   "helper": "custom",
+   "args": {},
+   "function": "ll_case_name_format"
+  },
+  {
+   "id": "C011",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "case_type"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "case_type"
+    },
+    "synonyms": {
+     "Confirmed case": [
+      "confirmed",
+      "conf",
+      "conf.",
+      "lab confirmed",
+      "confirmed case"
+     ],
+     "Not a case": [
+      "not case",
+      "negative",
+      "discarded",
+      "ruled out"
+     ],
+     "Suspected case": [
+      "suspected",
+      "suspect",
+      "susp"
+     ]
+    }
+   },
+   "question": "Is 'discarded' the same as 'Not a case' (ruled out after a negative test)? 'negative' is taken as tested negative = Not a case per the briefing."
+  },
+  {
+   "id": "C012",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "sex"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "sex"
+    },
+    "synonyms": {
+     "female": [
+      "f",
+      "f.",
+      "woman",
+      "feminin",
+      "femme"
+     ],
+     "male": [
+      "m",
+      "m.",
+      "man",
+      "masculin",
+      "homme"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C013",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C014",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C015",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "hospital"
+    }
+   }
+  },
+  {
+   "id": "C016",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "outcome"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "outcome"
+    },
+    "synonyms": {
+     "recovered": [
+      "recov",
+      "recovered",
+      "discharged",
+      "alive"
+     ],
+     "died": [
+      "dead",
+      "deceased",
+      "death"
+     ]
+    }
+   },
+   "question": "Are 'discharged' and 'alive' the same as 'recovered'? The data dictionary describes date_outcome as date of death or recovery, so only two outcomes are expected."
+  },
+  {
+   "id": "C017",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "vaccination_status"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "vaccination_status"
+    }
+   }
+  },
+  {
+   "id": "C018",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "case_type"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "case_type"
+    }
+   }
+  },
+  {
+   "id": "C019",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "sex"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "sex"
+    }
+   }
+  },
+  {
+   "id": "C020",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C021",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C022",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "hospital"
+    }
+   }
+  },
+  {
+   "id": "C023",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "outcome"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "outcome"
+    }
+   }
+  },
+  {
+   "id": "C024",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [
+    "vaccination_status"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "vaccination_status"
+    }
+   }
+  },
+  {
+   "id": "C025",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "age"
+   ]
+  },
+  {
+   "id": "C026",
+   "dimension": "D02",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Date is a real calendar date (Excel date or ISO text)",
+   "severity": "high",
+   "helper": "dq_bad_date",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "date_onset",
+    "date_reporting",
+    "date_test",
+    "date_admission",
+    "date_outcome",
+    "date_first_contact",
+    "date_last_contact",
+    "date_vaccination"
+   ]
+  },
+  {
+   "id": "C027",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "from"
+   ],
+   "rule": "Name written consistently: no extra spaces, not all lower/upper case (values never shown)",
+   "severity": "low",
+   "helper": "custom",
+   "args": {},
+   "function": "contacts_from_format"
+  },
+  {
+   "id": "C028",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "to"
+   ],
+   "rule": "Name written consistently: no extra spaces, not all lower/upper case (values never shown)",
+   "severity": "low",
+   "helper": "custom",
+   "args": {},
+   "function": "contacts_to_format"
+  },
+  {
+   "id": "C029",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C030",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C031",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "contact_sex"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "contact_sex"
+    },
+    "synonyms": {
+     "female": [
+      "f",
+      "f.",
+      "woman",
+      "feminin",
+      "femme"
+     ],
+     "male": [
+      "m",
+      "m.",
+      "man",
+      "masculin",
+      "homme"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C032",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "status"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "status"
+    }
+   }
+  },
+  {
+   "id": "C033",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C034",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C035",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "contact_sex"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "contact_sex"
+    }
+   }
+  },
+  {
+   "id": "C036",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [
+    "status"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "status"
+    }
+   }
+  },
+  {
+   "id": "C037",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "contact_age"
+   ]
+  },
+  {
+   "id": "C038",
+   "dimension": "D02",
+   "sheet": "contacts",
+   "columns": [],
+   "rule": "Date is a real calendar date (Excel date or ISO text)",
+   "severity": "high",
+   "helper": "dq_bad_date",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "date_first_contact",
+    "date_last_contact",
+    "date_vaccination"
+   ]
+  },
+  {
+   "id": "C039",
+   "dimension": "D02",
+   "sheet": "vaccinations",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C040",
+   "dimension": "D02",
+   "sheet": "vaccinations",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C041",
+   "dimension": "D02",
+   "sheet": "vaccinations",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C042",
+   "dimension": "D02",
+   "sheet": "vaccinations",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C043",
+   "dimension": "D02",
+   "sheet": "vaccinations",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "doses"
+   ]
+  },
+  {
+   "id": "C044",
+   "dimension": "D02",
+   "sheet": "vaccinations",
+   "columns": [],
+   "rule": "Date is a real calendar date (Excel date or ISO text)",
+   "severity": "high",
+   "helper": "dq_bad_date",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "date"
+   ]
+  },
+  {
+   "id": "C045",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Identifier written in one format (shape only, values never shown)",
+   "severity": "medium",
+   "helper": "dq_formats",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "participant_id"
+   ]
+  },
+  {
+   "id": "C046",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "contact_name"
+   ],
+   "rule": "Name written consistently: no extra spaces, not all lower/upper case (values never shown)",
+   "severity": "low",
+   "helper": "custom",
+   "args": {},
+   "function": "sero_contact_name_format"
+  },
+  {
+   "id": "C047",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "named_by"
+   ],
+   "rule": "Name written consistently: no extra spaces, not all lower/upper case (values never shown)",
+   "severity": "low",
+   "helper": "custom",
+   "args": {},
+   "function": "sero_named_by_format"
+  },
+  {
+   "id": "C048",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C049",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C050",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "sex"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "sex"
+    },
+    "synonyms": {
+     "female": [
+      "f",
+      "f.",
+      "woman",
+      "feminin",
+      "femme"
+     ],
+     "male": [
+      "m",
+      "m.",
+      "man",
+      "masculin",
+      "homme"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C051",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "result"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "result"
+    }
+   }
+  },
+  {
+   "id": "C052",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C053",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C054",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "sex"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "sex"
+    }
+   }
+  },
+  {
+   "id": "C055",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [
+    "result"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "result"
+    }
+   }
+  },
+  {
+   "id": "C056",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "age"
+   ]
+  },
+  {
+   "id": "C057",
+   "dimension": "D02",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Date is a real calendar date (Excel date or ISO text)",
+   "severity": "high",
+   "helper": "dq_bad_date",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "date_sampled"
+   ]
+  },
+  {
+   "id": "C058",
+   "dimension": "D02",
+   "sheet": "alerts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C059",
+   "dimension": "D02",
+   "sheet": "alerts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C060",
+   "dimension": "D02",
+   "sheet": "alerts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    }
+   }
+  },
+  {
+   "id": "C061",
+   "dimension": "D02",
+   "sheet": "alerts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C062",
+   "dimension": "D02",
+   "sheet": "alerts",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "alerts",
+    "investigated",
+    "validated"
+   ]
+  },
+  {
+   "id": "C063",
+   "dimension": "D02",
+   "sheet": "alerts",
+   "columns": [],
+   "rule": "Date is a real calendar date (Excel date or ISO text)",
+   "severity": "high",
+   "helper": "dq_bad_date",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "date"
+   ]
+  },
+  {
+   "id": "C064",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "hospital"
+    }
+   }
+  },
+  {
+   "id": "C065",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C066",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [
+    "type"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "type"
+    }
+   }
+  },
+  {
+   "id": "C067",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "hospital"
+    }
+   }
+  },
+  {
+   "id": "C068",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C069",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [
+    "type"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "type"
+    }
+   }
+  },
+  {
+   "id": "C070",
+   "dimension": "D02",
+   "sheet": "facilities",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "beds",
+    "longitude",
+    "latitude"
+   ]
+  },
+  {
+   "id": "C071",
+   "dimension": "D02",
+   "sheet": "population",
+   "columns": [
+    "ward"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "high",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C072",
+   "dimension": "D02",
+   "sheet": "population",
+   "columns": [
+    "age_group"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "age_group"
+    }
+   }
+  },
+  {
+   "id": "C073",
+   "dimension": "D02",
+   "sheet": "population",
+   "columns": [
+    "ward"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "ward"
+    }
+   }
+  },
+  {
+   "id": "C074",
+   "dimension": "D02",
+   "sheet": "population",
+   "columns": [
+    "age_group"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "age_group"
+    }
+   }
+  },
+  {
+   "id": "C075",
+   "dimension": "D02",
+   "sheet": "population",
+   "columns": [],
+   "rule": "Numeric field holds only a number (no units or words)",
+   "severity": "high",
+   "helper": "dq_not_numeric",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "population"
+   ]
+  },
+  {
+   "id": "C076",
+   "dimension": "D02",
+   "sheet": "mobility",
+   "columns": [
+    "origin"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "origin"
+    }
+   }
+  },
+  {
+   "id": "C077",
+   "dimension": "D02",
+   "sheet": "mobility",
+   "columns": [
+    "destination"
+   ],
+   "rule": "One spelling per label (case, spaces, abbreviations, translations)",
+   "severity": "medium",
+   "helper": "dq_variants",
+   "args": {
+    "x": {
+     "col": "destination"
+    }
+   }
+  },
+  {
+   "id": "C078",
+   "dimension": "D02",
+   "sheet": "mobility",
+   "columns": [
+    "origin"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "origin"
+    }
+   }
+  },
+  {
+   "id": "C079",
+   "dimension": "D02",
+   "sheet": "mobility",
+   "columns": [
+    "destination"
+   ],
+   "rule": "No leading or trailing spaces",
+   "severity": "low",
+   "helper": "dq_whitespace",
+   "args": {
+    "x": {
+     "col": "destination"
+    }
+   }
+  },
+  {
+   "id": "C080",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "case_type"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "case_type"
+    },
+    "allowed": [
+     "Confirmed case",
+     "Not a case",
+     "Suspected case"
+    ],
+    "normalise": true,
+    "synonyms": {
+     "Confirmed case": [
+      "confirmed",
+      "conf",
+      "conf.",
+      "lab confirmed",
+      "confirmed case"
+     ],
+     "Not a case": [
+      "not case",
+      "negative",
+      "discarded",
+      "ruled out"
+     ],
+     "Suspected case": [
+      "suspected",
+      "suspect",
+      "susp"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C081",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "sex"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "sex"
+    },
+    "allowed": [
+     "female",
+     "male"
+    ],
+    "normalise": true,
+    "synonyms": {
+     "female": [
+      "f",
+      "f.",
+      "woman",
+      "feminin",
+      "femme"
+     ],
+     "male": [
+      "m",
+      "m.",
+      "man",
+      "masculin",
+      "homme"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C082",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "outcome"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "outcome"
+    },
+    "allowed": [
+     "recovered",
+     "died"
+    ],
+    "normalise": true,
+    "synonyms": {
+     "recovered": [
+      "recov",
+      "recovered",
+      "discharged",
+      "alive"
+     ],
+     "died": [
+      "dead",
+      "deceased",
+      "death"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C083",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "vaccination_status"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "vaccination_status"
+    },
+    "allowed": [
+     "vaccinated",
+     "unvaccinated"
+    ],
+    "normalise": true
+   }
+  },
+  {
+   "id": "C084",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "contact_sex"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "contact_sex"
+    },
+    "allowed": [
+     "female",
+     "male"
+    ],
+    "normalise": true,
+    "synonyms": {
+     "female": [
+      "f",
+      "f.",
+      "woman",
+      "feminin",
+      "femme"
+     ],
+     "male": [
+      "m",
+      "m.",
+      "man",
+      "masculin",
+      "homme"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C085",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "status"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "status"
+    },
+    "allowed": [
+     "case",
+     "under_followup",
+     "lost_to_followup",
+     "unknown"
+    ],
+    "normalise": true
+   }
+  },
+  {
+   "id": "C086",
+   "dimension": "D03",
+   "sheet": "serosurvey",
+   "columns": [
+    "sex"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "sex"
+    },
+    "allowed": [
+     "female",
+     "male"
+    ],
+    "normalise": true,
+    "synonyms": {
+     "female": [
+      "f",
+      "f.",
+      "woman",
+      "feminin",
+      "femme"
+     ],
+     "male": [
+      "m",
+      "m.",
+      "man",
+      "masculin",
+      "homme"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C087",
+   "dimension": "D03",
+   "sheet": "serosurvey",
+   "columns": [
+    "result"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "result"
+    },
+    "allowed": [
+     "positive",
+     "negative"
+    ],
+    "normalise": true
+   }
+  },
+  {
+   "id": "C088",
+   "dimension": "D03",
+   "sheet": "facilities",
+   "columns": [
+    "type"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "type"
+    },
+    "allowed": [
+     "referral",
+     "local"
+    ],
+    "normalise": true
+   }
+  },
+  {
+   "id": "C089",
+   "dimension": "D03",
+   "sheet": "population",
+   "columns": [
+    "age_group"
+   ],
+   "rule": "Label is one of the values the data dictionary allows (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "age_group"
+    },
+    "allowed": [
+     "0-4",
+     "5-14",
+     "15-64",
+     "65+"
+    ],
+    "normalise": true
+   }
+  },
+  {
+   "id": "C090",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone is one of the 5 zones of health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C091",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C092",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "Hospital is one listed in the facilities sheet",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "hospital"
+    },
+    "allowed": {
+     "ref": {
+      "sheet": "facilities",
+      "column": "hospital"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C093",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "age"
+   ],
+   "rule": "Age between 0 and 110 years",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "age"
+    },
+    "min": 0,
+    "max": 110,
+    "extract_number": true
+   }
+  },
+  {
+   "id": "C094",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_onset"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C095",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_reporting"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_reporting"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C096",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_test"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_test"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C097",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_admission"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_admission"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C098",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_outcome"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_outcome"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C099",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_first_contact"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_first_contact"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C100",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_last_contact"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_last_contact"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C101",
+   "dimension": "D03",
+   "sheet": "linelist",
+   "columns": [
+    "date_vaccination"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_vaccination"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C102",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone is one of the 5 zones of health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C103",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C104",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "contact_age"
+   ],
+   "rule": "Age between 0 and 110 years",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "contact_age"
+    },
+    "min": 0,
+    "max": 110,
+    "extract_number": true
+   }
+  },
+  {
+   "id": "C105",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "was_case"
+   ],
+   "rule": "Flag is TRUE or FALSE",
+   "severity": "medium",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "was_case"
+    },
+    "allowed": [
+     "TRUE",
+     "FALSE"
+    ],
+    "normalise": true
+   }
+  },
+  {
+   "id": "C106",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "date_first_contact"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_first_contact"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C107",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "date_last_contact"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_last_contact"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C108",
+   "dimension": "D03",
+   "sheet": "contacts",
+   "columns": [
+    "date_vaccination"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_vaccination"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C109",
+   "dimension": "D03",
+   "sheet": "vaccinations",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone is one of the 5 zones of health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C110",
+   "dimension": "D03",
+   "sheet": "vaccinations",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C111",
+   "dimension": "D03",
+   "sheet": "vaccinations",
+   "columns": [
+    "doses"
+   ],
+   "rule": "Count is not negative",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "doses"
+    },
+    "min": 0
+   }
+  },
+  {
+   "id": "C112",
+   "dimension": "D03",
+   "sheet": "vaccinations",
+   "columns": [
+    "date"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C113",
+   "dimension": "D03",
+   "sheet": "serosurvey",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone is one of the 5 zones of health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C114",
+   "dimension": "D03",
+   "sheet": "serosurvey",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C115",
+   "dimension": "D03",
+   "sheet": "serosurvey",
+   "columns": [
+    "age"
+   ],
+   "rule": "Age between 0 and 110 years",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "age"
+    },
+    "min": 0,
+    "max": 110,
+    "extract_number": true
+   }
+  },
+  {
+   "id": "C116",
+   "dimension": "D03",
+   "sheet": "serosurvey",
+   "columns": [
+    "date_sampled"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_sampled"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C117",
+   "dimension": "D03",
+   "sheet": "alerts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone is one of the 5 zones of health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C118",
+   "dimension": "D03",
+   "sheet": "alerts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C119",
+   "dimension": "D03",
+   "sheet": "alerts",
+   "columns": [
+    "alerts"
+   ],
+   "rule": "Count is not negative",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "alerts"
+    },
+    "min": 0
+   }
+  },
+  {
+   "id": "C120",
+   "dimension": "D03",
+   "sheet": "alerts",
+   "columns": [
+    "investigated"
+   ],
+   "rule": "Count is not negative",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "investigated"
+    },
+    "min": 0
+   }
+  },
+  {
+   "id": "C121",
+   "dimension": "D03",
+   "sheet": "alerts",
+   "columns": [
+    "validated"
+   ],
+   "rule": "Count is not negative",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "validated"
+    },
+    "min": 0
+   }
+  },
+  {
+   "id": "C122",
+   "dimension": "D03",
+   "sheet": "alerts",
+   "columns": [
+    "date"
+   ],
+   "rule": "Date between 2026-03-01 and the data cut-off 2026-04-28",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C123",
+   "dimension": "D03",
+   "sheet": "facilities",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "Hospital is one listed in the facilities sheet",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "hospital"
+    },
+    "allowed": {
+     "ref": {
+      "sheet": "facilities",
+      "column": "hospital"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C124",
+   "dimension": "D03",
+   "sheet": "facilities",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C125",
+   "dimension": "D03",
+   "sheet": "facilities",
+   "columns": [
+    "beds"
+   ],
+   "rule": "Count is not negative",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "beds"
+    },
+    "min": 0
+   }
+  },
+  {
+   "id": "C126",
+   "dimension": "D03",
+   "sheet": "population",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C127",
+   "dimension": "D03",
+   "sheet": "population",
+   "columns": [
+    "population"
+   ],
+   "rule": "Count is not negative",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "population"
+    },
+    "min": 0
+   }
+  },
+  {
+   "id": "C128",
+   "dimension": "D03",
+   "sheet": "mobility",
+   "columns": [
+    "origin"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "origin"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C129",
+   "dimension": "D03",
+   "sheet": "mobility",
+   "columns": [
+    "destination"
+   ],
+   "rule": "Ward is one of the 30 wards of areas.geojson (spelling variants accepted)",
+   "severity": "high",
+   "helper": "dq_not_in",
+   "args": {
+    "x": {
+     "col": "destination"
+    },
+    "allowed": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": true
+   },
+   "question": "Wards not found after normalising (e.g. letter swaps) are typos of a real ward? Fix to nearest ward only when one ward is clearly nearest."
+  },
+  {
+   "id": "C130",
+   "dimension": "D03",
+   "sheet": "mobility",
+   "columns": [
+    "share_of_contacts"
+   ],
+   "rule": "Share between 0 and 1",
+   "severity": "high",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "share_of_contacts"
+    },
+    "min": 0,
+    "max": 1
+   }
+  },
+  {
+   "id": "C131",
+   "dimension": "D03",
+   "sheet": "facilities",
+   "columns": [
+    "longitude"
+   ],
+   "rule": "Longitude between -180 and 180",
+   "severity": "medium",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "longitude"
+    },
+    "min": -180,
+    "max": 180
+   }
+  },
+  {
+   "id": "C132",
+   "dimension": "D03",
+   "sheet": "facilities",
+   "columns": [
+    "latitude"
+   ],
+   "rule": "Latitude between -90 and 90",
+   "severity": "medium",
+   "helper": "dq_range",
+   "args": {
+    "x": {
+     "col": "latitude"
+    },
+    "min": -90,
+    "max": 90
+   }
+  },
+  {
+   "id": "C133",
+   "dimension": "D04",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C134",
+   "dimension": "D04",
+   "sheet": "contacts",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C135",
+   "dimension": "D04",
+   "sheet": "vaccinations",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C136",
+   "dimension": "D04",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C137",
+   "dimension": "D04",
+   "sheet": "alerts",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C138",
+   "dimension": "D04",
+   "sheet": "facilities",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C139",
+   "dimension": "D04",
+   "sheet": "population",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C140",
+   "dimension": "D04",
+   "sheet": "mobility",
+   "columns": [],
+   "rule": "Cell is blank or a placeholder",
+   "severity": "medium",
+   "helper": "dq_missing",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": "all"
+  },
+  {
+   "id": "C141",
+   "dimension": "D05",
+   "sheet": "linelist",
+   "columns": [
+    "outcome",
+    "date_outcome"
+   ],
+   "rule": "Outcome recorded without outcome date",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "outcome"
+    },
+    "needs": {
+     "col": "date_outcome"
+    }
+   }
+  },
+  {
+   "id": "C142",
+   "dimension": "D05",
+   "sheet": "linelist",
+   "columns": [
+    "date_outcome",
+    "outcome"
+   ],
+   "rule": "Outcome date without outcome",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "date_outcome"
+    },
+    "needs": {
+     "col": "outcome"
+    }
+   }
+  },
+  {
+   "id": "C143",
+   "dimension": "D05",
+   "sheet": "linelist",
+   "columns": [
+    "hospital",
+    "date_admission"
+   ],
+   "rule": "Hospital recorded without admission date",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "hospital"
+    },
+    "needs": {
+     "col": "date_admission"
+    }
+   }
+  },
+  {
+   "id": "C144",
+   "dimension": "D05",
+   "sheet": "linelist",
+   "columns": [
+    "date_admission",
+    "hospital"
+   ],
+   "rule": "Admission date without hospital",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "date_admission"
+    },
+    "needs": {
+     "col": "hospital"
+    }
+   }
+  },
+  {
+   "id": "C145",
+   "dimension": "D05",
+   "sheet": "linelist",
+   "columns": [
+    "date_first_contact",
+    "date_last_contact"
+   ],
+   "rule": "First contact date without last contact date",
+   "severity": "low",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "date_first_contact"
+    },
+    "needs": {
+     "col": "date_last_contact"
+    }
+   }
+  },
+  {
+   "id": "C146",
+   "dimension": "D05",
+   "sheet": "linelist",
+   "columns": [
+    "vaccination_status",
+    "date_vaccination"
+   ],
+   "rule": "Vaccinated without vaccination date, or a vaccination date on a record not marked vaccinated",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "ll_vaccination_dependency"
+  },
+  {
+   "id": "C147",
+   "dimension": "D05",
+   "sheet": "contacts",
+   "columns": [
+    "date_last_contact",
+    "date_first_contact"
+   ],
+   "rule": "Last contact date without first contact date",
+   "severity": "low",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "date_last_contact"
+    },
+    "needs": {
+     "col": "date_first_contact"
+    }
+   }
+  },
+  {
+   "id": "C148",
+   "dimension": "D05",
+   "sheet": "vaccinations",
+   "columns": [
+    "doses",
+    "date"
+   ],
+   "rule": "Doses recorded without a date",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "doses"
+    },
+    "needs": {
+     "col": "date"
+    }
+   }
+  },
+  {
+   "id": "C149",
+   "dimension": "D05",
+   "sheet": "serosurvey",
+   "columns": [
+    "result",
+    "date_sampled"
+   ],
+   "rule": "Result without sampling date",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "result"
+    },
+    "needs": {
+     "col": "date_sampled"
+    }
+   }
+  },
+  {
+   "id": "C150",
+   "dimension": "D05",
+   "sheet": "alerts",
+   "columns": [
+    "investigated",
+    "alerts"
+   ],
+   "rule": "Investigated count without alert count",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "investigated"
+    },
+    "needs": {
+     "col": "alerts"
+    }
+   }
+  },
+  {
+   "id": "C151",
+   "dimension": "D05",
+   "sheet": "facilities",
+   "columns": [
+    "hospital",
+    "beds"
+   ],
+   "rule": "Hospital without bed count",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "hospital"
+    },
+    "needs": {
+     "col": "beds"
+    }
+   }
+  },
+  {
+   "id": "C152",
+   "dimension": "D05",
+   "sheet": "population",
+   "columns": [
+    "age_group",
+    "population"
+   ],
+   "rule": "Age group without population",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "age_group"
+    },
+    "needs": {
+     "col": "population"
+    }
+   }
+  },
+  {
+   "id": "C153",
+   "dimension": "D05",
+   "sheet": "mobility",
+   "columns": [
+    "destination",
+    "share_of_contacts"
+   ],
+   "rule": "Destination without share",
+   "severity": "medium",
+   "helper": "dq_requires",
+   "args": {
+    "has": {
+     "col": "destination"
+    },
+    "needs": {
+     "col": "share_of_contacts"
+    }
+   }
+  },
+  {
+   "id": "C154",
+   "dimension": "D06",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C155",
+   "dimension": "D06",
+   "sheet": "contacts",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C156",
+   "dimension": "D06",
+   "sheet": "vaccinations",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C157",
+   "dimension": "D06",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C158",
+   "dimension": "D06",
+   "sheet": "alerts",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C159",
+   "dimension": "D06",
+   "sheet": "facilities",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C160",
+   "dimension": "D06",
+   "sheet": "population",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C161",
+   "dimension": "D06",
+   "sheet": "mobility",
+   "columns": [],
+   "rule": "Exact duplicate rows",
+   "severity": "high",
+   "helper": "dq_dup_exact",
+   "args": {
+    "df": {
+     "sheet_df": true
+    }
+   }
+  },
+  {
+   "id": "C162",
+   "dimension": "D06",
+   "sheet": "linelist",
+   "columns": [
+    "id"
+   ],
+   "rule": "One alert id per record (normalised: prefix, decimals, padding)",
+   "severity": "high",
+   "helper": "dq_dup_key",
+   "args": {
+    "df": {
+     "sheet_df": true
+    },
+    "key": "id"
+   }
+  },
+  {
+   "id": "C163",
+   "dimension": "D06",
+   "sheet": "linelist",
+   "columns": [
+    "case_name",
+    "ward",
+    "date_onset"
+   ],
+   "rule": "Near-duplicate records: similar name, same ward and onset date, no conflicting fields",
+   "severity": "high",
+   "helper": "dq_near_dup",
+   "args": {
+    "df": {
+     "sheet_df": true
+    },
+    "name": "case_name",
+    "block": [
+     "ward",
+     "date_onset"
+    ],
+    "threshold": 0.85,
+    "ignore": [
+     "id"
+    ]
+   },
+   "question": "Are candidate near-duplicate pairs the same person? (agent default: merge only non-conflicting copies, sharing a normalised id or name+place, via the dq-data-clean staged rules)"
+  },
+  {
+   "id": "C164",
+   "dimension": "D06",
+   "sheet": "contacts",
+   "columns": [
+    "from",
+    "to"
+   ],
+   "rule": "One row per case-contact pair",
+   "severity": "medium",
+   "helper": "custom",
+   "args": {},
+   "function": "contacts_pair_dup"
+  },
+  {
+   "id": "C165",
+   "dimension": "D06",
+   "sheet": "serosurvey",
+   "columns": [
+    "participant_id"
+   ],
+   "rule": "One participant id per row",
+   "severity": "high",
+   "helper": "dq_dup_key",
+   "args": {
+    "df": {
+     "sheet_df": true
+    },
+    "key": "participant_id"
+   }
+  },
+  {
+   "id": "C166",
+   "dimension": "D06",
+   "sheet": "vaccinations",
+   "columns": [
+    "date",
+    "ward"
+   ],
+   "rule": "One row per ward and date",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "vacc_key_dup"
+  },
+  {
+   "id": "C167",
+   "dimension": "D06",
+   "sheet": "alerts",
+   "columns": [
+    "date",
+    "ward"
+   ],
+   "rule": "One row per ward and date",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "alerts_key_dup"
+  },
+  {
+   "id": "C168",
+   "dimension": "D06",
+   "sheet": "facilities",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "One row per hospital",
+   "severity": "high",
+   "helper": "dq_dup_key",
+   "args": {
+    "df": {
+     "sheet_df": true
+    },
+    "key": "hospital"
+   }
+  },
+  {
+   "id": "C169",
+   "dimension": "D06",
+   "sheet": "population",
+   "columns": [
+    "ward",
+    "age_group"
+   ],
+   "rule": "One row per ward and age group",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "pop_key_dup"
+  },
+  {
+   "id": "C170",
+   "dimension": "D06",
+   "sheet": "mobility",
+   "columns": [
+    "origin",
+    "destination"
+   ],
+   "rule": "One row per origin and destination",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "mob_key_dup"
+  },
+  {
+   "id": "C171",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_reporting"
+   ],
+   "rule": "date_onset on or before date_reporting",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_onset"
+    },
+    "later": {
+     "col": "date_reporting"
+    }
+   }
+  },
+  {
+   "id": "C172",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_test"
+   ],
+   "rule": "date_onset on or before date_test",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_onset"
+    },
+    "later": {
+     "col": "date_test"
+    }
+   }
+  },
+  {
+   "id": "C173",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_reporting",
+    "date_test"
+   ],
+   "rule": "date_reporting on or before date_test",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_reporting"
+    },
+    "later": {
+     "col": "date_test"
+    }
+   }
+  },
+  {
+   "id": "C174",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_admission"
+   ],
+   "rule": "date_onset on or before date_admission",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_onset"
+    },
+    "later": {
+     "col": "date_admission"
+    }
+   }
+  },
+  {
+   "id": "C175",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_outcome"
+   ],
+   "rule": "date_onset on or before date_outcome",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_onset"
+    },
+    "later": {
+     "col": "date_outcome"
+    }
+   }
+  },
+  {
+   "id": "C176",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_admission",
+    "date_outcome"
+   ],
+   "rule": "date_admission on or before date_outcome",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_admission"
+    },
+    "later": {
+     "col": "date_outcome"
+    }
+   }
+  },
+  {
+   "id": "C177",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_first_contact",
+    "date_last_contact"
+   ],
+   "rule": "date_first_contact on or before date_last_contact",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_first_contact"
+    },
+    "later": {
+     "col": "date_last_contact"
+    }
+   }
+  },
+  {
+   "id": "C178",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "date_first_contact",
+    "date_onset"
+   ],
+   "rule": "date_first_contact on or before date_onset",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_first_contact"
+    },
+    "later": {
+     "col": "date_onset"
+    }
+   }
+  },
+  {
+   "id": "C179",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "case_type",
+    "date_test"
+   ],
+   "rule": "Confirmed / Not a case have a test date; Suspected (not yet tested) has none",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "ll_class_vs_test"
+  },
+  {
+   "id": "C180",
+   "dimension": "D07",
+   "sheet": "linelist",
+   "columns": [
+    "ward",
+    "health_zone"
+   ],
+   "rule": "Ward lies in the recorded health zone (areas.geojson)",
+   "severity": "high",
+   "helper": "dq_pair_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "y": {
+     "col": "health_zone"
+    },
+    "ref_pairs": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": [
+       "ward",
+       "health_zone"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "C181",
+   "dimension": "D07",
+   "sheet": "contacts",
+   "columns": [
+    "date_first_contact",
+    "date_last_contact"
+   ],
+   "rule": "First contact on or before last contact",
+   "severity": "high",
+   "helper": "dq_date_order",
+   "args": {
+    "earlier": {
+     "col": "date_first_contact"
+    },
+    "later": {
+     "col": "date_last_contact"
+    }
+   }
+  },
+  {
+   "id": "C182",
+   "dimension": "D07",
+   "sheet": "contacts",
+   "columns": [
+    "status",
+    "was_case"
+   ],
+   "rule": "status 'case' exactly when was_case is TRUE",
+   "severity": "medium",
+   "helper": "custom",
+   "args": {},
+   "function": "contacts_status_vs_was_case"
+  },
+  {
+   "id": "C183",
+   "dimension": "D07",
+   "sheet": "contacts",
+   "columns": [
+    "ward",
+    "health_zone"
+   ],
+   "rule": "Ward lies in the recorded health zone",
+   "severity": "high",
+   "helper": "dq_pair_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "y": {
+     "col": "health_zone"
+    },
+    "ref_pairs": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": [
+       "ward",
+       "health_zone"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "C184",
+   "dimension": "D07",
+   "sheet": "vaccinations",
+   "columns": [
+    "ward",
+    "health_zone"
+   ],
+   "rule": "Ward lies in the recorded health zone",
+   "severity": "high",
+   "helper": "dq_pair_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "y": {
+     "col": "health_zone"
+    },
+    "ref_pairs": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": [
+       "ward",
+       "health_zone"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "C185",
+   "dimension": "D07",
+   "sheet": "serosurvey",
+   "columns": [
+    "ward",
+    "health_zone"
+   ],
+   "rule": "Ward lies in the recorded health zone",
+   "severity": "high",
+   "helper": "dq_pair_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "y": {
+     "col": "health_zone"
+    },
+    "ref_pairs": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": [
+       "ward",
+       "health_zone"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "C186",
+   "dimension": "D07",
+   "sheet": "alerts",
+   "columns": [
+    "ward",
+    "health_zone"
+   ],
+   "rule": "Ward lies in the recorded health zone",
+   "severity": "high",
+   "helper": "dq_pair_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "y": {
+     "col": "health_zone"
+    },
+    "ref_pairs": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": [
+       "ward",
+       "health_zone"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "C187",
+   "dimension": "D07",
+   "sheet": "alerts",
+   "columns": [
+    "alerts",
+    "investigated",
+    "validated"
+   ],
+   "rule": "validated <= investigated <= alerts",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "alerts_funnel"
+  },
+  {
+   "id": "C188",
+   "dimension": "D07",
+   "sheet": "facilities",
+   "columns": [
+    "hospital",
+    "ward"
+   ],
+   "rule": "Hospital is named after the ward it is in",
+   "severity": "low",
+   "helper": "custom",
+   "args": {},
+   "function": "fac_hospital_ward"
+  },
+  {
+   "id": "C189",
+   "dimension": "D07",
+   "sheet": "mobility",
+   "columns": [
+    "origin",
+    "share_of_contacts"
+   ],
+   "rule": "Shares of each origin ward sum to 1 (+/- 0.001)",
+   "severity": "medium",
+   "helper": "custom",
+   "args": {},
+   "function": "mob_share_sum"
+  },
+  {
+   "id": "C190",
+   "dimension": "D08",
+   "sheet": "linelist",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C191",
+   "dimension": "D08",
+   "sheet": "linelist",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone found in health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C192",
+   "dimension": "D08",
+   "sheet": "contacts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C193",
+   "dimension": "D08",
+   "sheet": "contacts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone found in health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C194",
+   "dimension": "D08",
+   "sheet": "vaccinations",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C195",
+   "dimension": "D08",
+   "sheet": "vaccinations",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone found in health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C196",
+   "dimension": "D08",
+   "sheet": "serosurvey",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C197",
+   "dimension": "D08",
+   "sheet": "serosurvey",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone found in health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C198",
+   "dimension": "D08",
+   "sheet": "alerts",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C199",
+   "dimension": "D08",
+   "sheet": "alerts",
+   "columns": [
+    "health_zone"
+   ],
+   "rule": "Health zone found in health_zones.geojson",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "health_zone"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/health_zones.geojson",
+      "property": "health_zone"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C200",
+   "dimension": "D08",
+   "sheet": "facilities",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C201",
+   "dimension": "D08",
+   "sheet": "population",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "ward"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C202",
+   "dimension": "D08",
+   "sheet": "mobility",
+   "columns": [
+    "origin"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "origin"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C203",
+   "dimension": "D08",
+   "sheet": "mobility",
+   "columns": [
+    "destination"
+   ],
+   "rule": "Ward found in areas.geojson (exact spelling)",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "destination"
+    },
+    "ref": {
+     "geojson": {
+      "path": "data-scenario-B/raw/areas.geojson",
+      "property": "ward"
+     }
+    },
+    "normalise": false
+   }
+  },
+  {
+   "id": "C204",
+   "dimension": "D08",
+   "sheet": "linelist",
+   "columns": [
+    "hospital"
+   ],
+   "rule": "Hospital found in the facilities sheet",
+   "severity": "high",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "hospital"
+    },
+    "ref": {
+     "ref": {
+      "sheet": "facilities",
+      "column": "hospital"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C205",
+   "dimension": "D08",
+   "sheet": "contacts",
+   "columns": [
+    "from"
+   ],
+   "rule": "Naming case found among line-list names (values never shown)",
+   "severity": "medium",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "from"
+    },
+    "ref": {
+     "ref": {
+      "sheet": "linelist",
+      "column": "case_name"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C206",
+   "dimension": "D08",
+   "sheet": "serosurvey",
+   "columns": [
+    "named_by"
+   ],
+   "rule": "Naming case found among line-list names (values never shown)",
+   "severity": "medium",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "named_by"
+    },
+    "ref": {
+     "ref": {
+      "sheet": "linelist",
+      "column": "case_name"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C207",
+   "dimension": "D08",
+   "sheet": "serosurvey",
+   "columns": [
+    "contact_name"
+   ],
+   "rule": "Survey participant found among contacts (values never shown)",
+   "severity": "medium",
+   "helper": "dq_lookup",
+   "args": {
+    "x": {
+     "col": "contact_name"
+    },
+    "ref": {
+     "ref": {
+      "sheet": "contacts",
+      "column": "to"
+     }
+    },
+    "normalise": true
+   }
+  },
+  {
+   "id": "C208",
+   "dimension": "D08",
+   "sheet": "alerts",
+   "columns": [
+    "validated"
+   ],
+   "rule": "Validated alerts (sum) match the line-list record count of the briefing",
+   "severity": "medium",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "sum": {
+      "column": "validated"
+     }
+    },
+    "expected": 51673,
+    "label": "sum of validated alerts vs 51,673 line-list records"
+   },
+   "question": "Validated alerts by date of alert include alerts validated after the extract? The difference is expected to reflect reporting lag, not an error."
+  },
+  {
+   "id": "C209",
+   "dimension": "D08",
+   "sheet": "population",
+   "columns": [
+    "population"
+   ],
+   "rule": "Census population sum matches areas.geojson population sum",
+   "severity": "medium",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "sum": {
+      "column": "population"
+     }
+    },
+    "expected": 857900,
+    "label": "population sheet vs areas.geojson (857,900)"
+   }
+  },
+  {
+   "id": "C210",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "age"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "age"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C211",
+   "dimension": "D09",
+   "sheet": "contacts",
+   "columns": [
+    "contact_age"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "contact_age"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C212",
+   "dimension": "D09",
+   "sheet": "vaccinations",
+   "columns": [
+    "doses"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "doses"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C213",
+   "dimension": "D09",
+   "sheet": "serosurvey",
+   "columns": [
+    "age"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "age"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C214",
+   "dimension": "D09",
+   "sheet": "alerts",
+   "columns": [
+    "alerts"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "alerts"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C215",
+   "dimension": "D09",
+   "sheet": "alerts",
+   "columns": [
+    "investigated"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "investigated"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C216",
+   "dimension": "D09",
+   "sheet": "alerts",
+   "columns": [
+    "validated"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "validated"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C217",
+   "dimension": "D09",
+   "sheet": "facilities",
+   "columns": [
+    "beds"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "beds"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C218",
+   "dimension": "D09",
+   "sheet": "population",
+   "columns": [
+    "population"
+   ],
+   "rule": "Value beyond 3 IQR of the quartiles",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "population"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C219",
+   "dimension": "D09",
+   "sheet": "mobility",
+   "columns": [
+    "share_of_contacts"
+   ],
+   "rule": "Share beyond 3 IQR (self-mixing shares expected to be high)",
+   "severity": "low",
+   "helper": "dq_outlier",
+   "args": {
+    "x": {
+     "col": "share_of_contacts"
+    },
+    "k": 3
+   }
+  },
+  {
+   "id": "C220",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_reporting"
+   ],
+   "rule": "Delay date_onset -> date_reporting over 30 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_onset"
+    },
+    "to": {
+     "col": "date_reporting"
+    },
+    "max_days": 30
+   }
+  },
+  {
+   "id": "C221",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_test"
+   ],
+   "rule": "Delay date_onset -> date_test over 30 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_onset"
+    },
+    "to": {
+     "col": "date_test"
+    },
+    "max_days": 30
+   }
+  },
+  {
+   "id": "C222",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_admission"
+   ],
+   "rule": "Delay date_onset -> date_admission over 30 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_onset"
+    },
+    "to": {
+     "col": "date_admission"
+    },
+    "max_days": 30
+   }
+  },
+  {
+   "id": "C223",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_outcome"
+   ],
+   "rule": "Delay date_onset -> date_outcome over 60 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_onset"
+    },
+    "to": {
+     "col": "date_outcome"
+    },
+    "max_days": 60
+   }
+  },
+  {
+   "id": "C224",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_first_contact",
+    "date_last_contact"
+   ],
+   "rule": "Delay date_first_contact -> date_last_contact over 30 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_first_contact"
+    },
+    "to": {
+     "col": "date_last_contact"
+    },
+    "max_days": 30
+   }
+  },
+  {
+   "id": "C225",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_last_contact",
+    "date_onset"
+   ],
+   "rule": "Delay date_last_contact -> date_onset over 14 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_last_contact"
+    },
+    "to": {
+     "col": "date_onset"
+    },
+    "max_days": 14
+   }
+  },
+  {
+   "id": "C226",
+   "dimension": "D09",
+   "sheet": "linelist",
+   "columns": [
+    "date_vaccination"
+   ],
+   "rule": "Vaccination not before the campaign start 2026-03-24",
+   "severity": "medium",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_vaccination"
+    },
+    "min": "2026-03-24",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C227",
+   "dimension": "D09",
+   "sheet": "contacts",
+   "columns": [
+    "date_first_contact",
+    "date_last_contact"
+   ],
+   "rule": "Contact period over 30 days",
+   "severity": "low",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_first_contact"
+    },
+    "to": {
+     "col": "date_last_contact"
+    },
+    "max_days": 30
+   }
+  },
+  {
+   "id": "C228",
+   "dimension": "D09",
+   "sheet": "contacts",
+   "columns": [
+    "date_vaccination"
+   ],
+   "rule": "Vaccination not before the campaign start 2026-03-24",
+   "severity": "medium",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_vaccination"
+    },
+    "min": "2026-03-24",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C229",
+   "dimension": "D09",
+   "sheet": "vaccinations",
+   "columns": [
+    "date"
+   ],
+   "rule": "Register date not before the campaign start 2026-03-24",
+   "severity": "medium",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date"
+    },
+    "min": "2026-03-24",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C230",
+   "dimension": "D10",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "date_reporting"
+   ],
+   "rule": "Onset-to-reporting delay over 14 days (reporting lag)",
+   "severity": "medium",
+   "helper": "dq_delay",
+   "args": {
+    "from": {
+     "col": "date_onset"
+    },
+    "to": {
+     "col": "date_reporting"
+    },
+    "max_days": 14
+   }
+  },
+  {
+   "id": "C231",
+   "dimension": "D10",
+   "sheet": "linelist",
+   "columns": [
+    "date_reporting"
+   ],
+   "rule": "Reported after the data cut-off",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_reporting"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C232",
+   "dimension": "D10",
+   "sheet": "contacts",
+   "columns": [
+    "date_last_contact"
+   ],
+   "rule": "Contact dated after the data cut-off",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_last_contact"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C233",
+   "dimension": "D10",
+   "sheet": "vaccinations",
+   "columns": [
+    "date"
+   ],
+   "rule": "Register dated after the data cut-off",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C234",
+   "dimension": "D10",
+   "sheet": "serosurvey",
+   "columns": [
+    "date_sampled"
+   ],
+   "rule": "Sample dated after the data cut-off",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date_sampled"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C235",
+   "dimension": "D10",
+   "sheet": "alerts",
+   "columns": [
+    "date"
+   ],
+   "rule": "Alert dated after the data cut-off",
+   "severity": "high",
+   "helper": "dq_date_range",
+   "args": {
+    "x": {
+     "col": "date"
+    },
+    "min": "2026-03-01",
+    "max": "2026-04-28"
+   }
+  },
+  {
+   "id": "C236",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Records in the line list vs briefing 51,673",
+   "severity": "high",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "count_rows": true
+    },
+    "expected": 51673,
+    "label": "line-list records"
+   }
+  },
+  {
+   "id": "C237",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [
+    "case_type"
+   ],
+   "rule": "Confirmed cases vs briefing 8,642",
+   "severity": "high",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "count_where": {
+      "column": "case_type",
+      "values": [
+       "Confirmed case",
+       "confirmed",
+       "conf",
+       "conf.",
+       "lab confirmed",
+       "confirmed case"
+      ]
+     }
+    },
+    "expected": 8642,
+    "label": "confirmed"
+   }
+  },
+  {
+   "id": "C238",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [
+    "case_type"
+   ],
+   "rule": "Not a case vs briefing 41,103",
+   "severity": "high",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "count_where": {
+      "column": "case_type",
+      "values": [
+       "Not a case",
+       "not case",
+       "negative",
+       "discarded",
+       "ruled out"
+      ]
+     }
+    },
+    "expected": 41103,
+    "label": "not a case"
+   }
+  },
+  {
+   "id": "C239",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [
+    "case_type"
+   ],
+   "rule": "Suspected cases vs briefing 1,928",
+   "severity": "high",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "count_where": {
+      "column": "case_type",
+      "values": [
+       "Suspected case",
+       "suspected",
+       "suspect",
+       "susp"
+      ]
+     }
+    },
+    "expected": 1928,
+    "label": "suspected"
+   }
+  },
+  {
+   "id": "C240",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [
+    "outcome",
+    "case_type"
+   ],
+   "rule": "Deaths among alerts not ruled out vs briefing 122",
+   "severity": "high",
+   "helper": "custom",
+   "args": {},
+   "function": "ll_deaths_not_ruled_out"
+  },
+  {
+   "id": "C241",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [
+    "date_onset",
+    "case_type"
+   ],
+   "rule": "Earliest confirmed onset vs briefing 6 March 2026",
+   "severity": "medium",
+   "helper": "custom",
+   "args": {},
+   "function": "ll_earliest_confirmed_onset"
+  },
+  {
+   "id": "C242",
+   "dimension": "D11",
+   "sheet": "linelist",
+   "columns": [
+    "ward"
+   ],
+   "rule": "Distinct ward spellings vs briefing 30 wards",
+   "severity": "medium",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "count_distinct": {
+      "column": "ward"
+     }
+    },
+    "expected": 30,
+    "label": "distinct ward values"
+   }
+  },
+  {
+   "id": "C243",
+   "dimension": "D11",
+   "sheet": "population",
+   "columns": [
+    "population"
+   ],
+   "rule": "Census population vs briefing 858,000",
+   "severity": "medium",
+   "helper": "dq_total",
+   "args": {
+    "observed": {
+     "sum": {
+      "column": "population"
+     }
+    },
+    "expected": 858000,
+    "label": "population sheet total"
+   }
+  },
+  {
+   "id": "C244",
+   "dimension": "D12",
+   "sheet": "linelist",
+   "columns": [],
+   "rule": "Column identifies people (values never shown)",
+   "severity": "high",
+   "helper": "dq_identifying",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "id",
+    "case_name"
+   ]
+  },
+  {
+   "id": "C245",
+   "dimension": "D12",
+   "sheet": "contacts",
+   "columns": [],
+   "rule": "Column identifies people (values never shown)",
+   "severity": "high",
+   "helper": "dq_identifying",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "from",
+    "to"
+   ]
+  },
+  {
+   "id": "C246",
+   "dimension": "D12",
+   "sheet": "serosurvey",
+   "columns": [],
+   "rule": "Column identifies people (values never shown)",
+   "severity": "high",
+   "helper": "dq_identifying",
+   "args": {
+    "x": {
+     "col": "$column"
+    }
+   },
+   "for_each": [
+    "participant_id",
+    "contact_name",
+    "named_by"
+   ]
+  }
+ ],
+ "not_applicable": [
+  {
+   "dimension": "D07",
+   "sheet": "population",
+   "column": null,
+   "reason": "One count per ward and age group; no two fields of one record can disagree (the ward-level total is compared with areas.geojson under D08)."
+  },
+  {
+   "dimension": "D09",
+   "sheet": "alerts",
+   "column": "date",
+   "reason": "Fixed daily grid (one row per ward per day); no second date to form a delay, every day is expected."
+  },
+  {
+   "dimension": "D09",
+   "sheet": "serosurvey",
+   "column": "date_sampled",
+   "reason": "No contact date in the sheet to form the 2-4 week sampling delay; range is checked under D03/D10."
+  },
+  {
+   "dimension": "D10",
+   "sheet": "facilities",
+   "column": null,
+   "reason": "Reference sheet without dates; timeliness does not apply."
+  },
+  {
+   "dimension": "D10",
+   "sheet": "population",
+   "column": null,
+   "reason": "Reference sheet without dates; timeliness does not apply."
+  },
+  {
+   "dimension": "D10",
+   "sheet": "mobility",
+   "column": null,
+   "reason": "Reference sheet without dates; timeliness does not apply."
+  }
+ ]
+}

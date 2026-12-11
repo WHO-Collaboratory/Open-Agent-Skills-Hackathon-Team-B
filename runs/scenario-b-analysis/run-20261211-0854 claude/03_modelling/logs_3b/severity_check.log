@@ -1,0 +1,15 @@
+
+=== OUTBREAK-SEVERITY VERIFICATION (12 CRITERIA) ===
+[PASS] S1  Required artifacts present             | 11 CSVs + modeling_assumptions.md + 3 PNGs present
+[PASS] S2  Zero PII leakage                       | 0 PII column/token hits
+[PASS] S3  Severity pyramid & internal ordering   | IFR=1.09% <= CFR=3.19% < HFR=16.84%; Non-hosp=0.73%; IHR=5.34% <= CHR=15.48%
+[PASS] S4  Naive bias & blanking audit            | naive=1.34%/2.38% vs primary=3.19%; p_blank_out=5.96%, merged=1285
+[PASS] S5  Cross-estimator convergence            | |Gamma - AJ_IPW| = 0.25 pp (<=1.0 pp); Weibull=3.09%, Lognormal=3.58%
+[PASS] S6  Clinical progression delays complete   | 15 rows (5 intervals); Onset->Death=13.08d > Onset->Recovery=9.83d
+[PASS] S7  Age-specific & GAM convergence         | CFR 0-4=5.67%, 15-64=1.94%, 65+=5.22%; GAMs converged=TRUE
+[PASS] S8  Death reconciliation clean             | hosp_section_rows=2 (exp 2), sum=116 (expected 116); case_type_ok=TRUE
+[PASS] S9  IFR/IHR sensitivity & causal TND VE    | sensitivity_rows=10; risk_factor_rows=18; Hosp TND VE=55.0%
+[PASS] S10 Visual & report integrity              | min_png=410 KB (>40 KB); no --report passed
+[PASS] S11 Naive-vs-calibrated bias audit         | CFR 3.19 vs 1.34/2.38%; Delay 13.08 vs 9.72d; HFR 16.84 vs 7.08%
+[PASS] S12 Age GAM & causal VE beat naive         | dAIC_CHR=-174, dAIC_CFR=-10.6; Causal VE=54.6 vs Crude VE=25.8
+TOTAL: 12 PASS, 0 SKIP [N/A], 0 FAIL (of 12)

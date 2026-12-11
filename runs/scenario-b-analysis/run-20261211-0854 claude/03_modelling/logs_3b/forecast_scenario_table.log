@@ -1,0 +1,62 @@
+                                     scenario                        metric
+                                       <char>                        <char>
+ 1: Baseline: current supply (4290 doses/day)     confirmed_onset_cases_2wk
+ 2: Baseline: current supply (4290 doses/day)     confirmed_onset_cases_4wk
+ 3: Baseline: current supply (4290 doses/day) peak_city_outbreak_beds_wk1_2
+ 4: Baseline: current supply (4290 doses/day) peak_city_outbreak_beds_wk1_4
+ 5: Baseline: current supply (4290 doses/day)                admissions_2wk
+ 6: Baseline: current supply (4290 doses/day)                admissions_4wk
+ 7:          Surge 2x supply (8580 doses/day)     confirmed_onset_cases_2wk
+ 8:          Surge 2x supply (8580 doses/day)     confirmed_onset_cases_4wk
+ 9:          Surge 2x supply (8580 doses/day) peak_city_outbreak_beds_wk1_2
+10:          Surge 2x supply (8580 doses/day) peak_city_outbreak_beds_wk1_4
+11:          Surge 2x supply (8580 doses/day)                admissions_2wk
+12:          Surge 2x supply (8580 doses/day)                admissions_4wk
+13:            Halt vaccination (0 doses/day)     confirmed_onset_cases_2wk
+14:            Halt vaccination (0 doses/day)     confirmed_onset_cases_4wk
+15:            Halt vaccination (0 doses/day) peak_city_outbreak_beds_wk1_2
+16:            Halt vaccination (0 doses/day) peak_city_outbreak_beds_wk1_4
+17:            Halt vaccination (0 doses/day)                admissions_2wk
+18:            Halt vaccination (0 doses/day)                admissions_4wk
+19: Counterfactual: No vaccination throughout     confirmed_onset_cases_2wk
+20: Counterfactual: No vaccination throughout     confirmed_onset_cases_4wk
+21: Counterfactual: No vaccination throughout peak_city_outbreak_beds_wk1_2
+22: Counterfactual: No vaccination throughout peak_city_outbreak_beds_wk1_4
+23: Counterfactual: No vaccination throughout                admissions_2wk
+24: Counterfactual: No vaccination throughout                admissions_4wk
+                                     scenario                        metric
+                                       <char>                        <char>
+                  value_95UI prob_exceed_capacity bed_capacity
+                      <char>                <int>        <num>
+ 1:   48,835 (43,925-53,965)                   NA           NA
+ 2: 104,618 (80,404-128,429)                   NA           NA
+ 3:      4,434 (4,032-4,838)                    1          840
+ 4:      5,840 (4,628-7,287)                    1          840
+ 5:      6,599 (6,050-7,160)                   NA           NA
+ 6:   15,682 (12,430-18,877)                   NA           NA
+ 7:   48,835 (43,925-53,965)                   NA           NA
+ 8: 103,576 (79,769-126,960)                   NA           NA
+ 9:      4,434 (4,032-4,838)                    1          840
+10:      5,815 (4,624-7,210)                    1          840
+11:      6,599 (6,050-7,160)                   NA           NA
+12:   15,600 (12,373-18,739)                   NA           NA
+13:   48,835 (43,925-53,965)                   NA           NA
+14: 105,720 (81,053-129,939)                   NA           NA
+15:      4,434 (4,032-4,838)                    1          840
+16:      5,869 (4,632-7,371)                    1          840
+17:      6,599 (6,050-7,160)                   NA           NA
+18:   15,765 (12,488-19,022)                   NA           NA
+19:   61,038 (52,350-69,931)                   NA           NA
+20: 127,438 (94,486-164,152)                   NA           NA
+21:      5,500 (4,774-6,224)                    1          840
+22:      7,224 (5,481-9,412)                    1          840
+23:      8,177 (7,206-9,132)                   NA           NA
+24:   19,210 (14,632-24,185)                   NA           NA
+                  value_95UI prob_exceed_capacity bed_capacity
+                      <char>                <int>        <num>
+             case_type     N bed_capacity
+                <char> <int>        <num>
+1:      Confirmed case   585          840
+2:      Suspected case   124          840
+3:          Not a case   103          840
+4: Total (lower bound)   812          840

@@ -1,0 +1,14 @@
+interval,stratifier,test,H,p_value,k_groups
+onset_to_reporting,health_zone,Kruskal-Wallis on untruncated cohort,38.209149587667014,1.0145734196801448e-07,5
+onset_to_reporting,ward,Kruskal-Wallis on untruncated cohort,89.9575329965668,1.641295323755069e-10,22
+onset_to_reporting,age_group,Kruskal-Wallis on untruncated cohort,4.340913285552515,0.3618299192418633,5
+onset_to_reporting,sex,Kruskal-Wallis on untruncated cohort,1.150475344564136,0.5625711453484649,3
+onset_to_reporting,hosp,Kruskal-Wallis on untruncated cohort,0.17896983548563983,0.672260046335398,2
+onset_to_reporting,outcome2,Kruskal-Wallis on untruncated cohort,1.1150918989621443,0.5726125611706705,3
+onset_to_reporting,vaccination_status,Kruskal-Wallis on untruncated cohort,1.5313717230775712,0.465014885751297,3
+onset_to_admission,health_zone,Kruskal-Wallis on untruncated cohort,2.3496325710824806,0.671747944784445,5
+onset_to_admission,ward,Kruskal-Wallis on untruncated cohort,16.2232538855228,0.6423341736941333,20
+onset_to_admission,age_group,Kruskal-Wallis on untruncated cohort,3.3600040162171423,0.49948162703045396,5
+onset_to_admission,sex,Kruskal-Wallis on untruncated cohort,0.10702256077399185,0.9478952483182618,3
+onset_to_admission,outcome2,Kruskal-Wallis on untruncated cohort,0.6035859370521413,0.7394911469846972,3
+onset_to_admission,vaccination_status,Kruskal-Wallis on untruncated cohort,1.4354866273038351,0.48785194348912,3

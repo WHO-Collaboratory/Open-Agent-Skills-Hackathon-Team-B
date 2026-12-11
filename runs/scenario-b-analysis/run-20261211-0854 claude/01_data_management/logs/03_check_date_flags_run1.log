@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/.agents/skills/dq-date-flags/scripts/check_date_flags.py", line 668, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/.agents/skills/dq-date-flags/scripts/check_date_flags.py", line 616, in main
+    s, rules, facts = build(spec, dict_triples, dq_spec, wb_data, summary_rows, heaping_rows, audit_log, outdir)
+                      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/.agents/skills/dq-date-flags/scripts/check_date_flags.py", line 280, in build
+    rule(f"RUL.{rid}.sheet_exists", z3.BoolVal(sh in sheets), f"{rid}: sheet exists in data_dictionary")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/.agents/skills/dq-date-flags/scripts/check_date_flags.py", line 194, in rule
+    s.assert_and_track(expr, z3.Bool(label))
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/z3/z3.py", line 7892, in assert_and_track
+    Z3_solver_assert_and_track(self.ctx.ref(), self.solver, a.as_ast(), p.as_ast())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/z3/z3core.py", line 4423, in Z3_solver_assert_and_track
+    _elems.Check(a0)
+    ~~~~~~~~~~~~^^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/z3/z3core.py", line 1653, in Check
+    raise self.Exception(self.get_error_message(ctx, err))
+z3.z3types.Z3Exception: b'named assertion defined twice'

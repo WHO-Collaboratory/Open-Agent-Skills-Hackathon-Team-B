@@ -1,0 +1,5 @@
+Estimate OR 0.724 (common outcome approximation) -> risk-ratio scale 0.851
+E-value for the estimate: 1.63
+E-value for the confidence limit closest to 1: 1.00 (the interval already includes 1)
+Interpretation: an unmeasured confounder associated with both exposure and outcome by a risk ratio of 1.63 each, beyond the measured covariates, could explain away the estimate; weaker confounding could not.
+Compare with the strength of known confounders in the data or literature before calling the result robust.

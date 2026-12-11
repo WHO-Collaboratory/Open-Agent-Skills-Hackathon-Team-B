@@ -1,0 +1,4 @@
+sex,confirmed_cases,conf_susp_cases,share_of_confirmed,share_low,share_high,note
+Unknown,494,594,0.0571626938208748,0.0524620027147293,0.06225690158144462,population not stratified by sex: sex-specific attack rates not computed
+f,4251,5198,0.491900023142791,0.48136563903163276,0.5024416051023449,population not stratified by sex: sex-specific attack rates not computed
+m,3897,4778,0.4509372830363342,0.4404705565024889,0.46144760796617534,population not stratified by sex: sex-specific attack rates not computed

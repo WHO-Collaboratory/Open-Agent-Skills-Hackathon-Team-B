@@ -1,0 +1,13 @@
+id,criterion,status,detail
+N1,Required artifacts present,PASS,10 CSVs + modeling_assumptions.md + 3 PNGs present
+N2,Zero PII leakage,PASS,0 PII column/token hits
+N3,Reporting delay distribution valid,PASS,"sum_emp=1.000, sum_gam=1.000, mono=TRUE, max_drift=0.003"
+N4,Nowcast dominates raw onset & ordered PIs,PASS,incomplete_sum: nowcast=12483 vs raw=4688; ordered_PIs=TRUE
+N5,Multi-framework cross-check,PASS,7d NB-GAM=8983 vs Chain-Ladder=6865 (diff=23.6% <=25%); alerts_Spearman=0.981
+N6,Zero-leakage retrospective validation,PASS,"as-of 2026-04-14: WIS=13.3, CRPS=17.1, MAE=23.1, 95%PI=90%"
+N7,Calibration honesty (anti-gaming),PASS,"cov95=90%, cov50=40%, rel95_width=0.243 (0.05..2.5)"
+N8,Nowcast skill beats naive baselines,PASS,NB-GAM WIS=13.3 vs RawOnset=117.2 (relWIS=0.113) & Persist=146.9
+N9,Dual real-time Rt (EpiNow2 & Cori),FAIL,"EpiNow2=NA, Cori(nowcast)=1.38 vs Naive Cori(raw)=0.63"
+N10,Sensitivity completeness,PASS,6 sensitivity/cross-check rows documented
+N11,Visual & report integrity,PASS,min_png=400KB (>40KB); report clean (4710 chars)
+N12,Regional nowcast disaggregation,PASS,5 regions disaggregated in regional_nowcast.csv

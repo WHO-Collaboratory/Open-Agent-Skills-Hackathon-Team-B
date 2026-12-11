@@ -1,0 +1,11 @@
+eval_cutoff,window_days,model,model_type,wis,rel_wis_vs_raw_onset,crps,mae,mae_skill_vs_raw_onset,rmse,mape_pct,smape_pct,rmsle,bias_pct,cov50_pct,cov80_pct,cov95_pct,sharpness_rel95,obs_total,pred_total
+2026-04-14,10,NB-GAM Reporting-Triangle (Primary),Primary,13.28,0.113,17.06,23.1,0.815,34.33,9.2,8.57,0.107,11.41,40,50,90,0.243,2024,2255
+2026-04-14,10,Mack Chain-Ladder (Independent),Nowcast benchmark,35.83,0.306,38,41.7,0.665,95.67,14.3,21.3,0.6925,-11.61,30,40,70,0.224,2024,1789
+2026-04-14,10,Naive Raw Onset (Unadjusted),Naive baseline,117.17,1,119.98,124.55,0,166.77,49.1,77.03,1.6929,-61.54,0,20,20,0.622,2024,778
+2026-04-14,10,Naive Flat Persistence,Naive baseline,146.9,1.254,152.25,160.58,-0.289,181.5,74.86,122.21,1.531,-79.34,0,0,0,1.419,2024,418
+2026-04-14,10,Naive Shifted Reporting Date,Naive baseline,51.83,0.442,55.96,62.6,0.497,82.84,27.61,30.8,0.3721,-19.47,10,10,30,0.304,2024,1630
+2026-04-18,10,NB-GAM Reporting-Triangle (Primary),Primary,11.28,0.067,15.78,23,0.872,37.33,5.98,5.62,0.0824,7.13,50,90,100,0.253,3171,3397
+2026-04-18,10,Mack Chain-Ladder (Independent),Nowcast benchmark,57.14,0.338,62.09,70.5,0.606,142.46,17.16,25.01,0.9051,-6.72,30,40,80,0.298,3171,2958
+2026-04-18,10,Naive Raw Onset (Unadjusted),Naive baseline,168.88,1,172.72,179,0,230.07,48.18,76.12,1.8311,-56.45,0,0,20,0.544,3171,1381
+2026-04-18,10,Naive Flat Persistence,Naive baseline,227.95,1.35,234.49,244.94,-0.368,259.68,75.25,121.76,1.4574,-77.24,0,0,0,1.003,3171,722
+2026-04-18,10,Naive Shifted Reporting Date,Naive baseline,41.18,0.244,46.3,54.65,0.695,68.07,15.94,16.94,0.1971,-8.75,10,10,40,0.225,3171,2894

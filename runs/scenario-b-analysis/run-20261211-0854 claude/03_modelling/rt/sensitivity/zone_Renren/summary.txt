@@ -1,0 +1,21 @@
+Call: estimate_rt.R --date-col date_onset --report-col date_reporting --end-date 2026-04-28 --seed 20260429 --incubation-fit runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/incubation_fit.csv --input runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/input/cases.csv --weight-col weight --gi-fit runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/si_fit.csv --filter health_zone=Renren --out-dir runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Renren
+Filter health_zone=Renren: 1736 rows
+Dropped 2 rows with no usable date
+Generation interval: lognormal, mean 2.76, SD 1.44
+Reporting delay stability: mean 6.20 (5.56-6.91) in the last 14 days vs 5.59 (5.13-6.10) before
+Reporting delay: gamma, mean 5.86, SD 3.91 (truncation-adjusted)
+Imputing 88 missing event dates from the report date
+Weighted rows: expected cases 1564 of 1734 rows
+
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.08 (1 = Poisson)
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases):
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.38 (95% CrI 1.27-1.53), P(R>1) = 1.00
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.41 (95% CrI 1.28-1.54), P(R>1) = 1.00
+  Growth rate of nowcast onsets              2026-04-17 (onset)  R = 1.46 (95% CrI 1.36-1.57), P(R>1) = 1.00
+  Growth rate by report date (no nowcast)    2026-04-18 (onset (report date - mean delay))  R = 1.47 (95% CrI 1.39-1.56), P(R>1) = 1.00
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.42 (95% CrI 1.14-1.77), P(R>1) = 1.00
+Growth method not log-linear (curvature p < 0.05) in windows ending: 18 Apr., 19 Apr.
+Nowcast check on 2026-04-18: Cori 1.41 vs report-date growth 1.47 (independent of the nowcast)
+Most recent: Cori (nowcast) 1.37 on 2026-04-28; report-date growth 1.43 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates.
+
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28

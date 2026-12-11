@@ -1,0 +1,822 @@
+{
+ "context": {
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "study_start": "2026-03-06",
+  "data_end": "2026-04-28",
+  "policy": "flag_only",
+  "dq_checks": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/02_quality/dq_checks.json"
+ },
+ "identifying_columns": [
+  {
+   "sheet": "linelist",
+   "column": "id"
+  },
+  {
+   "sheet": "linelist",
+   "column": "case_name"
+  },
+  {
+   "sheet": "contacts",
+   "column": "from"
+  },
+  {
+   "sheet": "contacts",
+   "column": "to"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "participant_id"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "contact_name"
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "named_by"
+  }
+ ],
+ "date_columns": [
+  {
+   "sheet": "linelist",
+   "column": "date_onset",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": false,
+   "missing_severity": "medium",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_reporting",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": false,
+   "missing_severity": "medium",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_test",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_admission",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_outcome",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_first_contact",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_last_contact",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "any",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "linelist",
+   "column": "date_vaccination",
+   "min_date": "2026-03-24",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "contacts",
+   "column": "date_first_contact",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": false,
+   "missing_severity": "medium",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "contacts",
+   "column": "date_last_contact",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "contacts",
+   "column": "date_vaccination",
+   "min_date": "2026-03-24",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": true,
+   "missing_severity": "low",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "vaccinations",
+   "column": "date",
+   "min_date": "2026-03-24",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": false,
+   "missing_severity": "medium",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "serosurvey",
+   "column": "date_sampled",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": false,
+   "missing_severity": "medium",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  },
+  {
+   "sheet": "alerts",
+   "column": "date",
+   "min_date": "2026-03-01",
+   "max_date": "2026-04-28",
+   "expected_storage": "date",
+   "allow_blank": false,
+   "missing_severity": "medium",
+   "placeholders": [
+    "NA",
+    "N/A",
+    "unknown",
+    "none",
+    "-",
+    ""
+   ]
+  }
+ ],
+ "dependent_rules": [
+  {
+   "id": "DEP_LL_OUTCOME_DATE_OUTCOME",
+   "sheet": "linelist",
+   "if_present": "outcome",
+   "requires": "date_outcome",
+   "severity": "medium",
+   "rule": "An outcome (death or recovery) needs its date"
+  },
+  {
+   "id": "DEP_LL_DATE_OUTCOME_OUTCOME",
+   "sheet": "linelist",
+   "if_present": "date_outcome",
+   "requires": "outcome",
+   "severity": "medium",
+   "rule": "An outcome date needs the outcome it dates"
+  },
+  {
+   "id": "DEP_LL_HOSPITAL_DATE_ADMISSION",
+   "sheet": "linelist",
+   "if_present": "hospital",
+   "requires": "date_admission",
+   "severity": "medium",
+   "rule": "A hospital needs its admission date"
+  },
+  {
+   "id": "DEP_LL_DATE_ADMISSION_HOSPITAL",
+   "sheet": "linelist",
+   "if_present": "date_admission",
+   "requires": "hospital",
+   "severity": "medium",
+   "rule": "An admission date needs the hospital"
+  },
+  {
+   "id": "DEP_LL_DATE_FIRST_CONTACT_DATE_LAST_CONTACT",
+   "sheet": "linelist",
+   "if_present": "date_first_contact",
+   "requires": "date_last_contact",
+   "severity": "low",
+   "rule": "A contact period needs its end"
+  },
+  {
+   "id": "DEP_LL_DATE_VACCINATION_VACCINATION_STATUS",
+   "sheet": "linelist",
+   "if_present": "date_vaccination",
+   "requires": "vaccination_status",
+   "severity": "medium",
+   "rule": "A vaccination date needs the vaccination status"
+  },
+  {
+   "id": "DEP_CT_DATE_FIRST_CONTACT_DATE_LAST_CONTACT",
+   "sheet": "contacts",
+   "if_present": "date_first_contact",
+   "requires": "date_last_contact",
+   "severity": "low",
+   "rule": "A contact period needs its end",
+   "question": "Is a blank last-contact date an ongoing exposure (still under follow-up)?"
+  },
+  {
+   "id": "DEP_SS_RESULT_DATE_SAMPLED",
+   "sheet": "serosurvey",
+   "if_present": "result",
+   "requires": "date_sampled",
+   "severity": "medium",
+   "rule": "A serology result needs its sampling date"
+  }
+ ],
+ "order_rules": [
+  {
+   "id": "ORD_LL_ONSET_REPORTING",
+   "sheet": "linelist",
+   "earlier": "date_onset",
+   "later": "date_reporting",
+   "severity": "high",
+   "rule": "date_reporting must not precede date_onset"
+  },
+  {
+   "id": "ORD_LL_ONSET_TEST",
+   "sheet": "linelist",
+   "earlier": "date_onset",
+   "later": "date_test",
+   "severity": "high",
+   "rule": "date_test must not precede date_onset"
+  },
+  {
+   "id": "ORD_LL_REPORTING_TEST",
+   "sheet": "linelist",
+   "earlier": "date_reporting",
+   "later": "date_test",
+   "severity": "high",
+   "rule": "date_test must not precede date_reporting",
+   "question": "Briefing: investigated alerts are validated, then tested; is a test before the investigation/entry date ever genuine?"
+  },
+  {
+   "id": "ORD_LL_ONSET_ADMISSION",
+   "sheet": "linelist",
+   "earlier": "date_onset",
+   "later": "date_admission",
+   "severity": "high",
+   "rule": "date_admission must not precede date_onset"
+  },
+  {
+   "id": "ORD_LL_ONSET_OUTCOME",
+   "sheet": "linelist",
+   "earlier": "date_onset",
+   "later": "date_outcome",
+   "severity": "high",
+   "rule": "date_outcome must not precede date_onset"
+  },
+  {
+   "id": "ORD_LL_ADMISSION_OUTCOME",
+   "sheet": "linelist",
+   "earlier": "date_admission",
+   "later": "date_outcome",
+   "severity": "high",
+   "rule": "date_outcome must not precede date_admission"
+  },
+  {
+   "id": "ORD_LL_FIRST_CONTACT_LAST_CONTACT",
+   "sheet": "linelist",
+   "earlier": "date_first_contact",
+   "later": "date_last_contact",
+   "severity": "high",
+   "rule": "date_last_contact must not precede date_first_contact"
+  },
+  {
+   "id": "ORD_LL_FIRST_CONTACT_ONSET",
+   "sheet": "linelist",
+   "earlier": "date_first_contact",
+   "later": "date_onset",
+   "severity": "high",
+   "rule": "date_onset must not precede date_first_contact"
+  },
+  {
+   "id": "ORD_CT_FIRST_CONTACT_LAST_CONTACT",
+   "sheet": "contacts",
+   "earlier": "date_first_contact",
+   "later": "date_last_contact",
+   "severity": "high",
+   "rule": "date_last_contact must not precede date_first_contact"
+  }
+ ],
+ "allowed_inversions": [
+  {
+   "sheet": "linelist",
+   "first": "date_onset",
+   "second": "date_last_contact",
+   "reason": "Contact with the source case can continue after the case's own symptom onset (household exposure)."
+  },
+  {
+   "sheet": "linelist",
+   "first": "date_outcome",
+   "second": "date_reporting",
+   "reason": "Mild alerts can recover before they are investigated and entered in the line list."
+  },
+  {
+   "sheet": "linelist",
+   "first": "date_admission",
+   "second": "date_reporting",
+   "reason": "Hospital admission often precedes investigation/entry of the alert."
+  },
+  {
+   "sheet": "linelist",
+   "first": "date_outcome",
+   "second": "date_test",
+   "reason": "Alerts (most are other illnesses) can recover before their sample is tested."
+  },
+  {
+   "sheet": "linelist",
+   "first": "date_onset",
+   "second": "date_vaccination",
+   "reason": "vaccination_status is 'at any time before the extract': doses after illness onset are expected."
+  },
+  {
+   "sheet": "contacts",
+   "first": "date_last_contact",
+   "second": "date_vaccination",
+   "reason": "Reactive vaccination of contacts happens after exposure."
+  }
+ ],
+ "delay_rules": [
+  {
+   "id": "DLY_LL_ONSET_REPORTING_30",
+   "sheet": "linelist",
+   "from": "date_onset",
+   "to": "date_reporting",
+   "max_days": 30,
+   "category": "plausibility",
+   "severity": "medium",
+   "rule": "Delay from date_onset to date_reporting exceeds 30 days"
+  },
+  {
+   "id": "DLY_LL_ONSET_TEST_30",
+   "sheet": "linelist",
+   "from": "date_onset",
+   "to": "date_test",
+   "max_days": 30,
+   "category": "plausibility",
+   "severity": "medium",
+   "rule": "Delay from date_onset to date_test exceeds 30 days"
+  },
+  {
+   "id": "DLY_LL_ONSET_ADMISSION_30",
+   "sheet": "linelist",
+   "from": "date_onset",
+   "to": "date_admission",
+   "max_days": 30,
+   "category": "plausibility",
+   "severity": "medium",
+   "rule": "Delay from date_onset to date_admission exceeds 30 days"
+  },
+  {
+   "id": "DLY_LL_ONSET_OUTCOME_60",
+   "sheet": "linelist",
+   "from": "date_onset",
+   "to": "date_outcome",
+   "max_days": 60,
+   "category": "plausibility",
+   "severity": "low",
+   "rule": "Delay from date_onset to date_outcome exceeds 60 days"
+  },
+  {
+   "id": "DLY_LL_ADMISSION_OUTCOME_60",
+   "sheet": "linelist",
+   "from": "date_admission",
+   "to": "date_outcome",
+   "max_days": 60,
+   "category": "plausibility",
+   "severity": "low",
+   "rule": "Delay from date_admission to date_outcome exceeds 60 days"
+  },
+  {
+   "id": "DLY_LL_FIRST_CONTACT_LAST_CONTACT_30",
+   "sheet": "linelist",
+   "from": "date_first_contact",
+   "to": "date_last_contact",
+   "max_days": 30,
+   "category": "plausibility",
+   "severity": "low",
+   "rule": "Delay from date_first_contact to date_last_contact exceeds 30 days"
+  },
+  {
+   "id": "DLY_LL_LAST_CONTACT_ONSET_14",
+   "sheet": "linelist",
+   "from": "date_last_contact",
+   "to": "date_onset",
+   "max_days": 14,
+   "category": "plausibility",
+   "severity": "medium",
+   "rule": "Delay from date_last_contact to date_onset exceeds 14 days"
+  },
+  {
+   "id": "DLY_CT_FIRST_CONTACT_LAST_CONTACT_30",
+   "sheet": "contacts",
+   "from": "date_first_contact",
+   "to": "date_last_contact",
+   "max_days": 30,
+   "category": "plausibility",
+   "severity": "low",
+   "rule": "Delay from date_first_contact to date_last_contact exceeds 30 days"
+  },
+  {
+   "id": "DLY_LL_ONSET_REPORTING_14",
+   "sheet": "linelist",
+   "from": "date_onset",
+   "to": "date_reporting",
+   "max_days": 14,
+   "category": "timeliness_truncation",
+   "severity": "low",
+   "rule": "Delay from date_onset to date_reporting exceeds 14 days"
+  },
+  {
+   "id": "DLY_LL_REPORTING_TEST_7",
+   "sheet": "linelist",
+   "from": "date_reporting",
+   "to": "date_test",
+   "max_days": 7,
+   "category": "timeliness_truncation",
+   "severity": "low",
+   "rule": "Delay from date_reporting to date_test exceeds 7 days"
+  }
+ ],
+ "heaping_rules": [
+  {
+   "id": "HEP_LL_ONSET",
+   "sheet": "linelist",
+   "column": "date_onset",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 250,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_REPORTING",
+   "sheet": "linelist",
+   "column": "date_reporting",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 250,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_TEST",
+   "sheet": "linelist",
+   "column": "date_test",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 250,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_OUTCOME",
+   "sheet": "linelist",
+   "column": "date_outcome",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 250,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_ADMISSION",
+   "sheet": "linelist",
+   "column": "date_admission",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 25,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_FIRST_CONTACT",
+   "sheet": "linelist",
+   "column": "date_first_contact",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 10,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_LAST_CONTACT",
+   "sheet": "linelist",
+   "column": "date_last_contact",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 10,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_LL_VACCINATION",
+   "sheet": "linelist",
+   "column": "date_vaccination",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 60,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_CT_FIRST_CONTACT",
+   "sheet": "contacts",
+   "column": "date_first_contact",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 75,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  },
+  {
+   "id": "HEP_CT_LAST_CONTACT",
+   "sheet": "contacts",
+   "column": "date_last_contact",
+   "window_days": 7,
+   "ratio_threshold": 1.5,
+   "min_excess": 75,
+   "severity": "medium",
+   "rule": "Daily count spikes sharply above surrounding days (possible batch-entry date)"
+  }
+ ],
+ "diagnostic_patterns": [
+  {
+   "id": "DIAG_LL_SWAP_ONSET_REPORTING",
+   "sheet": "linelist",
+   "kind": "swap_candidate",
+   "col_a": "date_onset",
+   "col_b": "date_reporting",
+   "rule": "Check whether swapping date_onset and date_reporting resolves all order_rules on the row"
+  },
+  {
+   "id": "DIAG_LL_SWAP_ONSET_TEST",
+   "sheet": "linelist",
+   "kind": "swap_candidate",
+   "col_a": "date_onset",
+   "col_b": "date_test",
+   "rule": "Check whether swapping date_onset and date_test resolves all order_rules on the row"
+  },
+  {
+   "id": "DIAG_LL_SWAP_ONSET_ADMISSION",
+   "sheet": "linelist",
+   "kind": "swap_candidate",
+   "col_a": "date_onset",
+   "col_b": "date_admission",
+   "rule": "Check whether swapping date_onset and date_admission resolves all order_rules on the row"
+  },
+  {
+   "id": "DIAG_LL_SWAP_ONSET_OUTCOME",
+   "sheet": "linelist",
+   "kind": "swap_candidate",
+   "col_a": "date_onset",
+   "col_b": "date_outcome",
+   "rule": "Check whether swapping date_onset and date_outcome resolves all order_rules on the row"
+  },
+  {
+   "id": "DIAG_LL_HEAP_ONSET",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_ONSET",
+   "order_rules": [
+    "ORD_LL_ONSET_REPORTING",
+    "ORD_LL_ONSET_TEST",
+    "ORD_LL_ONSET_ADMISSION",
+    "ORD_LL_ONSET_OUTCOME",
+    "ORD_LL_FIRST_CONTACT_ONSET"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_LL_HEAP_REPORTING",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_REPORTING",
+   "order_rules": [
+    "ORD_LL_ONSET_REPORTING",
+    "ORD_LL_REPORTING_TEST"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_LL_HEAP_TEST",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_TEST",
+   "order_rules": [
+    "ORD_LL_ONSET_TEST",
+    "ORD_LL_REPORTING_TEST"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_LL_HEAP_OUTCOME",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_OUTCOME",
+   "order_rules": [
+    "ORD_LL_ONSET_OUTCOME",
+    "ORD_LL_ADMISSION_OUTCOME"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_LL_HEAP_ADMISSION",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_ADMISSION",
+   "order_rules": [
+    "ORD_LL_ONSET_ADMISSION",
+    "ORD_LL_ADMISSION_OUTCOME"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_LL_HEAP_FIRST_CONTACT",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_FIRST_CONTACT",
+   "order_rules": [
+    "ORD_LL_FIRST_CONTACT_LAST_CONTACT",
+    "ORD_LL_FIRST_CONTACT_ONSET"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_LL_HEAP_LAST_CONTACT",
+   "sheet": "linelist",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_LL_LAST_CONTACT",
+   "order_rules": [
+    "ORD_LL_FIRST_CONTACT_LAST_CONTACT"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_CT_HEAP_FIRST_CONTACT",
+   "sheet": "contacts",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_CT_FIRST_CONTACT",
+   "order_rules": [
+    "ORD_CT_FIRST_CONTACT_LAST_CONTACT"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  },
+  {
+   "id": "DIAG_CT_HEAP_LAST_CONTACT",
+   "sheet": "contacts",
+   "kind": "heaping_conflict",
+   "heaping_rule": "HEP_CT_LAST_CONTACT",
+   "order_rules": [
+    "ORD_CT_FIRST_CONTACT_LAST_CONTACT"
+   ],
+   "rule": "Check whether order conflicts sit on a statistically detected heap day"
+  }
+ ],
+ "not_applicable": [
+  {
+   "scope": "heaping",
+   "sheet": "vaccinations",
+   "column": "date",
+   "reason": "Fixed daily summary grid (one row per ward per day); daily counts are constant by design."
+  },
+  {
+   "scope": "heaping",
+   "sheet": "alerts",
+   "column": "date",
+   "reason": "Fixed daily summary grid (one row per ward per day); daily counts are constant by design."
+  },
+  {
+   "scope": "heaping",
+   "sheet": "serosurvey",
+   "column": "date_sampled",
+   "reason": "Scheduled survey bleeds (2-4 weeks after last contact, before the extract): clustering of sampling days is by design."
+  },
+  {
+   "scope": "heaping",
+   "sheet": "contacts",
+   "column": "date_vaccination",
+   "reason": "Campaign vaccination days are operational bursts limited by daily vaccine supply, not individual event dates."
+  }
+ ]
+}

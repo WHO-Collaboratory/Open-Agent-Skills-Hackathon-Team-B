@@ -1,0 +1,439 @@
+{
+  "settings": {
+    "command": "Rscript .agents/skills/B2_epi_onset-to-outcome/scripts/onset_to_outcome.R --input=data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx --sheet=linelist --censor-date=2026-04-28 --start-date=2026-03-06 --official-counts=records=51673,confirmed=8642,suspected=1928,not_a_case=41103,deaths_confirmed_suspected=122 --outdir=runs/scenario-b-analysis/run-20261211-0854/02_descriptive/onset_to_outcome",
+    "argv": ["--input=data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx", "--sheet=linelist", "--censor-date=2026-04-28", "--start-date=2026-03-06", "--official-counts=records=51673,confirmed=8642,suspected=1928,not_a_case=41103,deaths_confirmed_suspected=122", "--outdir=runs/scenario-b-analysis/run-20261211-0854/02_descriptive/onset_to_outcome"],
+    "script": ".agents/skills/B2_epi_onset-to-outcome/scripts/onset_to_outcome.R",
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "run_time": "2026-12-11 08:55:51",
+    "input": "data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx",
+    "sheet": "linelist",
+    "outdir": "runs/scenario-b-analysis/run-20261211-0854/02_descriptive/onset_to_outcome",
+    "censor-date": "2026-04-28",
+    "start-date": "2026-03-06",
+    "col-id": "id",
+    "col-name": "case_name",
+    "col-case-type": "case_type",
+    "col-sex": "sex",
+    "col-age": "age",
+    "col-place": "ward",
+    "col-zone": "health_zone",
+    "col-facility": "hospital",
+    "col-source": "source",
+    "col-onset": "date_onset",
+    "col-reporting": "date_reporting",
+    "col-admission": "date_admission",
+    "col-outcome": "outcome",
+    "col-date-outcome": "date_outcome",
+    "died-values": "died,dead,death,deceased,fatal",
+    "recovered-values": "recovered,recovery,cured,alive,survived,discharged alive",
+    "confirmed-values": "confirmed case,confirmed",
+    "suspected-values": "suspected case,suspected,probable case,probable",
+    "notcase-values": "not a case,non-case,noncase,discarded,ruled out,negative",
+    "official-counts": "records=51673,confirmed=8642,suspected=1928,not_a_case=41103,deaths_confirmed_suspected=122",
+    "max-delay": "90",
+    "followup-days": {},
+    "min-n": "10",
+    "tau-min-risk": "25",
+    "boot": "200",
+    "seed": "20260429",
+    "age-breaks": "0,5,15,45,65,Inf",
+    "horizons": "7,14,21,28,42,56",
+    "column_mapping": {
+      "id": "id",
+      "name": "case_name",
+      "case_type": "case_type",
+      "sex": "sex",
+      "age": "age",
+      "place": "ward",
+      "zone": "health_zone",
+      "facility": "hospital",
+      "onset": "date_onset",
+      "reporting": "date_reporting",
+      "admission": "date_admission",
+      "outcome": "outcome",
+      "date_outcome": "date_outcome"
+    },
+    "columns_absent": "source",
+    "bootstrap_replicates_all_estimates": 200
+  },
+  "dedup": {
+    "rows_read": 52957,
+    "exact_duplicates": 482,
+    "rows_merged": 791,
+    "records": 51684,
+    "conflicting_merged_records": 0,
+    "ambiguous_unmerged": 1,
+    "crossid_copies_removed": 0,
+    "possible_duplicates_unmerged": 0
+  },
+  "population_counts": {
+    "confirmed": 8642,
+    "suspected": 1928,
+    "not_a_case": 41114,
+    "unclassified": 0,
+    "deaths_not_a_case_excluded": 46
+  },
+  "categories_by_class": [
+    {
+      "case_class": "confirmed",
+      "event": 4336,
+      "pending": 3307,
+      "no_date": 257,
+      "no_outcome": 277,
+      "no_onset": 465,
+      "invalid_onset": 0,
+      "transposed_onset": 0,
+      "transposed_outcome_date": 0,
+      "early_onset": 0,
+      "date_order": 0,
+      "too_long": 0,
+      "crossid_duplicate": 0,
+      "n": 8642,
+      "_row": "confirmed"
+    },
+    {
+      "case_class": "suspected",
+      "event": 401,
+      "pending": 1391,
+      "no_date": 17,
+      "no_outcome": 18,
+      "no_onset": 101,
+      "invalid_onset": 0,
+      "transposed_onset": 0,
+      "transposed_outcome_date": 0,
+      "early_onset": 0,
+      "date_order": 0,
+      "too_long": 0,
+      "crossid_duplicate": 0,
+      "n": 1928,
+      "_row": "suspected"
+    },
+    {
+      "case_class": "not_a_case",
+      "event": 31763,
+      "pending": 3585,
+      "no_date": 1772,
+      "no_outcome": 1795,
+      "no_onset": 2199,
+      "invalid_onset": 0,
+      "transposed_onset": 0,
+      "transposed_outcome_date": 0,
+      "early_onset": 0,
+      "date_order": 0,
+      "too_long": 0,
+      "crossid_duplicate": 0,
+      "n": 41114,
+      "_row": "not_a_case"
+    }
+  ],
+  "checks": [
+    {
+      "check": "onsets before outbreak start / isolated early onsets (cases)",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "0 case onsets excluded from primary",
+      "file": "data_quality_log.csv"
+    },
+    {
+      "check": "day/month transposition (stored dates)",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "0 onsets and 0 outcome dates fixed by swapping day and month; 77 case records with abnormal onset or onset-to-date_reporting delay (> 14 d or < -2 d); 55 of them have day <= 12 (swappable)",
+      "file": "check_daymonth_transposition.csv; check_onset_day_of_month.csv"
+    },
+    {
+      "check": "cross-id duplicates (new id from another reporting stream)",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "none found",
+      "file": "check_crossid_duplicates.csv"
+    },
+    {
+      "check": "outcome recording by place/facility/source (gaps, stopped recording)",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "no unit with fewer recent outcomes or more pending cases than expected (units: health_zone, ward, hospital)",
+      "file": "check_outcome_recording_by_unit.csv"
+    },
+    {
+      "check": "heaping of outcome dates (batch entry, data-entry dates)",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "no outcome-date spikes or concentrations",
+      "file": "check_outcome_date_heaping.csv; check_outcome_date_concentration.csv"
+    },
+    {
+      "check": "delays and date equalities by place/facility/source",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "0 unit delay outliers (); 0 units with excess equal dates (); 3 case records with the notification signature",
+      "file": "check_delay_by_unit.csv; check_date_equalities_by_unit.csv"
+    },
+    {
+      "check": "stale pending cases (outcome probably never recorded)",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "0 case records pending > 40 days after onset",
+      "file": ""
+    },
+    {
+      "check": "reconciliation with official totals",
+      "status": "ok",
+      "n_flagged": 0,
+      "detail": "all within tolerance; deaths among cases as given incl. cross-id copies: 120",
+      "file": "reconciliation.csv"
+    },
+    {
+      "check": "change in delay over time (onset periods)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "recovery CIF at day 14 ranges 78-79% across onset periods",
+      "file": "delay_by_onset_period.csv"
+    },
+    {
+      "check": "sanity: tau within outbreak span",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "tau 23 d; span 53 d",
+      "file": ""
+    },
+    {
+      "check": "sanity: complete-follow-up cohort not driven by flagged records",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "3% of the 298 cohort records carry a warning or error; W = 28 d",
+      "file": ""
+    },
+    {
+      "check": "cross-check AJ vs truncation fit (died)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "AJ median 12 d vs gamma fit median 12.7 d",
+      "file": "crosscheck.csv"
+    },
+    {
+      "check": "sanity: fitted mean/median below longest observed delay (died)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "fit mean 13.4, median 12.7; longest observed 24",
+      "file": ""
+    },
+    {
+      "check": "sanity: bootstrap upper limits < 10x estimate (fit, died)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "upper/estimate ratio: mean 1.2, median 1.2",
+      "file": ""
+    },
+    {
+      "check": "cross-check AJ vs truncation fit (recovered)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "AJ median 9 d vs gamma fit median 9.2 d",
+      "file": "crosscheck.csv"
+    },
+    {
+      "check": "sanity: fitted mean/median below longest observed delay (recovered)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "fit mean 10.1, median 9.2; longest observed 33",
+      "file": ""
+    },
+    {
+      "check": "sanity: bootstrap upper limits < 10x estimate (fit, recovered)",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "upper/estimate ratio: mean 1, median 1",
+      "file": ""
+    },
+    {
+      "check": "sanity: AJ bootstrap upper limits < 10x estimate",
+      "status": "ok",
+      "n_flagged": null,
+      "detail": "max upper/estimate ratio 1.5",
+      "file": ""
+    }
+  ],
+  "sections": [
+    {
+      "section": "early onsets",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "day/month transposition check",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "cross-id duplicate search",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "outcome recording by unit",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "outcome date heaping",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "delays and date equalities by unit",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "stale pending",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "reconciliation with official counts",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "write data-quality outputs (early)",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "primary AJ analysis: confirmed",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "primary AJ analysis: confirmed_suspected",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "completeness by onset week",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "complete-follow-up window",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "parametric fits",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "by age group",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "delay by onset period",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "sensitivity analyses",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "write sensitivity table",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "excluded vs analysed",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "hospital pathway",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "cross-checks and sanity bounds",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "figures",
+      "status": "ok",
+      "message": ""
+    },
+    {
+      "section": "write final outputs",
+      "status": "ok",
+      "message": ""
+    }
+  ],
+  "unparsed_dates": [],
+  "date_format_notes": [],
+  "complete": true,
+  "log": ["Read 52957 rows x 18 columns from data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx (sheet linelist)", "Optional columns not found (features skipped): source ('source')", "Deduplication: 482 exact duplicate rows removed.", "Deduplication: 791 further rows merged into 791 records (same id, or id missing and compatible match); 0 merged records had conflicting values; 1 ambiguous id-less rows kept separate; 28 merged rows had neither id nor name.", "Values: case classification Confirmed case=8642, Not a case=41114, Suspected case=1928; outcome died=166, recovered=40585, NA=10933; 0 unrecognised classifications, 0 unrecognised outcomes, 0 impossible ages.", "Deduplication: 51684 records (from 52957 rows); 0 cross-id duplicate copies removed from primary; 0 records are unmerged possible duplicates.", "Population: confirmed n=8642, suspected n=1928, not a case n=41114 (46 deaths among 'not a case' excluded: other illnesses), unclassified n=0.", "Primary categories, confirmed: event=4336, no_date=257, no_onset=465, no_outcome=277, pending=3307", "Data-quality outputs written (checks_summary.csv, data_quality_summary.csv, data_quality_log.csv). Starting analyses.", "Population confirmed: 7643 analysed (101 died, 4235 recovered, 3307 pending censored); AJ conditional median onset->death 12 d, onset->recovery 9 d; tau=23 d.", "Population confirmed_suspected: 9435 analysed (105 died, 4632 recovered, 4698 pending censored); AJ conditional median onset->death 12 d, onset->recovery 9 d; tau=23 d.", "Complete-follow-up cohort (onset <= 2026-03-31, W = 28 d from p99 of unflagged delays, bounded 28-60): n=298, 2 pending, 3% flagged records.", "Hospital pathway (confirmed): 1171 valid admissions; 27 of 116 deaths had no admission date.", "SUMMARY: 0 STOP, 0 FLAG, 0 failed sections. Read checks_summary.csv first."],
+  "confirmed": {
+    "n_records": 8642,
+    "n_analysed": 7643,
+    "n_died": 101,
+    "n_recovered": 4235,
+    "n_pending": 3307,
+    "tau": 23,
+    "cif_died_at_tau": 0.028131,
+    "cif_recovered_at_tau": 0.937095,
+    "km_time_to_any_outcome": {
+      "median": 9,
+      "lower": 9,
+      "upper": 9
+    }
+  },
+  "confirmed_suspected": {
+    "n_records": 10570,
+    "n_analysed": 9435,
+    "n_died": 105,
+    "n_recovered": 4632,
+    "n_pending": 4698,
+    "tau": 23,
+    "cif_died_at_tau": 0.027543,
+    "cif_recovered_at_tau": 0.937676,
+    "km_time_to_any_outcome": {
+      "median": 9,
+      "lower": 9,
+      "upper": 9
+    }
+  },
+  "complete_followup_cohort": {
+    "window_days": 28,
+    "onset_cutoff": "2026-03-31",
+    "n": 298,
+    "n_died": 8,
+    "n_recovered": 288,
+    "n_pending": 2,
+    "pct_flagged_records": 3
+  },
+  "hospital_pathway_confirmed": {
+    "n_admitted_valid": 1171,
+    "onset_to_admission": {
+      "n": 1171,
+      "median": 2,
+      "p25": 1,
+      "p75": 3
+    },
+    "deaths_total": 116,
+    "deaths_without_admission": 27,
+    "admission_to_outcome_AJ": {
+      "n": 1103,
+      "died": 78,
+      "recovered": 524,
+      "median_death": 9,
+      "p25_death": 6,
+      "p75_death": 11,
+      "median_recovery": 6,
+      "cif_died_pct_at_tau": 11.812594,
+      "tau": 15
+    }
+  }
+}

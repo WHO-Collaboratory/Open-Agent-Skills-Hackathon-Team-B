@@ -1,0 +1,3 @@
+- only 72% of observations inside the 95% predictive interval: intervals too narrow or model misspecified
+- 5 consecutive observations outside the interval on one side: systematic misfit
+- misfit mostly on one side: bias

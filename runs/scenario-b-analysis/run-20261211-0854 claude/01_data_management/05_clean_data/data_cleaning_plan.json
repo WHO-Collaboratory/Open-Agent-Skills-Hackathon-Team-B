@@ -1,0 +1,960 @@
+{
+ "context": {
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "dq_dir": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/02_quality",
+  "clean_dates_dir": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/04_clean_dates",
+  "aims_json": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/01_aims/aims.json",
+  "policy": "clean_into_new_files_only",
+  "allow_imputation": false,
+  "drop_identifying_columns": true
+ },
+ "actions": [
+  {
+   "id": "CLN_MERGE_DATES",
+   "kind": "merge_clean_dates",
+   "sheet": "*",
+   "reason": "Adopt the Z3-verified <col>__clean dates from dq-date-clean (ISO; 452+7+1 consistent date swaps; 604 batch-entry reporting dates on heap day 2026-04-16 cleared; 23 cells cleared for residual order conflicts) before any deduplication, so duplicate copies are compared on corrected dates."
+  },
+  {
+   "id": "CLN_TRIM_ALL",
+   "kind": "trim_whitespace",
+   "sheet": "*",
+   "columns": "*",
+   "reason": "Leading/trailing and doubled spaces (D02 findings C010, C018-C023, C028, C046) are entry noise and block exact matching of labels and duplicates."
+  },
+  {
+   "id": "CLN_PH_CONTACT_STATUS",
+   "kind": "normalize_placeholders",
+   "sheet": "contacts",
+   "columns": [
+    "status"
+   ],
+   "placeholders": [
+    "NA",
+    "N/A",
+    "null",
+    "none",
+    "-"
+   ],
+   "reason": "Generic missing-value tokens become blank. 'unknown' in contacts.status is a documented category in the data dictionary and is deliberately NOT listed as a placeholder."
+  },
+  {
+   "id": "CLN_MAP_CASE_TYPE",
+   "kind": "map_categories",
+   "sheet": "linelist",
+   "column": "case_type",
+   "allowed": [
+    "Confirmed case",
+    "Not a case",
+    "Suspected case"
+   ],
+   "synonyms": {
+    "Confirmed case": [
+     "confirmed",
+     "conf",
+     "conf.",
+     "lab confirmed",
+     "confirmed case"
+    ],
+    "Not a case": [
+     "not case",
+     "negative",
+     "discarded",
+     "ruled out"
+    ],
+    "Suspected case": [
+     "suspected",
+     "suspect",
+     "susp"
+    ]
+   },
+   "reason": "Case, abbreviation and synonym variants of the three classifications in the data dictionary (D02 C011). 'negative' = tested negative = Not a case by the briefing definition; 'discarded' mapped to Not a case (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_MAP_SEX_LINELIST",
+   "kind": "map_categories",
+   "sheet": "linelist",
+   "column": "sex",
+   "allowed": [
+    "f",
+    "m"
+   ],
+   "synonyms": {
+    "f": [
+     "female",
+     "f",
+     "f.",
+     "woman",
+     "feminin",
+     "femme"
+    ],
+    "m": [
+     "male",
+     "m",
+     "m.",
+     "man",
+     "masculin",
+     "homme"
+    ]
+   },
+   "reason": "Sex written 20 ways in the line list (F/f/female/Woman/Feminin/f., M/m/male/Man/Masculin/m.; D02 C012); mapped to the f/m coding already used in the contacts and serosurvey sheets so all sheets share one coding."
+  },
+  {
+   "id": "CLN_MAP_SEX_CONTACTS",
+   "kind": "map_categories",
+   "sheet": "contacts",
+   "column": "contact_sex",
+   "allowed": [
+    "f",
+    "m"
+   ],
+   "synonyms": {
+    "f": [
+     "female",
+     "f",
+     "f.",
+     "woman",
+     "feminin",
+     "femme"
+    ],
+    "m": [
+     "male",
+     "m",
+     "m.",
+     "man",
+     "masculin",
+     "homme"
+    ]
+   },
+   "reason": "Sex written 20 ways in the line list (F/f/female/Woman/Feminin/f., M/m/male/Man/Masculin/m.; D02 C012); mapped to the f/m coding already used in the contacts and serosurvey sheets so all sheets share one coding."
+  },
+  {
+   "id": "CLN_MAP_SEX_SEROSURVEY",
+   "kind": "map_categories",
+   "sheet": "serosurvey",
+   "column": "sex",
+   "allowed": [
+    "f",
+    "m"
+   ],
+   "synonyms": {
+    "f": [
+     "female",
+     "f",
+     "f.",
+     "woman",
+     "feminin",
+     "femme"
+    ],
+    "m": [
+     "male",
+     "m",
+     "m.",
+     "man",
+     "masculin",
+     "homme"
+    ]
+   },
+   "reason": "Sex written 20 ways in the line list (F/f/female/Woman/Feminin/f., M/m/male/Man/Masculin/m.; D02 C012); mapped to the f/m coding already used in the contacts and serosurvey sheets so all sheets share one coding."
+  },
+  {
+   "id": "CLN_MAP_OUTCOME",
+   "kind": "map_categories",
+   "sheet": "linelist",
+   "column": "outcome",
+   "allowed": [
+    "recovered",
+    "died"
+   ],
+   "synonyms": {
+    "recovered": [
+     "recov",
+     "recovered",
+     "discharged",
+     "alive"
+    ],
+    "died": [
+     "dead",
+     "deceased",
+     "death"
+    ]
+   },
+   "reason": "The dictionary defines outcome as death or recovery. Case/abbreviation variants mapped; 'discharged' and 'alive' mapped to recovered (agent decision, needs human confirmation); 'dead'/'Deceased' to died."
+  },
+  {
+   "id": "CLN_MAP_VACC",
+   "kind": "map_categories",
+   "sheet": "linelist",
+   "column": "vaccination_status",
+   "allowed": [
+    "vaccinated",
+    "unvaccinated"
+   ],
+   "synonyms": {},
+   "reason": "Enforce the two dictionary labels (already clean; declared so post-cleaning validity is proved)."
+  },
+  {
+   "id": "CLN_MAP_CONTACTS_STATUS",
+   "kind": "map_categories",
+   "sheet": "contacts",
+   "column": "status",
+   "allowed": [
+    "case",
+    "under_followup",
+    "lost_to_followup",
+    "unknown"
+   ],
+   "synonyms": {},
+   "reason": "Enforce the labels the data dictionary allows (already clean; declared so post-cleaning validity is proved)."
+  },
+  {
+   "id": "CLN_MAP_SEROSURVEY_RESULT",
+   "kind": "map_categories",
+   "sheet": "serosurvey",
+   "column": "result",
+   "allowed": [
+    "positive",
+    "negative"
+   ],
+   "synonyms": {},
+   "reason": "Enforce the labels the data dictionary allows (already clean; declared so post-cleaning validity is proved)."
+  },
+  {
+   "id": "CLN_MAP_FACILITIES_TYPE",
+   "kind": "map_categories",
+   "sheet": "facilities",
+   "column": "type",
+   "allowed": [
+    "referral",
+    "local"
+   ],
+   "synonyms": {},
+   "reason": "Enforce the labels the data dictionary allows (already clean; declared so post-cleaning validity is proved)."
+  },
+  {
+   "id": "CLN_MAP_POPULATION_AGE_GROUP",
+   "kind": "map_categories",
+   "sheet": "population",
+   "column": "age_group",
+   "allowed": [
+    "0-4",
+    "5-14",
+    "15-64",
+    "65+"
+   ],
+   "synonyms": {},
+   "reason": "Enforce the labels the data dictionary allows (already clean; declared so post-cleaning validity is proved)."
+  },
+  {
+   "id": "CLN_WARD_LINELIST_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "linelist",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation).",
+   "typo_map": {
+    "Bakro": "Barko",
+    "Taabr": "Tabar"
+   }
+  },
+  {
+   "id": "CLN_WARD_CONTACTS_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "contacts",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_VACCINATIONS_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "vaccinations",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_SEROSURVEY_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "serosurvey",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_ALERTS_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "alerts",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_FACILITIES_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "facilities",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_POPULATION_WARD",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "population",
+   "column": "ward",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_MOBILITY_ORIGIN",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "mobility",
+   "column": "origin",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_WARD_MOBILITY_DESTINATION",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "mobility",
+   "column": "destination",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "property": "ward"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.75,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Wards must be one of the 30 wards in areas.geojson. Case/space variants (BARKO, barko, Tabar ) are normalised to the reference spelling; letter-swap typos Bakro->Barko and Taabr->Tabar (D03 C091; the only ward within edit distance 2 and consistent with the recorded health zone) are corrected (agent decision, needs human confirmation)."
+  },
+  {
+   "id": "CLN_HZ_LINELIST",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "linelist",
+   "column": "health_zone",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/health_zones.geojson",
+    "property": "health_zone"
+   },
+   "max_edit_distance": 1,
+   "min_similarity": 0.8,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Health zone must be one of the 5 zones of health_zones.geojson (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_HZ_CONTACTS",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "contacts",
+   "column": "health_zone",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/health_zones.geojson",
+    "property": "health_zone"
+   },
+   "max_edit_distance": 1,
+   "min_similarity": 0.8,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Health zone must be one of the 5 zones of health_zones.geojson (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_HZ_VACCINATIONS",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "vaccinations",
+   "column": "health_zone",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/health_zones.geojson",
+    "property": "health_zone"
+   },
+   "max_edit_distance": 1,
+   "min_similarity": 0.8,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Health zone must be one of the 5 zones of health_zones.geojson (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_HZ_SEROSURVEY",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "serosurvey",
+   "column": "health_zone",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/health_zones.geojson",
+    "property": "health_zone"
+   },
+   "max_edit_distance": 1,
+   "min_similarity": 0.8,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Health zone must be one of the 5 zones of health_zones.geojson (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_HZ_ALERTS",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "alerts",
+   "column": "health_zone",
+   "allowed_geojson": {
+    "path": "data-scenario-B/raw/health_zones.geojson",
+    "property": "health_zone"
+   },
+   "max_edit_distance": 1,
+   "min_similarity": 0.8,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Health zone must be one of the 5 zones of health_zones.geojson (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_HOSPITAL",
+   "kind": "fix_typos_to_allowed",
+   "sheet": "linelist",
+   "column": "hospital",
+   "allowed_ref": {
+    "sheet": "facilities",
+    "column": "hospital"
+   },
+   "max_edit_distance": 2,
+   "min_similarity": 0.8,
+   "on_unmapped": "leave_unresolved",
+   "reason": "Hospital must be one listed in the facilities sheet (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_AGE_LINELIST",
+   "kind": "extract_numeric",
+   "sheet": "linelist",
+   "column": "age",
+   "min": 0,
+   "max": 110,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Ages carry unit words in French/English ('10 ans', '12 yrs', '4y', '16 years'; D02 C025, 1,507 rows); the number is kept, unit dropped, range 0-110 checked. Invalid values are kept and logged, not cleared."
+  },
+  {
+   "id": "CLN_AGE_CONTACTS",
+   "kind": "extract_numeric",
+   "sheet": "contacts",
+   "column": "contact_age",
+   "min": 0,
+   "max": 110,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Ages carry unit words in French/English ('10 ans', '12 yrs', '4y', '16 years'; D02 C025, 1,507 rows); the number is kept, unit dropped, range 0-110 checked. Invalid values are kept and logged, not cleared."
+  },
+  {
+   "id": "CLN_AGE_SEROSURVEY",
+   "kind": "extract_numeric",
+   "sheet": "serosurvey",
+   "column": "age",
+   "min": 0,
+   "max": 110,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Ages carry unit words in French/English ('10 ans', '12 yrs', '4y', '16 years'; D02 C025, 1,507 rows); the number is kept, unit dropped, range 0-110 checked. Invalid values are kept and logged, not cleared."
+  },
+  {
+   "id": "CLN_NUM_VACCINATIONS_DOSES",
+   "kind": "extract_numeric",
+   "sheet": "vaccinations",
+   "column": "doses",
+   "min": 0,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Counts must be non-negative integers (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NUM_ALERTS_ALERTS",
+   "kind": "extract_numeric",
+   "sheet": "alerts",
+   "column": "alerts",
+   "min": 0,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Counts must be non-negative integers (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NUM_ALERTS_INVESTIGATED",
+   "kind": "extract_numeric",
+   "sheet": "alerts",
+   "column": "investigated",
+   "min": 0,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Counts must be non-negative integers (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NUM_ALERTS_VALIDATED",
+   "kind": "extract_numeric",
+   "sheet": "alerts",
+   "column": "validated",
+   "min": 0,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Counts must be non-negative integers (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NUM_FACILITIES_BEDS",
+   "kind": "extract_numeric",
+   "sheet": "facilities",
+   "column": "beds",
+   "min": 0,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Counts must be non-negative integers (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NUM_POPULATION_POPULATION",
+   "kind": "extract_numeric",
+   "sheet": "population",
+   "column": "population",
+   "min": 0,
+   "integer": true,
+   "on_invalid": "leave_unresolved",
+   "reason": "Counts must be non-negative integers (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NUM_MOBILITY_SHARE",
+   "kind": "extract_numeric",
+   "sheet": "mobility",
+   "column": "share_of_contacts",
+   "min": 0,
+   "max": 1,
+   "on_invalid": "leave_unresolved",
+   "reason": "Shares must lie in [0, 1] (already clean; declared so it is enforced)."
+  },
+  {
+   "id": "CLN_NORM_ID",
+   "kind": "normalize_id_in_memory",
+   "sheet": "linelist",
+   "column": "id",
+   "strip_prefix_regex": "^[A-Za-z]+[-_\\s]*",
+   "strip_trailing_dot_zero": true,
+   "strip_leading_zeros": true,
+   "reason": "Alert ids carry an 'ID-' prefix, a '.0' suffix, leading zeros or trailing spaces (D02 C009, 1,195 rows); normalised in memory only, so copies of one alert share a key for deduplication. Ids are never exported."
+  },
+  {
+   "id": "CLN_PAIR_LINELIST",
+   "kind": "validate_pair_lookup",
+   "sheet": "linelist",
+   "col_a": "ward",
+   "col_b": "health_zone",
+   "ref_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "properties": [
+     "ward",
+     "health_zone"
+    ]
+   },
+   "reason": "After ward correction every ward must lie in its recorded health zone (areas.geojson); mismatches are logged, not changed."
+  },
+  {
+   "id": "CLN_PAIR_CONTACTS",
+   "kind": "validate_pair_lookup",
+   "sheet": "contacts",
+   "col_a": "ward",
+   "col_b": "health_zone",
+   "ref_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "properties": [
+     "ward",
+     "health_zone"
+    ]
+   },
+   "reason": "After ward correction every ward must lie in its recorded health zone (areas.geojson); mismatches are logged, not changed."
+  },
+  {
+   "id": "CLN_PAIR_VACCINATIONS",
+   "kind": "validate_pair_lookup",
+   "sheet": "vaccinations",
+   "col_a": "ward",
+   "col_b": "health_zone",
+   "ref_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "properties": [
+     "ward",
+     "health_zone"
+    ]
+   },
+   "reason": "After ward correction every ward must lie in its recorded health zone (areas.geojson); mismatches are logged, not changed."
+  },
+  {
+   "id": "CLN_PAIR_SEROSURVEY",
+   "kind": "validate_pair_lookup",
+   "sheet": "serosurvey",
+   "col_a": "ward",
+   "col_b": "health_zone",
+   "ref_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "properties": [
+     "ward",
+     "health_zone"
+    ]
+   },
+   "reason": "After ward correction every ward must lie in its recorded health zone (areas.geojson); mismatches are logged, not changed."
+  },
+  {
+   "id": "CLN_PAIR_ALERTS",
+   "kind": "validate_pair_lookup",
+   "sheet": "alerts",
+   "col_a": "ward",
+   "col_b": "health_zone",
+   "ref_geojson": {
+    "path": "data-scenario-B/raw/areas.geojson",
+    "properties": [
+     "ward",
+     "health_zone"
+    ]
+   },
+   "reason": "After ward correction every ward must lie in its recorded health zone (areas.geojson); mismatches are logged, not changed."
+  },
+  {
+   "id": "CLN_DEDUP_LINELIST",
+   "kind": "deduplicate_staged",
+   "sheet": "linelist",
+   "require_non_conflicting": true,
+   "min_shared_nonblank": 8,
+   "stages": [
+    {
+     "stage_id": "S0_EXACT",
+     "mode": "exact_row"
+    },
+    {
+     "stage_id": "S1_ID",
+     "mode": "blocking_key",
+     "keys": [
+      "id"
+     ],
+     "flag_conflicts": true
+    },
+    {
+     "stage_id": "S2_NAME_WARD",
+     "mode": "blocking_key",
+     "keys": [
+      "case_name",
+      "ward"
+     ]
+    },
+    {
+     "stage_id": "S2B_FUZZY_NAME",
+     "mode": "fuzzy_name_block",
+     "name_col": "case_name",
+     "block_keys": [
+      "ward",
+      "date_onset"
+     ],
+     "min_similarity": 0.85,
+     "max_edit_distance": 2
+    },
+    {
+     "stage_id": "S2E_NAME_WARD_ID_TYPO",
+     "mode": "blocking_key",
+     "keys": [
+      "case_name",
+      "ward"
+     ],
+     "fuzzy_cols": [
+      {
+       "column": "id",
+       "max_edit_distance": 3,
+       "min_similarity": 0.5
+      }
+     ]
+    },
+    {
+     "stage_id": "S2C_FUZZY_NAME_REPORTING",
+     "mode": "fuzzy_name_block",
+     "name_col": "case_name",
+     "block_keys": [
+      "ward",
+      "date_reporting"
+     ],
+     "min_similarity": 0.85,
+     "max_edit_distance": 2
+    },
+    {
+     "stage_id": "S2D_FUZZY_NAME_TEST",
+     "mode": "fuzzy_name_block",
+     "name_col": "case_name",
+     "block_keys": [
+      "ward",
+      "date_test"
+     ],
+     "min_similarity": 0.85,
+     "max_edit_distance": 2
+    },
+    {
+     "stage_id": "S3_COMPOSITE",
+     "mode": "blocking_key",
+     "min_shared_nonblank": 10,
+     "keys": [
+      "ward",
+      "sex",
+      "age",
+      "date_onset",
+      "date_reporting",
+      "date_test",
+      "case_type"
+     ]
+    },
+    {
+     "stage_id": "S3B_COMPOSITE_DATES",
+     "mode": "blocking_key",
+     "min_shared_nonblank": 10,
+     "keys": [
+      "ward",
+      "date_onset",
+      "date_reporting",
+      "date_test"
+     ]
+    },
+    {
+     "stage_id": "S3C_COMPOSITE_NO_NAME_ID",
+     "mode": "blocking_key",
+     "min_shared_nonblank": 8,
+     "keys": [
+      "ward",
+      "case_type",
+      "date_onset",
+      "date_reporting",
+      "date_test"
+     ]
+    }
+   ],
+   "reason": "The line list has ~1,284 more rows than the briefing's 51,673 records (D11 C236): exact copies (407), copies under a re-formatted id, and copies with a misspelt or blank name/id, and copies re-entered under a mistyped id (same name and ward, ids within 3 edits) or with both id and name blank (composite keys on ward, class and three dates). Copies are merged only when every field both copies fill agrees (require_non_conflicting) and at least 8 (composite stage: 10) fields are shared; blanks are filled only from the other copy of the same record. Pairs that share an id but disagree are kept apart and logged."
+  }
+ ],
+ "link_key_groups": [
+  {
+   "group_id": "PERSON_LINK",
+   "token_prefix": "PERSON_",
+   "columns": [
+    {
+     "sheet": "linelist",
+     "column": "case_name",
+     "output_column": "person_link_token"
+    },
+    {
+     "sheet": "contacts",
+     "column": "from",
+     "output_column": "from_person_link_token"
+    },
+    {
+     "sheet": "contacts",
+     "column": "to",
+     "output_column": "to_person_link_token"
+    },
+    {
+     "sheet": "serosurvey",
+     "column": "named_by",
+     "output_column": "named_by_person_link_token"
+    },
+    {
+     "sheet": "serosurvey",
+     "column": "contact_name",
+     "output_column": "contact_person_link_token"
+    }
+   ],
+   "reason": "Contacts are linked to cases by name (data dictionary); opaque run-local tokens keep case-contact-serosurvey joins possible without exporting names."
+  }
+ ],
+ "validation_targets": [
+  {
+   "id": "TGT_RECORDS",
+   "sheet": "linelist",
+   "metric": "row_count",
+   "expected": 51673,
+   "tolerance_pct": 1.0,
+   "label": "Deduplicated line-list records vs briefing 51,673"
+  },
+  {
+   "id": "TGT_CONFIRMED",
+   "sheet": "linelist",
+   "metric": "count_where",
+   "column": "case_type",
+   "values": [
+    "Confirmed case"
+   ],
+   "expected": 8642,
+   "tolerance_pct": 1.0,
+   "label": "Confirmed vs briefing 8,642"
+  },
+  {
+   "id": "TGT_NOT_A_CASE",
+   "sheet": "linelist",
+   "metric": "count_where",
+   "column": "case_type",
+   "values": [
+    "Not a case"
+   ],
+   "expected": 41103,
+   "tolerance_pct": 1.0,
+   "label": "Not a case vs briefing 41,103"
+  },
+  {
+   "id": "TGT_SUSPECTED",
+   "sheet": "linelist",
+   "metric": "count_where",
+   "column": "case_type",
+   "values": [
+    "Suspected case"
+   ],
+   "expected": 1928,
+   "tolerance_pct": 1.0,
+   "label": "Suspected vs briefing 1,928"
+  },
+  {
+   "id": "TGT_DEATHS",
+   "sheet": "linelist",
+   "metric": "count_where_multi",
+   "conditions": [
+    {
+     "column": "outcome",
+     "values": [
+      "died"
+     ]
+    },
+    {
+     "column": "case_type",
+     "values": [
+      "Confirmed case",
+      "Suspected case"
+     ]
+    }
+   ],
+   "expected": 122,
+   "tolerance_pct": 1.0,
+   "label": "Deaths among alerts not ruled out vs briefing 122"
+  },
+  {
+   "id": "TGT_POPULATION",
+   "sheet": "population",
+   "metric": "sum",
+   "column": "population",
+   "expected": 858000,
+   "tolerance_pct": 0.1,
+   "label": "Census population vs briefing 858,000"
+  }
+ ],
+ "not_cleaned": [
+  {
+   "sheet": "linelist",
+   "columns": [
+    "sex",
+    "age",
+    "date_onset",
+    "date_reporting",
+    "outcome",
+    "vaccination_status"
+   ],
+   "issue": "Random missingness (D04)",
+   "reason": "Blanks are never imputed except where recovered by merging verified duplicate copies of the same record."
+  },
+  {
+   "sheet": "linelist",
+   "columns": [
+    "id"
+   ],
+   "issue": "Ids shared by records that disagree on other fields (conflicting duplicate keys)",
+   "reason": "Could be two people under one id or one person with an entry error; never force-merged, logged in data_unresolved_log.csv for review."
+  },
+  {
+   "sheet": "linelist",
+   "columns": [
+    "outcome",
+    "date_outcome",
+    "hospital",
+    "date_admission"
+   ],
+   "issue": "Paired field missing (D05 C141-C143)",
+   "reason": "A partner value cannot be inferred from the record; left blank and reported."
+  },
+  {
+   "sheet": "contacts",
+   "columns": [
+    "from"
+   ],
+   "issue": "Naming case not found among line-list names (D08 C205, 8.9%) and serosurvey named_by (C206, 8.5%)",
+   "reason": "Name-based linkage fails where the line-list copy of the name is blank or misspelt; links are not guessed. Tokens are exact (normalised) matches only."
+  },
+  {
+   "sheet": "alerts",
+   "columns": [
+    "validated"
+   ],
+   "issue": "Sum of validated alerts (64,182) exceeds line-list records (D08 C208)",
+   "reason": "Alerts are counted by date of alert, including validation after the extract and alerts later found to be duplicates; an aggregate reporting-lag difference, not a cell error."
+  },
+  {
+   "sheet": "population",
+   "columns": [
+    "population"
+   ],
+   "issue": "Census total 857,900 vs briefing 858,000 (D11 C243)",
+   "reason": "The census sheet matches areas.geojson (857,900) exactly; the briefing figure is rounded. No change."
+  },
+  {
+   "sheet": "linelist",
+   "columns": [
+    "date_reporting"
+   ],
+   "issue": "Reporting heap day 2026-04-16 (non-conflicting rows)",
+   "reason": "Kept with a caveat by dq-date-clean; may be a genuine catch-up."
+  },
+  {
+   "sheet": "vaccinations",
+   "columns": [
+    "doses"
+   ],
+   "issue": "Outlying daily dose counts (D09 C212) and 192 zero-dose ward-days",
+   "reason": "Plausible under supply-limited reactive vaccination; not errors."
+  },
+  {
+   "sheet": "facilities",
+   "columns": [
+    "beds"
+   ],
+   "issue": "One hospital with 242 beds (D09 C217)",
+   "reason": "The referral hospital; plausible."
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+grp,week,cases,population,per_100k
+early-start wards,2026-03-02,3,629400,0.5
+early-start wards,2026-03-09,20,629400,3.2
+early-start wards,2026-03-16,42,629400,6.7
+early-start wards,2026-03-23,158,629400,25.1
+early-start wards,2026-03-30,463,629400,73.6
+early-start wards,2026-04-06,1182,629400,187.8
+late-start wards,2026-03-02,0,228500,0
+late-start wards,2026-03-09,0,228500,0
+late-start wards,2026-03-16,0,228500,0
+late-start wards,2026-03-23,2,228500,0.9
+late-start wards,2026-03-30,37,228500,16.2
+late-start wards,2026-04-06,198,228500,86.7

@@ -1,0 +1,2 @@
+rule_id,sheet,column,date,count,local_median,ratio,excess,rows_with_order_conflict
+HEP_LL_REPORTING,linelist,date_reporting,2026-04-16,1647,1081.5,1.523,565.5,604

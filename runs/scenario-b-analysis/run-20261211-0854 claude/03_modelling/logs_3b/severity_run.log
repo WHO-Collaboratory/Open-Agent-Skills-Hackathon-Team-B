@@ -1,0 +1,42 @@
+======================================================================
+SECTION 1: FORMAT-AGNOSTIC DATA DISCOVERY, DEDUPLICATION & BLANKING AUDIT
+======================================================================
+Data source: data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx
+  [linelist    ] <- outbreak_data_processed_2026-04-29.xlsx::linelist [xlsx, 52957 rows x 18 cols]
+  [alerts      ] <- outbreak_data_processed_2026-04-29.xlsx::alerts [xlsx, 1740 rows x 6 cols]
+  [contacts    ] <- outbreak_data_processed_2026-04-29.xlsx::contacts [xlsx, 6354 rows x 11 cols]
+  [serosurvey  ] <- outbreak_data_processed_2026-04-29.xlsx::serosurvey [xlsx, 542 rows x 9 cols]
+  [population  ] <- outbreak_data_processed_2026-04-29.xlsx::population [xlsx, 120 rows x 3 cols]
+  [facilities  ] <- outbreak_data_processed_2026-04-29.xlsx::facilities [xlsx, 30 rows x 6 cols]
+Capability Profile: Full Clinical Severity Suite (age=TRUE, sex=TRUE, hosp=TRUE, vacc=TRUE, regions=30)
+Input: data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx | Cut-off: 2026-04-28 | Dedup: 51672/52957 (merged 1285) | Deaths: 116 conf + 4 susp + 46 not-a-case = 166
+
+======================================================================
+SECTION 2: RIGHT-TRUNCATION-ADJUSTED CLINICAL PROGRESSION DELAYS
+======================================================================
+
+======================================================================
+SECTION 3: MULTI-METHOD CFR, CHR, HFR & FULL SEVERITY PYRAMID
+======================================================================
+CFR Primary (Gamma): 3.19% [2.44-4.15%] | AJ-IPW: 2.94% [2.34-3.68%] | CHR: 15.48% | HFR: 16.84% | IFR (Serosurvey-anchored prior rho=35.0%): 1.09% [0.63-1.74%]
+
+======================================================================
+SECTION 4: AGE-STRATIFIED SEVERITY & CONTINUOUS GAM SMOOTH CURVES
+======================================================================
+
+======================================================================
+SECTION 5: MULTIVARIABLE RISK FACTORS, CAUSAL VE & DEATH RECONCILIATION
+======================================================================
+Warnmeldung:
+Removed 2 rows containing missing values or values outside the scale range
+(`geom_ribbon()`). 
+null device 
+          1 
+null device 
+          1 
+Warnmeldung:
+Removed 1 row containing missing values or values outside the scale range
+(`geom_ribbon()`). 
+null device 
+          1 
+ALL DONE! Outputs saved to runs/scenario-b-analysis/run-20261211-0854/03_modelling/severity (runtime 5.0s).

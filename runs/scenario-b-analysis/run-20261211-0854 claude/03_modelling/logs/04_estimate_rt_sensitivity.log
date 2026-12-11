@@ -1,0 +1,259 @@
+##### rep_days14
+Dropped 30 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 7.19 (5.94-8.68) in the last 7 days vs 6.42 (6.08-6.79) before 
+Reporting delay: gamma, mean 6.26, SD 4.10 (truncation-adjusted) 
+Imputing 536 missing event dates from the report date 
+Weighted rows: expected cases 9690 of 10546 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.21 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.36 (95% CrI 1.30-1.41), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.36 (95% CrI 1.30-1.42), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-16 (onset)  R = 1.42 (95% CrI 1.38-1.46), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-22 (onset (report date - mean delay))  R = 1.37 (95% CrI 1.34-1.41), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-13 (infection)  R = 1.39 (95% CrI 1.25-1.51), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 17 Apr., 18 Apr., 19 Apr., 23 Apr., 24 Apr., 25 Apr., 26 Apr. 
+Nowcast check on 2026-04-19: Cori 1.36 vs report-date growth 1.36 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.48 on 2026-04-28; report-date growth 1.37 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/rep_days14 
+##### gi_gamma_empirical
+Dropped 30 rows with no usable date 
+Generation interval: gamma, mean 2.75, SD 1.36 
+Reporting delay stability: mean 6.26 (5.99-6.54) in the last 14 days vs 5.56 (5.39-5.73) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: gamma, mean 5.84, SD 3.81 (truncation-adjusted) 
+Imputing 536 missing event dates from the report date 
+Weighted rows: expected cases 9690 of 10546 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.21 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.35 (95% CrI 1.29-1.40), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.35 (95% CrI 1.29-1.41), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-15 (onset)  R = 1.44 (95% CrI 1.40-1.49), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-22 (onset (report date - mean delay))  R = 1.38 (95% CrI 1.35-1.41), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.35 (95% CrI 1.25-1.45), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 16 Apr., 17 Apr., 18 Apr., 19 Apr., 23 Apr., 24 Apr., 25 Apr., 26 Apr. 
+Nowcast check on 2026-04-19: Cori 1.35 vs report-date growth 1.36 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.44 on 2026-04-28; report-date growth 1.38 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/gi_gamma_empirical 
+##### gi_literature_cowling2009
+Dropped 30 rows with no usable date 
+Generation interval: gamma, mean 3.60, SD 1.60 
+Reporting delay stability: mean 6.26 (5.99-6.54) in the last 14 days vs 5.56 (5.39-5.73) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: gamma, mean 5.84, SD 3.81 (truncation-adjusted) 
+Imputing 536 missing event dates from the report date 
+Weighted rows: expected cases 9690 of 10546 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.27 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.47 (95% CrI 1.41-1.53), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-15 (onset)  R = 1.49 (95% CrI 1.43-1.55), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-15 (onset)  R = 1.60 (95% CrI 1.56-1.66), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-22 (onset (report date - mean delay))  R = 1.51 (95% CrI 1.47-1.55), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.49 (95% CrI 1.37-1.63), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 06 Apr., 16 Apr., 17 Apr., 18 Apr., 19 Apr., 23 Apr., 24 Apr., 25 Apr., 26 Apr. 
+Nowcast check on 2026-04-19: Cori 1.47 vs report-date growth 1.49 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.60 on 2026-04-28; report-date growth 1.51 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/gi_literature_cowling2009 
+##### gi_from_si
+Dropped 30 rows with no usable date 
+Serial interval: lognormal, mean 2.76, SD 1.44 -> generation interval (gamma) mean 2.76, SD 0.56 
+  WARNING: var(SI) - 2 var(incubation) was below the floor in 35% of draws: the independence assumption is doubtful; compare with --gi-from-si no 
+Reporting delay stability: mean 6.26 (5.99-6.54) in the last 14 days vs 5.56 (5.39-5.73) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: gamma, mean 5.84, SD 3.81 (truncation-adjusted) 
+Imputing 536 missing event dates from the report date 
+Weighted rows: expected cases 9690 of 10546 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.42 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.35 (95% CrI 1.29-1.41), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-17 (onset)  R = 1.36 (95% CrI 1.29-1.42), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-15 (onset)  R = 1.46 (95% CrI 1.42-1.51), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-22 (onset (report date - mean delay))  R = 1.39 (95% CrI 1.35-1.42), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.34 (95% CrI 1.22-1.46), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 06 Apr., 16 Apr., 17 Apr., 18 Apr., 19 Apr., 23 Apr., 24 Apr., 25 Apr., 26 Apr. 
+Nowcast check on 2026-04-19: Cori 1.35 vs report-date growth 1.37 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.44 on 2026-04-28; report-date growth 1.39 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/gi_from_si 
+##### confirmed_only
+Dropped 26 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 4.69 (4.53-4.85) in the last 14 days vs 5.29 (5.14-5.45) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: gamma, mean 5.05, SD 3.39 (truncation-adjusted) 
+Imputing 439 missing event dates from the report date 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.22 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-21 (onset)  R = 1.28 (95% CrI 1.23-1.33), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-17 (onset)  R = 1.30 (95% CrI 1.24-1.35), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-15 (onset)  R = 1.43 (95% CrI 1.39-1.48), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-19 (onset (report date - mean delay))  R = 1.37 (95% CrI 1.33-1.40), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-15 (infection)  R = 1.33 (95% CrI 1.24-1.43), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 02 Apr., 06 Apr., 16 Apr., 17 Apr., 18 Apr., 19 Apr., 20 Apr., 21 Apr., 24 Apr., 25 Apr., 26 Apr., 27 Apr., 28 Apr. 
+Nowcast check on 2026-04-19: Cori 1.30 vs report-date growth 1.37 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.02 on 2026-04-28; report-date growth 1.27 for 2026-04-23. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-22 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/confirmed_only 
+##### window14
+Dropped 30 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 6.26 (5.99-6.54) in the last 14 days vs 5.56 (5.39-5.73) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: gamma, mean 5.84, SD 3.81 (truncation-adjusted) 
+Imputing 536 missing event dates from the report date 
+Weighted rows: expected cases 9690 of 10546 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.53 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.38 (95% CrI 1.32-1.44), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.38 (95% CrI 1.33-1.43), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-15 (onset)  R = 1.44 (95% CrI 1.39-1.48), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-22 (onset (report date - mean delay))  R = 1.37 (95% CrI 1.34-1.41), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.39 (95% CrI 1.27-1.51), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 06 Apr., 16 Apr., 17 Apr., 18 Apr., 19 Apr., 23 Apr., 24 Apr., 25 Apr., 26 Apr. 
+Nowcast check on 2026-04-19: Cori 1.38 vs report-date growth 1.36 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.42 on 2026-04-28; report-date growth 1.37 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/window14 
+##### rep_dist_lognormal
+Dropped 30 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 11.11 (9.77-12.66) in the last 14 days vs 6.22 (5.91-6.53) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: lognormal, mean 7.40, SD 7.26 (truncation-adjusted) 
+Imputing 536 missing event dates from the report date 
+Weighted rows: expected cases 9690 of 10546 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.24 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-17 (onset)  R = 1.37 (95% CrI 1.31-1.45), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-14 (onset)  R = 1.39 (95% CrI 1.33-1.46), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-16 (onset)  R = 1.43 (95% CrI 1.39-1.47), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-21 (onset (report date - mean delay))  R = 1.37 (95% CrI 1.34-1.41), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-10 (infection)  R = 1.50 (95% CrI 1.32-1.69), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 17 Apr., 18 Apr., 19 Apr., 26 Apr., 28 Apr. 
+Nowcast check on 2026-04-17: Cori 1.37 vs report-date growth 1.37 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.70 on 2026-04-28; report-date growth 1.37 for 2026-04-21. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-18 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/rep_dist_lognormal 
+##### zone_Lifelo
+Filter health_zone=Lifelo: 3057 rows 
+Dropped 9 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 7.06 (6.44-7.71) in the last 14 days vs 6.16 (5.86-6.48) before 
+Reporting delay: gamma, mean 6.43, SD 4.04 (truncation-adjusted) 
+Imputing 147 missing event dates from the report date 
+Weighted rows: expected cases 2873 of 3048 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.28 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.24 (95% CrI 1.14-1.34), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.24 (95% CrI 1.15-1.34), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              none 
+  Growth rate by report date (no nowcast)    2026-04-19 (onset (report date - mean delay))  R = 1.25 (95% CrI 1.20-1.30), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-13 (infection)  R = 1.26 (95% CrI 1.07-1.46), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 05 Apr., 06 Apr., 07 Apr., 11 Apr., 17 Apr., 18 Apr., 19 Apr., 20 Apr., 23 Apr., 26 Apr., 28 Apr. 
+Nowcast check on 2026-04-19: Cori 1.24 vs report-date growth 1.25 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.65 on 2026-04-28; report-date growth 1.29 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Lifelo 
+##### zone_Mita
+Filter health_zone=Mita: 2762 rows 
+Dropped 7 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 4.45 (4.21-4.69) in the last 14 days vs 4.45 (4.22-4.70) before 
+Reporting delay: gamma, mean 4.47, SD 2.79 (truncation-adjusted) 
+Imputing 167 missing event dates from the report date 
+Weighted rows: expected cases 2574 of 2755 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.05 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-21 (onset)  R = 1.30 (95% CrI 1.21-1.41), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-18 (onset)  R = 1.32 (95% CrI 1.22-1.43), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              none 
+  Growth rate by report date (no nowcast)    2026-04-24 (onset (report date - mean delay))  R = 1.33 (95% CrI 1.28-1.38), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-17 (infection)  R = 1.32 (95% CrI 1.15-1.47), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 04 Apr., 08 Apr., 09 Apr., 10 Apr., 11 Apr., 12 Apr., 25 Apr., 28 Apr. 
+Most recent: Cori (nowcast) 1.28 on 2026-04-28; report-date growth 1.33 for 2026-04-24. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-22 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Mita 
+##### zone_Ostan
+Filter health_zone=Ostan: 1416 rows 
+Dropped 4 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 8.98 (7.44-10.76) in the last 14 days vs 6.47 (5.87-7.17) before 
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare. 
+Reporting delay: gamma, mean 7.24, SD 4.57 (truncation-adjusted) 
+Imputing 56 missing event dates from the report date 
+Weighted rows: expected cases 1225 of 1412 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.59 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-17 (onset)  R = 1.42 (95% CrI 1.26-1.60), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-14 (onset)  R = 1.43 (95% CrI 1.23-1.65), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              none 
+  Growth rate by report date (no nowcast)    none 
+  Renewal on back-calculated infections      2026-04-12 (infection)  R = 1.53 (95% CrI 1.10-2.30), P(R>1) = 0.99 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 13 Apr., 14 Apr., 17 Apr., 24 Apr., 28 Apr. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-18 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Ostan 
+##### zone_Renna
+Filter health_zone=Renna: 1605 rows 
+Dropped 8 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 6.45 (5.67-7.31) in the last 14 days vs 5.25 (4.77-5.79) before 
+Reporting delay: gamma, mean 5.78, SD 3.96 (truncation-adjusted) 
+Imputing 78 missing event dates from the report date 
+Weighted rows: expected cases 1453 of 1597 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.27 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.51 (95% CrI 1.37-1.64), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.52 (95% CrI 1.37-1.68), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              none 
+  Growth rate by report date (no nowcast)    none 
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.59 (95% CrI 1.31-1.87), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 14 Apr., 15 Apr., 23 Apr., 26 Apr. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Renna 
+##### zone_Renren
+Filter health_zone=Renren: 1736 rows 
+Dropped 2 rows with no usable date 
+Generation interval: lognormal, mean 2.76, SD 1.44 
+Reporting delay stability: mean 6.20 (5.56-6.91) in the last 14 days vs 5.59 (5.13-6.10) before 
+Reporting delay: gamma, mean 5.86, SD 3.91 (truncation-adjusted) 
+Imputing 88 missing event dates from the report date 
+Weighted rows: expected cases 1564 of 1734 rows 
+ 
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.08 (1 = Poisson) 
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases): 
+  Renewal (Cori), Rt by onset date           2026-04-19 (onset)  R = 1.38 (95% CrI 1.27-1.53), P(R>1) = 1.00 
+  Wallinga-Teunis, case Rt by infector onset 2026-04-16 (onset)  R = 1.41 (95% CrI 1.28-1.54), P(R>1) = 1.00 
+  Growth rate of nowcast onsets              2026-04-17 (onset)  R = 1.46 (95% CrI 1.36-1.57), P(R>1) = 1.00 
+  Growth rate by report date (no nowcast)    2026-04-18 (onset (report date - mean delay))  R = 1.47 (95% CrI 1.39-1.56), P(R>1) = 1.00 
+  Renewal on back-calculated infections      2026-04-14 (infection)  R = 1.42 (95% CrI 1.14-1.77), P(R>1) = 1.00 
+Growth method not log-linear (curvature p < 0.05) in windows ending: 18 Apr., 19 Apr. 
+Nowcast check on 2026-04-18: Cori 1.41 vs report-date growth 1.47 (independent of the nowcast) 
+Most recent: Cori (nowcast) 1.37 on 2026-04-28; report-date growth 1.43 for 2026-04-22. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates. 
+ 
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-20 to 2026-04-28 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/zone_Renren 

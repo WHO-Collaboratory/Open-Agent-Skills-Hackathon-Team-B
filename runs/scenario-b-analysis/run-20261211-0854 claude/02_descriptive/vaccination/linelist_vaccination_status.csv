@@ -1,0 +1,4 @@
+case_type,n,vaccinated,unvaccinated,status_missing,pct_vaccinated_known,pct_low,pct_high,vaccinated_ge14d_before_onset,vaccinated_0_13d_before_onset,vaccinated_after_onset,vaccinated_onset_or_date_missing
+Confirmed case,8642,1104,6855,683,13.871089332830758,13.129140344346569,14.647897165477703,320,608,124,52
+Not a case,41114,6751,31110,3253,17.831013443913264,17.448720963002657,18.219833132351855,469,1136,4780,366
+Suspected case,1928,293,1490,145,16.432978126752666,14.785400184046566,18.2248848610846,113,130,34,16

@@ -1,0 +1,10 @@
+step,n,note
+processed linelist rows,52957,
+step1 exact duplicate rows removed,482,
+step2+3 rows merged into same-id or compatible id-missing records,791,721 id-missing rows joined a record (28 without name); 1 ambiguous kept separate; 0 merged records with conflicting values
+de-duplicated records,51684,official 51673; diff 11
+Confirmed case: de-duplicated (raw rows 8852),8642,official 8642; diff 0
+Suspected case: de-duplicated (raw rows 1972),1928,official 1928; diff 0
+Not a case: de-duplicated (raw rows 42133),41114,official 41103; diff 11
+deaths among confirmed+suspected: de-duplicated (raw rows 122),120,official 122; diff -2
+deaths among Not a case (de-duplicated; excluded from disease numerators),46,

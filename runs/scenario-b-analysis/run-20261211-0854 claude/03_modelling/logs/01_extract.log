@@ -1,0 +1,33 @@
+Warnmeldung:
+In `[.data.table`(ll, , `:=`(grp, vapply(seq_len(n_raw), find_root,  :
+  A shallow copy of this data.table was taken so that := can add or remove 1 columns by reference. At an earlier point, this data.table was copied by R (or was created manually using structure() or similar). Avoid names<- and attr<- which in R currently (and oddly) may copy the whole data.table. Use set* syntax instead to avoid copying: ?set, ?setnames and ?setattr. It's also not unusual for data.table-agnostic packages to produce tables affected by this issue. If this message doesn't help, please report your use case to the data.table issue tracker so the root cause can be fixed or this message improved.
+                          item     value
+                        <char>     <num>
+ 1:          raw_linelist_rows 52957.000
+ 2:     after_union_find_dedup 51716.000
+ 3:          merged_duplicates  1241.000
+ 4:        after_cutoff_filter 51716.000
+ 5:                  confirmed  8648.000
+ 6:                  suspected  1928.000
+ 7:                 not_a_case 41140.000
+ 8:    confirmed_missing_onset   465.000
+ 9:   confirmed_missing_report   495.000
+10:    suspected_weight_median     0.573
+11:       suspected_weight_min     0.078
+12:       suspected_weight_max     0.713
+13:   suspected_expected_cases  1069.500
+14:     contact_pairs_was_case   582.000
+15:            si_pairs_linked   408.000
+16: si_pairs_name_ward_age_sex   315.000
+17:         si_pairs_name_only    93.000
+18:                si_negative     0.000
+19:                    si_zero     0.000
+20:    exposure_window_records   754.000
+                          item     value
+                        <char>     <num>
+SI summary (days):
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  1.000   2.000   2.000   2.745   4.000  16.000 
+
+(-Inf,-1]    (-1,0]     (0,3]     (3,6]    (6,10] (10, Inf] 
+        0         0       303        98         6         1 

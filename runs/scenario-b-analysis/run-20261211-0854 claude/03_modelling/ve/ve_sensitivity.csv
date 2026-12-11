@@ -1,0 +1,11 @@
+analysis,ve_pct,lo95,hi95,n_records,note
+"Main: ward x ISO week FE + age + sex, lag 14 d",27.6,-1.1,48.2,15846,""
+Ward x 3-day window FE,31.6,4.5,51,14548,""
+Coarser: health zone x week FE,6.2,-29.5,32,18839,""
+Ward + onset-day as separate terms (skill-severity/forecast style),35.4,9.5,53.8,18839,""
+Protection lag 10 d,7.6,-16.2,26.6,15846,""
+Protection lag 21 d,46.8,-67.7,83.1,15846,""
+Unknown status counted as unvaccinated,27.4,-1.4,48,17213,""
+Lag 18 d before onset (= 14 d before infection + ~3-4 d incubation; matches severity/forecast skills),51.2,10.6,73.4,15846,""
+No completeness cut-off (onsets to 2026-04-28),30.1,18.1,40.4,25004,""
+Crude (no adjustment),-132.9,-216.8,-71.3,18839,""

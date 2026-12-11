@@ -1,0 +1,211 @@
+       sheet  processed_rows  cleaned_records  merged_away  processed_rows_covered
+    linelist           52957            51681         1276                   52957
+    contacts            6354             6354            0                    6354
+vaccinations            1080             1080            0                    1080
+  serosurvey             542              542            0                     542
+      alerts            1740             1740            0                    1740
+  facilities              30               30            0                      30
+  population             120              120            0                     120
+    mobility             900              900            0                     900
+   sheet             column          cleaned_column  rows  equal_nonblank  both_blank  cleaned_blank_processed_filled  processed_blank_cleaned_filled  different_values  agreement_pct
+linelist                sex                     sex 52957           49936        3019                               0                               1                 1         99.996
+linelist                age                     age 52957           50045        2910                               0                               2                 0         99.996
+linelist         date_onset       date_onset__clean 52957           50088        2829                               7                               0                33         99.924
+linelist     date_reporting   date_reporting__clean 52957           49304        3009                             611                               0                33         98.784
+linelist          date_test        date_test__clean 52957           50978        1972                               7                               0                 0         99.987
+linelist     date_admission   date_admission__clean 52957            2108       50848                               0                               0                 1         99.998
+linelist            outcome                 outcome 52957           41743       11213                               0                               1                 0         99.998
+linelist       date_outcome     date_outcome__clean 52957           41755       11191                               2                               2                 7         99.979
+linelist vaccination_status      vaccination_status 52957           48682        4086                               0                             189                 0         99.643
+linelist   date_vaccination date_vaccination__clean 52957            8326       44601                               0                              30                 0         99.943
+{
+"case_type": {
+"processed_all_rows": {
+"Not a case": 42133,
+"Confirmed case": 8852,
+"Suspected case": 1972
+},
+"processed_rows_of_kept_records": {
+"Not a case": 41109,
+"Confirmed case": 8642,
+"Suspected case": 1930
+},
+"cleaned": {
+"Not a case": 41109,
+"Confirmed case": 8642,
+"Suspected case": 1930
+},
+"briefing": {
+"Confirmed case": 8642,
+"Not a case": 41103,
+"Suspected case": 1928
+}
+},
+"outcome": {
+"processed_all_rows": {
+"recovered": 41574,
+"(blank)": 11214,
+"died": 169
+},
+"processed_rows_of_kept_records": {
+"recovered": 40581,
+"(blank)": 10934,
+"died": 166
+},
+"cleaned": {
+"recovered": 40581,
+"(blank)": 10934,
+"died": 166
+}
+},
+"deaths_not_ruled_out": {
+"processed_all_rows": 122,
+"processed_rows_of_kept_records": 120,
+"cleaned": 120,
+"briefing": 122
+},
+"sex": {
+"processed_all_rows": {
+"f": 25906,
+"m": 24031,
+"(blank)": 3020
+},
+"cleaned": {
+"f": 25273,
+"m": 23455,
+"(blank)": 2953
+}
+}
+}
+{
+"date_onset": {
+"processed_min": "2026-03-02",
+"processed_max": "2026-04-28",
+"processed_n": 50128,
+"cleaned_min": "2026-03-02",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 48907
+},
+"date_reporting": {
+"processed_min": "2026-03-02",
+"processed_max": "2026-04-28",
+"processed_n": 49948,
+"cleaned_min": "2026-03-02",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 48143
+},
+"date_test": {
+"processed_min": "2026-03-02",
+"processed_max": "2026-04-28",
+"processed_n": 50985,
+"cleaned_min": "2026-03-02",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 49744
+},
+"date_admission": {
+"processed_min": "2026-03-03",
+"processed_max": "2026-04-28",
+"processed_n": 2109,
+"cleaned_min": "2026-03-03",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 2048
+},
+"date_outcome": {
+"processed_min": "2026-03-03",
+"processed_max": "2026-04-28",
+"processed_n": 41764,
+"cleaned_min": "2026-03-03",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 40760
+},
+"date_first_contact": {
+"processed_min": "2026-03-11",
+"processed_max": "2026-04-26",
+"processed_n": 918,
+"cleaned_min": "2026-03-11",
+"cleaned_max": "2026-04-26",
+"cleaned_n": 897
+},
+"date_last_contact": {
+"processed_min": "2026-03-16",
+"processed_max": "2026-04-28",
+"processed_n": 929,
+"cleaned_min": "2026-03-16",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 905
+},
+"date_vaccination": {
+"processed_min": "2026-03-24",
+"processed_max": "2026-04-28",
+"processed_n": 8326,
+"cleaned_min": "2026-03-24",
+"cleaned_max": "2026-04-28",
+"cleaned_n": 8149
+}
+}
+{
+"linelist.ward": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"contacts.ward": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"vaccinations.ward": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"serosurvey.ward": {
+"processed_distinct": 29,
+"cleaned_distinct": 29,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"alerts.ward": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"facilities.ward": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"population.ward": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"mobility.origin": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+},
+"mobility.destination": {
+"processed_distinct": 30,
+"cleaned_distinct": 30,
+"same_set": true,
+"only_processed": [],
+"only_cleaned": []
+}
+}
+row map: 52957 rows, 51681 kept

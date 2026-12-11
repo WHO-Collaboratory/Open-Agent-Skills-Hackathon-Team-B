@@ -1,0 +1,18 @@
+sheet,excel_row,columns,issue_class,reason_unresolved
+linelist,26466,id,conflicting_duplicate_key,Shares key (id) with Excel row 2435 but conflicts on 8 field(s); not merged under S1_ID
+linelist,42302,id,conflicting_duplicate_key,Shares key (id) with Excel row 7055 but conflicts on 6 field(s); not merged under S1_ID
+linelist,7990,id,conflicting_duplicate_key,Shares key (id) with Excel row 7756 but conflicts on 5 field(s); not merged under S1_ID
+linelist,30838,id,conflicting_duplicate_key,Shares key (id) with Excel row 9135 but conflicts on 6 field(s); not merged under S1_ID
+linelist,52696,id,conflicting_duplicate_key,Shares key (id) with Excel row 9945 but conflicts on 7 field(s); not merged under S1_ID
+linelist,21347,id,conflicting_duplicate_key,Shares key (id) with Excel row 13128 but conflicts on 8 field(s); not merged under S1_ID
+linelist,21994,id,conflicting_duplicate_key,Shares key (id) with Excel row 13324 but conflicts on 9 field(s); not merged under S1_ID
+linelist,39835,id,conflicting_duplicate_key,Shares key (id) with Excel row 16168 but conflicts on 7 field(s); not merged under S1_ID
+linelist,39864,id,conflicting_duplicate_key,Shares key (id) with Excel row 18997 but conflicts on 10 field(s); not merged under S1_ID
+linelist,52345,id,conflicting_duplicate_key,Shares key (id) with Excel row 20551 but conflicts on 8 field(s); not merged under S1_ID
+linelist,48226,id,conflicting_duplicate_key,Shares key (id) with Excel row 23406 but conflicts on 8 field(s); not merged under S1_ID
+linelist,37837,id,conflicting_duplicate_key,Shares key (id) with Excel row 24881 but conflicts on 7 field(s); not merged under S1_ID
+linelist,48842,id,conflicting_duplicate_key,Shares key (id) with Excel row 27511 but conflicts on 8 field(s); not merged under S1_ID
+linelist,32467,id,conflicting_duplicate_key,Shares key (id) with Excel row 29654 but conflicts on 6 field(s); not merged under S1_ID
+linelist,39294,id,conflicting_duplicate_key,Shares key (id) with Excel row 34934 but conflicts on 7 field(s); not merged under S1_ID
+linelist,43016,id,conflicting_duplicate_key,Shares key (id) with Excel row 38148 but conflicts on 7 field(s); not merged under S1_ID
+linelist,41644,id,conflicting_duplicate_key,Shares key (id) with Excel row 40563 but conflicts on 6 field(s); not merged under S1_ID

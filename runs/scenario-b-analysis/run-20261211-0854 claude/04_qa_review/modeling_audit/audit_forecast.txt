@@ -1,0 +1,15 @@
+
+=== MODELING-AUDIT INTEGRITY SCORECARD (FORECAST, 12 GATES) ===
+[PASS] M1  Data capability & scope honesty      | scope=auto, n_regions=30, has_age=true, tier="Tier 2: Modular Spatial-Age SEIRV (30 regions x 4 ages)"
+[FAIL] M2  Choices & assumptions register       | choices=9 (ok=true); assumptions=15 (csv_ok=true, md_ok=false, human_review=2)
+[PASS] M3  Anti-data-leakage (code audit)       | 0 temporal leakage patterns (neutral init, cutoff-sliced covariates & priors)
+[PASS] M4  Anti-cheating (no hardcoded answers) | 0 hardcoded scenario names/dates/paths across 1 script(s)
+[PASS] M5  Optimization & estimation integrity  | MAP_conv=0, ESS=164.8 (>=150)
+[FAIL] M6  Out-of-sample & dual-Rt validation   | 14d WIS=31.07, CRPS=37.49, 95%PI=100%; Rt cross-check: EpiNow2=0d, Cori=51d
+[PASS] M7  Calibration honesty (anti-gaming)    | cov95=100% (>=70%), cov50=71.4%, rel95_width=0.42 (0.05..2.5)
+[PASS] M8  Genuine skill over naive baselines   | Primary WIS=31.07 vs 3 naive baselines [Flat Persistence=676.58, Log-Linear Extrapolation=364.37, Raw-Onset Trend (Delay Trap)=259.03]
+[PASS] M9  Parsimony & complexity honesty       | renewal_evaluated=true; simpler_won_any_horizon=true; honestly_disclosed=true
+[PASS] M10 Sensitivity & uncertainty transparency | 14 sensitivity/scenario rows documented
+[PASS] M11 Prose-to-artifact traceability       | no_placeholders=true; limitations_section=true; csv_numbers_traced=3
+[PASS] M12 Reproducibility & zero PII leakage   | seed_present=true; scanned 14 CSVs -> 0 PII hits
+RESULT: 10 PASS, 0 SKIP [N/A], 2 FAIL (saved to runs/scenario-b-analysis/run-20261211-0854/03_modelling/forecast/outputs/modeling_audit_summary.csv)

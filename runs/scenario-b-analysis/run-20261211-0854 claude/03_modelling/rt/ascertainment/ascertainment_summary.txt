@@ -1,0 +1,12 @@
+Weekly testing and case finding (week starting; incomplete weeks marked FALSE):
+
+Last 4 complete weeks (2026-03-23 to 2026-04-13):
+  tested: last week 7693 vs 6009 average before (x1.28)
+  positive: x4.31; positivity 2.9% -> 38.1%
+  share_investigated: 93% -> 93%
+  share_validated: 48% -> 58%
+  Untested suspected cases in the last 2 weeks: 1825 (25% of tested + pending)
+
+FLAGS (a person should review these before Rt is used):
+  - Positivity 38% (> 20%): testing is likely missing cases; if the number tested cannot grow, case counts understate growth and Rt is biased towards 1.
+  - 25% of recent suspected cases are untested: recent counts depend on the positivity assumed for them.

@@ -1,0 +1,11 @@
+section,group,deaths,hospitalized_deaths,non_hospitalized_deaths,median_age,median_onset_to_report,median_onset_to_death,notes
+All deduplicated deaths by case_type,Confirmed case,116,93,23,10,4,9,Subject to random outcome blanking
+All deduplicated deaths by case_type,Suspected case,4,3,1,16.5,5.5,4.5,Awaiting test
+All deduplicated deaths by case_type,Not a case,46,30,16,31.5,4,8.5,Tested negative (non-outbreak / background illness)
+Confirmed deaths by hospitalization status,Hospitalized,93,93,0,10,4,9,"Ages: 0-4=35, 5-14=25, 15-64=19, 65+=9, Unk=5"
+Confirmed deaths by hospitalization status,Not hospitalized,23,0,23,11,6,9,"Ages: 0-4=4, 5-14=7, 15-64=8, 65+=0, Unk=4"
+Confirmed deaths by health zone,Lifelo,47,35,12,10,5,9,26% non-hospitalized
+Confirmed deaths by health zone,Mita,21,17,4,7.5,4.5,10,19% non-hospitalized
+Confirmed deaths by health zone,Renren,20,17,3,4,3,8.5,15% non-hospitalized
+Confirmed deaths by health zone,Renna,15,14,1,15,3,10,7% non-hospitalized
+Confirmed deaths by health zone,Ostan,13,10,3,13,5,8,23% non-hospitalized

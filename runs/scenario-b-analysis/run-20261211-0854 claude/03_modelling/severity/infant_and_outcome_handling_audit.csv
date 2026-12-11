@@ -1,0 +1,10 @@
+check,result
+Processed linelist: records with age == 0,0
+Processed linelist: records with 0 < age < 1,0
+Processed linelist: minimum age,1
+Processed linelist: age missing,2912
+"Raw linelist: age strings indicating months/<1 (e.g. 'mo', 'month', '<1', '0')",0
+Processed outcome values not already lower-case/trimmed,0
+"Skill age_group cut (breaks -1,4,14,64,200) includes age 0",yes
+"Skill age_fine cut (breaks 0,2,...) includes age 0",NO - latent bug (age 0 would fall outside fine bands); patched copy uses -1
+Patched vs unpatched severity outputs (all primary CSVs),identical (0 records affected)

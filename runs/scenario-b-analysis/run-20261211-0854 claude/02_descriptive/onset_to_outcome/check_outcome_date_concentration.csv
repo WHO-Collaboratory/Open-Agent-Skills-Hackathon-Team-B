@@ -1,0 +1,71 @@
+"scope","unit","outcome","n","top_date","n_top_date","pct_on_top2_dates","onset_iqr_days","outcome_date_iqr_days","flag"
+"all records","all","died",105,"2026-04-28",14,26,8,7,FALSE
+"all records","all","recovered",4632,"2026-04-27",431,18,9,9,FALSE
+"health_zone","Lifelo","died",41,"2026-04-24",7,29,7,9,FALSE
+"health_zone","Mita","died",20,"2026-04-25",4,40,6.75,6.25,FALSE
+"health_zone","Ostan","died",11,"2026-04-26",2,36,7,5,FALSE
+"health_zone","Renren","died",17,"2026-04-12",2,24,8,11,FALSE
+"health_zone","Renna","died",16,"2026-04-27",4,44,5.5,3,FALSE
+"health_zone","Lifelo","recovered",1573,"2026-04-26",121,15,10,10,FALSE
+"health_zone","Mita","recovered",1142,"2026-04-27",122,20,9,8,FALSE
+"health_zone","Ostan","recovered",608,"2026-04-28",75,23,9,7,FALSE
+"health_zone","Renren","recovered",719,"2026-04-26",72,20,9,7,FALSE
+"health_zone","Renna","recovered",590,"2026-04-27",73,23,8,6,FALSE
+"ward","Dabel","died",24,"2026-04-24",5,38,6.5,9.25,FALSE
+"ward","Ostsa","died",9,"2026-04-21",2,44,6,5,FALSE
+"ward","Ilvelko","died",12,"2026-04-26",3,33,5.5,6.25,FALSE
+"ward","Kopolko","died",7,"2026-04-12",1,29,8.5,7,FALSE
+"ward","Vakir","died",6,"2026-04-09",1,33,5.25,4,FALSE
+"ward","Lilo","died",6,"2026-04-19",2,50,8,9,FALSE
+"ward","Lira","died",6,"2026-04-27",2,50,5.25,1.75,FALSE
+"ward","Dabel","recovered",965,"2026-04-25",78,15,11,12,FALSE
+"ward","Ostsa","recovered",317,"2026-04-27",27,17,11,10,FALSE
+"ward","Barko","recovered",146,"2026-04-27",19,23,8,8,FALSE
+"ward","Sakari","recovered",117,"2026-04-25",14,21,7,6,FALSE
+"ward","Tabar","recovered",72,"2026-04-27",11,29,8.25,7,FALSE
+"ward","Ilvelko","recovered",685,"2026-04-27",73,20,10,9,FALSE
+"ward","Kopolko","recovered",362,"2026-04-25",41,22,9,7,FALSE
+"ward","Vakir","recovered",180,"2026-04-23",24,23,8,8,FALSE
+"ward","Lilo","recovered",108,"2026-04-26",13,20,8.5,10,FALSE
+"ward","Lira","recovered",210,"2026-04-27",27,24,8,6,FALSE
+"ward","Anrentor","recovered",153,"2026-04-27",16,20,10,8,FALSE
+"ward","Dukir","recovered",85,"2026-04-26",10,22,6,7,FALSE
+"ward","Umanve","recovered",131,"2026-04-26",18,24,7,7,FALSE
+"ward","Marte","recovered",70,"2026-04-27",9,24,7,5,FALSE
+"ward","Feostfe","recovered",234,"2026-04-28",30,24,8,8,FALSE
+"ward","Feka","recovered",32,"2026-04-21",3,19,9,13.5,FALSE
+"ward","Pollitor","recovered",40,"2026-04-26",8,30,6.75,10.25,FALSE
+"ward","Sanos","recovered",65,"2026-04-25",10,28,7,4,FALSE
+"ward","Nosbelli","recovered",19,"2026-04-26",4,32,8.5,5.5,FALSE
+"ward","Torve","recovered",23,"2026-04-26",4,35,8.5,5.5,FALSE
+"ward","Mimo","recovered",128,"2026-04-28",16,24,8,7,FALSE
+"ward","Veil","recovered",111,"2026-04-25",15,26,7.5,5,FALSE
+"ward","Nosmi","recovered",55,"2026-04-27",9,27,5,7.5,FALSE
+"ward","Zenmisa","recovered",31,"2026-04-27",4,26,9.5,8.5,FALSE
+"ward","Renlo","recovered",61,"2026-04-27",9,30,7,6,FALSE
+"ward","Vami","recovered",19,"2026-04-25",3,32,7.5,5.5,FALSE
+"ward","Koli","recovered",22,"2026-04-28",6,41,8,5.75,FALSE
+"ward","Feumlo","recovered",73,"2026-04-28",13,30,7,6,FALSE
+"ward","Velbelfe","recovered",85,"2026-04-18",9,21,7,8,FALSE
+"ward","Dateri","recovered",33,"2026-04-27",7,36,7,8,FALSE
+"hospital","Dabel Hospital","died",13,"2026-04-24",3,38,5,5,FALSE
+"hospital","Ilvelko Hospital","died",25,"2026-04-28",5,36,6,9,FALSE
+"hospital","Dabel Hospital","recovered",106,"2026-04-28",8,14,13.75,11.75,FALSE
+"hospital","Ilvelko Hospital","recovered",173,"2026-04-27",21,24,8,7,FALSE
+"hospital","Ostsa Hospital","recovered",40,"2026-04-20",7,28,10,7.25,FALSE
+"hospital","Sakari Hospital","recovered",13,"2026-04-21",2,31,5,5,FALSE
+"hospital","Kopolko Hospital","recovered",42,"2026-04-26",6,26,13,9,FALSE
+"hospital","Anrentor Hospital","recovered",12,"2026-04-19",2,33,12,8,FALSE
+"hospital","Vakir Hospital","recovered",16,"2026-04-26",3,38,8.25,6,FALSE
+"hospital","Dukir Hospital","recovered",10,"2026-04-21",2,40,4.75,7,FALSE
+"hospital","Feostfe Hospital","recovered",25,"2026-04-26",4,32,8,6,FALSE
+"hospital","Umanve Hospital","recovered",11,"2026-04-26",3,36,4,7,FALSE
+"hospital","Lilo Hospital","recovered",7,"2026-04-14",1,29,6,6,FALSE
+"hospital","Lira Hospital","recovered",22,"2026-04-26",4,36,9,6,FALSE
+"hospital","Marte Hospital","recovered",11,"2026-04-21",3,45,6.5,7.5,FALSE
+"hospital","Barko Hospital","recovered",13,"2026-04-21",3,38,6,3,FALSE
+"hospital","Veil Hospital","recovered",14,"2026-04-16",2,29,7.75,6.5,FALSE
+"hospital","Velbelfe Hospital","recovered",10,"2026-04-18",2,30,3.75,5.75,FALSE
+"hospital","Mimo Hospital","recovered",9,"2026-04-22",2,33,5,5,FALSE
+"hospital","Renlo Hospital","recovered",8,"2026-04-28",3,50,4,4.75,FALSE
+"hospital","Sanos Hospital","recovered",6,"2026-04-21",1,33,3.5,3.25,FALSE

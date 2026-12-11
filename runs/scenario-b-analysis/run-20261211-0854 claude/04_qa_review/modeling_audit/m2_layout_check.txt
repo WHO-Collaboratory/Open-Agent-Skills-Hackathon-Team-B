@@ -1,0 +1,3 @@
+[PASS] M2  Choices & assumptions register       | choices=9 (ok=true); assumptions=15 (csv_ok=true, md_ok=true, human_review=2)
+[PASS] M2  Choices & assumptions register       | choices=7 (ok=true); assumptions=12 (csv_ok=true, md_ok=true, human_review=3)
+[PASS] M2  Choices & assumptions register       | choices=6 (ok=true); assumptions=10 (csv_ok=true, md_ok=true, human_review=2)

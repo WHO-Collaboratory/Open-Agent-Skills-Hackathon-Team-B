@@ -1,0 +1,48 @@
+{
+ "context": {
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "dq_dir": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/02_quality",
+  "date_rules": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/03_dates/date_rules.json",
+  "flags_dir": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/03_dates",
+  "policy": "clean_into_labeled_columns",
+  "clean_suffix": "__clean",
+  "allow_imputation": false
+ },
+ "actions": [
+  {"id": "CLN_STD_ISO", "kind": "standardize_iso", "sheet": "*", "columns": "*",
+   "reason": "Write every unambiguous date (Excel date cells in contacts/vaccinations/serosurvey/alerts and linelist date_vaccination; ISO text elsewhere) as canonical ISO YYYY-MM-DD in <col>__clean so all sheets share one storage format."},
+  {"id": "CLN_CLR_UNP", "kind": "clear_unparseable", "sheet": "*", "columns": "*",
+   "reason": "Invalid calendar dates and placeholder tokens cannot be interpreted and are set to blank (none were found by dq-date-flags; declared so the rule is explicit)."},
+  {"id": "CLN_AMB_LOC", "kind": "parse_ambiguous_locale", "sheet": "*", "columns": "*", "locale": "clear",
+   "reason": "No source locale is documented in the briefing, so ambiguous DD/MM vs MM/DD dates would not be guessed (none were found)."},
+  {"id": "CLN_CLR_RNG", "kind": "clear_out_of_range", "sheet": "*", "columns": "*",
+   "reason": "Dates before the plausible floor (2026-03-01; vaccination before the 24 March 2026 campaign start) or after the data cut-off 2026-04-28 cannot be true and are cleared (none were found)."},
+  {"id": "CLN_HEAP_LL_REPORTING", "kind": "clear_on_heap_conflict", "sheet": "linelist", "column": "date_reporting",
+   "heaping_rule": "HEP_LL_REPORTING", "order_rules": ["ORD_LL_ONSET_REPORTING", "ORD_LL_REPORTING_TEST"], "scope": "conflict_only",
+   "reason": "date_reporting on the detected heap day 2026-04-16 (1.52x the local median) that also falls before date_onset or after date_test (the briefing orders investigation before testing; all 595 such inversions in the line list sit on this one day) is most likely a batch-entry date overwriting the true reporting date; it is cleared rather than swapped. Non-conflicting rows on that day are kept with a caveat."},
+  {"id": "CLN_SWAP_LL_ONSET_REPORTING", "kind": "swap_columns", "sheet": "linelist", "col_a": "date_onset", "col_b": "date_reporting", "require_consistent": true,
+   "reason": "date_onset after date_reporting where swapping the two satisfies every linelist order rule is the signature of transposed entry; swap only those rows (swap_consistent in dq-date-flags)."},
+  {"id": "CLN_SWAP_LL_ONSET_TEST", "kind": "swap_columns", "sheet": "linelist", "col_a": "date_onset", "col_b": "date_test", "require_consistent": true,
+   "reason": "date_onset after date_test where swapping satisfies every linelist order rule indicates transposed entry; swap only those rows."},
+  {"id": "CLN_SWAP_LL_ONSET_ADMISSION", "kind": "swap_columns", "sheet": "linelist", "col_a": "date_onset", "col_b": "date_admission", "require_consistent": true,
+   "reason": "date_onset after date_admission where swapping satisfies every linelist order rule indicates transposed entry; swap only those rows."},
+  {"id": "CLN_SWAP_LL_ONSET_OUTCOME", "kind": "swap_columns", "sheet": "linelist", "col_a": "date_onset", "col_b": "date_outcome", "require_consistent": true,
+   "reason": "date_onset after date_outcome where swapping satisfies every linelist order rule indicates transposed entry; swap only those rows."},
+  {"id": "CLN_RES_ORD_LL", "kind": "resolve_remaining_order_conflict", "sheet": "linelist", "policy": "clear_both",
+   "reason": "Any order conflict left after heap clearing and consistent swaps cannot be attributed to one date, so both conflicting dates are cleared to blank and no impossible chronology reaches downstream delay estimates."},
+  {"id": "CLN_RES_ORD_CT", "kind": "resolve_remaining_order_conflict", "sheet": "contacts", "policy": "clear_both",
+   "reason": "Any first/last contact inversion (none found) is cleared rather than guessed."}
+ ],
+ "not_cleaned": [
+  {"sheet": "linelist", "columns": ["date_onset", "date_reporting", "date_test", "date_admission", "date_outcome", "date_first_contact", "date_last_contact", "date_vaccination"],
+   "issue": "Missing values (blanks)", "reason": "Missing dates are never imputed; some may be recovered from duplicate copies of the same record in dq-data-clean; downstream analyses report completeness on <col>__clean."},
+  {"sheet": "linelist", "columns": ["date_reporting"], "issue": "Non-conflicting rows on heap day 2026-04-16 (on_heap_day_unverified)",
+   "reason": "The spike may be a genuine catch-up of reporting; rows whose chronology holds are kept and caveated; sensitivity analyses may exclude that reporting day."},
+  {"sheet": "linelist", "columns": ["date_onset", "date_reporting", "date_test"], "issue": "Long delays (DLY_* flags) and right-truncation near the cut-off",
+   "reason": "Long delays are possible and right-truncation is a property of the extract, not of single cells; handled by nowcasting downstream."},
+  {"sheet": "linelist", "columns": ["outcome", "date_outcome", "hospital", "date_admission"], "issue": "Paired field missing (DEP_* flags)",
+   "reason": "A missing partner value cannot be inferred; left blank and reported."},
+  {"sheet": "contacts", "columns": ["date_last_contact"], "issue": "Blank last contact (459 rows)",
+   "reason": "Likely ongoing exposure or not yet recorded; never imputed."}
+ ]
+}

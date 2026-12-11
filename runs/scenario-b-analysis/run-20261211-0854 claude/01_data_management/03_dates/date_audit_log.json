@@ -1,0 +1,141 @@
+{
+  "policy": "flag_only",
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "workbook_sha256_before": "648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a",
+  "workbook_sha256_after": "648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a",
+  "workbook_unchanged": true,
+  "rules_sha256": "9caaf320166986f6c12a37227f9eb117ffaa59a74d42af70b57c22fc725c128e",
+  "study_start": "2026-03-06",
+  "data_end": "2026-04-28",
+  "n_rules_evaluated": 114,
+  "n_rules_flagged": 25,
+  "n_heaping_days_detected": 1,
+  "total_date_cells_modified": 0,
+  "sheets": {
+    "alerts": {
+      "n_rows": 1740,
+      "date_columns": [
+        "date"
+      ],
+      "output_csv": "date_flags_alerts.csv",
+      "n_rows_with_any_flag": 0,
+      "n_rows_modified": 0,
+      "diagnostic_breakdown": {
+        "clean": 1740
+      }
+    },
+    "contacts": {
+      "n_rows": 6354,
+      "date_columns": [
+        "date_first_contact",
+        "date_last_contact",
+        "date_vaccination"
+      ],
+      "output_csv": "date_flags_contacts.csv",
+      "n_rows_with_any_flag": 459,
+      "n_rows_modified": 0,
+      "diagnostic_breakdown": {
+        "clean": 5895,
+        "delay_or_completeness_only": 459
+      }
+    },
+    "linelist": {
+      "n_rows": 52957,
+      "date_columns": [
+        "date_onset",
+        "date_reporting",
+        "date_test",
+        "date_admission",
+        "date_outcome",
+        "date_first_contact",
+        "date_last_contact",
+        "date_vaccination"
+      ],
+      "output_csv": "date_flags_linelist.csv",
+      "n_rows_with_any_flag": 12623,
+      "n_rows_modified": 0,
+      "diagnostic_breakdown": {
+        "clean": 40334,
+        "delay_or_completeness_only": 10512,
+        "swap_consistent": 457,
+        "likely_batch_entry_heap": 604,
+        "on_heap_day_unverified": 1043,
+        "swap_ambiguous": 7
+      }
+    },
+    "serosurvey": {
+      "n_rows": 542,
+      "date_columns": [
+        "date_sampled"
+      ],
+      "output_csv": "date_flags_serosurvey.csv",
+      "n_rows_with_any_flag": 0,
+      "n_rows_modified": 0,
+      "diagnostic_breakdown": {
+        "clean": 542
+      }
+    },
+    "vaccinations": {
+      "n_rows": 1080,
+      "date_columns": [
+        "date"
+      ],
+      "output_csv": "date_flags_vaccinations.csv",
+      "n_rows_with_any_flag": 0,
+      "n_rows_modified": 0,
+      "diagnostic_breakdown": {
+        "clean": 1080
+      }
+    }
+  },
+  "allowed_inversions": [
+    {
+      "sheet": "linelist",
+      "first": "date_onset",
+      "second": "date_last_contact",
+      "reason": "Contact with the source case can continue after the case's own symptom onset (household exposure)."
+    },
+    {
+      "sheet": "linelist",
+      "first": "date_outcome",
+      "second": "date_reporting",
+      "reason": "Mild alerts can recover before they are investigated and entered in the line list."
+    },
+    {
+      "sheet": "linelist",
+      "first": "date_admission",
+      "second": "date_reporting",
+      "reason": "Hospital admission often precedes investigation/entry of the alert."
+    },
+    {
+      "sheet": "linelist",
+      "first": "date_outcome",
+      "second": "date_test",
+      "reason": "Alerts (most are other illnesses) can recover before their sample is tested."
+    },
+    {
+      "sheet": "linelist",
+      "first": "date_onset",
+      "second": "date_vaccination",
+      "reason": "vaccination_status is 'at any time before the extract': doses after illness onset are expected."
+    },
+    {
+      "sheet": "contacts",
+      "first": "date_last_contact",
+      "second": "date_vaccination",
+      "reason": "Reactive vaccination of contacts happens after exposure."
+    }
+  ],
+  "open_questions": [
+    {
+      "rule_id": "DEP_CT_DATE_FIRST_CONTACT_DATE_LAST_CONTACT",
+      "n_flagged": 459,
+      "question": "Is a blank last-contact date an ongoing exposure (still under follow-up)?"
+    },
+    {
+      "rule_id": "ORD_LL_REPORTING_TEST",
+      "n_flagged": 595,
+      "question": "Briefing: investigated alerts are validated, then tested; is a test before the investigation/entry date ever genuine?"
+    }
+  ]
+}

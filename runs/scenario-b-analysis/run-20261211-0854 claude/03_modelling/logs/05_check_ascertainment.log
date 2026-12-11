@@ -1,0 +1,33 @@
+Weekly testing and case finding (week starting; incomplete weeks marked FALSE): 
+       week tested positive positivity alerts investigated validated
+ 2026-03-02   5370        3      0.001  12070        11294      5634
+ 2026-03-09   5289       20      0.004  11971        11133      5569
+ 2026-03-16   5200       42      0.008  11958        11168      5518
+ 2026-03-23   5494      160      0.029  12149        11338      5821
+ 2026-03-30   5789      500      0.086  12485        11641      6121
+ 2026-04-06   6745     1380      0.205  13769        12862      7212
+ 2026-04-13   7693     2932      0.381  15802        14752      9109
+ 2026-04-20   5456     3086      0.566  20869        19511     13837
+ 2026-04-27     88       60      0.682   7470         7005      5361
+ share_investigated share_validated pending complete
+              0.936           0.467       0     TRUE
+              0.930           0.465       0     TRUE
+              0.934           0.461       0     TRUE
+              0.933           0.479       0     TRUE
+              0.932           0.490       0     TRUE
+              0.934           0.524       0     TRUE
+              0.934           0.576       0     TRUE
+              0.935           0.663       0    FALSE
+              0.938           0.718    1825    FALSE
+ 
+Last 4 complete weeks (2026-03-23 to 2026-04-13): 
+  tested: last week 7693 vs 6009 average before (x1.28) 
+  positive: x4.31; positivity 2.9% -> 38.1% 
+  share_investigated: 93% -> 93% 
+  share_validated: 48% -> 58% 
+  Untested suspected cases in the last 2 weeks: 1825 (25% of tested + pending) 
+ 
+FLAGS (a person should review these before Rt is used): 
+  - Positivity 38% (> 20%): testing is likely missing cases; if the number tested cannot grow, case counts understate growth and Rt is biased towards 1. 
+  - 25% of recent suspected cases are untested: recent counts depend on the positivity assumed for them. 
+Outputs in /Users/lukashp/Desktop/DS_projects/Skill Hackathon/Open-Agent-Skills-Hackathon-Team-B/runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/ascertainment 

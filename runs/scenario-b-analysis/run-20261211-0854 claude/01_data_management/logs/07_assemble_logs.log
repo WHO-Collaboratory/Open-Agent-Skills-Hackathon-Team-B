@@ -1,0 +1,21 @@
+cleaning_changelog.csv rows: 46707
+stage             action                                  
+04_dq-date-clean  clear_heap_conflict                           604
+                  clear_order_conflict                           23
+                  swap_columns                                  920
+05_dq-data-clean  extract_numeric                              1507
+                  fix_typos_to_allowed                          562
+                  map_categories                              39935
+                  merge_duplicate:S0_EXACT                      437
+                  merge_duplicate:S1_ID                          79
+                  merge_duplicate:S2B_FUZZY_NAME                645
+                  merge_duplicate:S2C_FUZZY_NAME_REPORTING       37
+                  merge_duplicate:S2D_FUZZY_NAME_TEST             2
+                  merge_duplicate:S2E_NAME_WARD_ID_TYPO           5
+                  merge_duplicate:S2_NAME_WARD                   37
+                  merge_duplicate:S3B_COMPOSITE_DATES             1
+                  merge_duplicate:S3C_COMPOSITE_NO_NAME_ID        7
+                  merge_duplicate:S3_COMPOSITE                   26
+                  normalize_id_in_memory                        889
+                  trim_whitespace                               991
+PII scan: no names or ids found

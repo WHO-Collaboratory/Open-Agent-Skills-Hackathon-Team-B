@@ -1,0 +1,4 @@
+"case_class","event","pending","no_date","no_outcome","no_onset","invalid_onset","transposed_onset","transposed_outcome_date","early_onset","date_order","too_long","crossid_duplicate","n"
+"confirmed",4336,3307,257,277,465,0,0,0,0,0,0,0,8642
+"suspected",401,1391,17,18,101,0,0,0,0,0,0,0,1928
+"not_a_case",31763,3585,1772,1795,2199,0,0,0,0,0,0,0,41114

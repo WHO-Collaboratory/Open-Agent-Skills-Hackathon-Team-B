@@ -1,0 +1,6 @@
+"group","n","median_age","pct_age_under15","pct_female","median_onset","median_reporting","pct_died","pct_admitted"
+"analysed: event",4336,13,55.5,49.6,"2026-04-14","2026-04-19",2.33,13.9
+"analysed: pending",3307,13,54.7,47.9,"2026-04-21","2026-04-25",0,15.1
+"excluded: no_date",257,13,56.6,51.4,"2026-04-14","2026-04-19",3.11,12.8
+"excluded: no_onset",465,14,51.8,52,,"2026-04-22",1.51,15.3
+"excluded: no_outcome",277,13,55.5,51.3,"2026-04-14","2026-04-19",0,12.6

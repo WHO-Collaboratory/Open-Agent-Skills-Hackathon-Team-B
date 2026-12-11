@@ -1,0 +1,9 @@
+method,roles_needed,available,observed,threshold,decision,reason
+M1 TND,R1+R2,yes,203,50,main,203 protected records in ward-week strata with a case and a control (>=50)
+M2 Contact cohort,R5,yes,5,30,exploratory (below threshold),5 protected contacts with complete follow-up (threshold 30)
+M3 Screening,R2+R3+R4,yes,58,20,run,58 protected cases (threshold 20)
+M4 Serosurvey VE,R6 + test accuracy,yes,0,20,exploratory (below threshold),0 serosurvey participants protected before exposure (threshold 20); 100% linked uniquely to contacts
+M5 Severity given illness,R7+R2,yes,8,10,exploratory (below threshold),8 admissions among protected cases (threshold 10)
+M6 Area regression,R1+R3+R4,yes,0,20,exploratory (below threshold),0 complete ward-weeks with lagged coverage >10% (threshold 20)
+M7 Early vs late start,R1+R3,yes,30,,run (descriptive; M6 not eligible),Descriptive; areas were vaccinated because they had cases
+M8 Serial interval,R8,yes,184,30,run,184 linked case-contact pairs with both onsets (threshold 30)

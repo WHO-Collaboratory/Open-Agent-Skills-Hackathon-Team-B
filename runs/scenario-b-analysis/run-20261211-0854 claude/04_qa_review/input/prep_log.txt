@@ -1,0 +1,10 @@
+rows read 52957; after exact-duplicate removal 52475; after duplicate-ignoring-id removal 51865
+case_type
+Not a case        41251
+Confirmed case     8681
+Suspected case     1933
+outcome among not ruled out:
+outcome
+<NA>         5270
+recovered    5224
+died          120

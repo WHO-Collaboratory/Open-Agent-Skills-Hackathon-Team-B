@@ -1,0 +1,25 @@
+scenario,metric,value_95UI,prob_exceed_capacity,bed_capacity
+Baseline: current supply (4290 doses/day),confirmed_onset_cases_2wk,"48,835 (43,925-53,965)",,
+Baseline: current supply (4290 doses/day),confirmed_onset_cases_4wk,"104,618 (80,404-128,429)",,
+Baseline: current supply (4290 doses/day),peak_city_outbreak_beds_wk1_2,"4,434 (4,032-4,838)",1,840
+Baseline: current supply (4290 doses/day),peak_city_outbreak_beds_wk1_4,"5,840 (4,628-7,287)",1,840
+Baseline: current supply (4290 doses/day),admissions_2wk,"6,599 (6,050-7,160)",,
+Baseline: current supply (4290 doses/day),admissions_4wk,"15,682 (12,430-18,877)",,
+Surge 2x supply (8580 doses/day),confirmed_onset_cases_2wk,"48,835 (43,925-53,965)",,
+Surge 2x supply (8580 doses/day),confirmed_onset_cases_4wk,"103,576 (79,769-126,960)",,
+Surge 2x supply (8580 doses/day),peak_city_outbreak_beds_wk1_2,"4,434 (4,032-4,838)",1,840
+Surge 2x supply (8580 doses/day),peak_city_outbreak_beds_wk1_4,"5,815 (4,624-7,210)",1,840
+Surge 2x supply (8580 doses/day),admissions_2wk,"6,599 (6,050-7,160)",,
+Surge 2x supply (8580 doses/day),admissions_4wk,"15,600 (12,373-18,739)",,
+Halt vaccination (0 doses/day),confirmed_onset_cases_2wk,"48,835 (43,925-53,965)",,
+Halt vaccination (0 doses/day),confirmed_onset_cases_4wk,"105,720 (81,053-129,939)",,
+Halt vaccination (0 doses/day),peak_city_outbreak_beds_wk1_2,"4,434 (4,032-4,838)",1,840
+Halt vaccination (0 doses/day),peak_city_outbreak_beds_wk1_4,"5,869 (4,632-7,371)",1,840
+Halt vaccination (0 doses/day),admissions_2wk,"6,599 (6,050-7,160)",,
+Halt vaccination (0 doses/day),admissions_4wk,"15,765 (12,488-19,022)",,
+Counterfactual: No vaccination throughout,confirmed_onset_cases_2wk,"61,038 (52,350-69,931)",,
+Counterfactual: No vaccination throughout,confirmed_onset_cases_4wk,"127,438 (94,486-164,152)",,
+Counterfactual: No vaccination throughout,peak_city_outbreak_beds_wk1_2,"5,500 (4,774-6,224)",1,840
+Counterfactual: No vaccination throughout,peak_city_outbreak_beds_wk1_4,"7,224 (5,481-9,412)",1,840
+Counterfactual: No vaccination throughout,admissions_2wk,"8,177 (7,206-9,132)",,
+Counterfactual: No vaccination throughout,admissions_4wk,"19,210 (14,632-24,185)",,

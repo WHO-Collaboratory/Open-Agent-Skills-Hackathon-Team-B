@@ -1,0 +1,8 @@
+date,item,observed,rule,choice,alternative_rejected,source
+2026-12-11,De-duplication,52957 raw -> 51672 unique (2.43% removed); briefing 51673 (0.002% off),Stop if >0.1% off briefing or >5% removed,Proceed,Exact-duplicate removal only (misses partial duplicates),Data + briefing
+2026-12-11,Reporting-completeness cut-off,95th pct onset->test = 13 d,Exclude onsets in last d days,Onsets <= 2026-04-15,Use all onsets to cut-off,Data
+2026-12-11,Protection lag,"14 days (sensitivity 10, 21)",Skill parameters.md: inactivated/pandemic influenza vaccine,14 d,Lag chosen by best VE (forbidden),"references/parameters.md; I-MOVE and US Flu VE Network protocols; antibody response ~2 weeks (e.g. Cox RJ et al., Scand J Immunol 2004;59:1-15)"
+2026-12-11,Vaccinated after onset,65.9% of 'vaccinated' tested records were vaccinated after onset,Status field without date insufficient,Classified as unvaccinated at onset,Drop or treat as vaccinated,Data
+2026-12-11,Controls vs register coverage,test-negatives vaccinated by onset 9.7% vs register coverage on same ward-dates 9.6%,Close -> controls represent population,Reported,-,Data
+2026-12-11,TND strata (ward x ISO week),203 protected in informative strata (of 203 protected); test positivity among unvaccinated by ward-week ranges 0%-66%,>=50 -> ward x week fixed effects,Ward x week FE + age group + sex,Separate ward + week terms,Skill step 5
+2026-12-11,Serial interval,"184 linked pairs (unique names, onset_from <= cut-off-16); gamma mean 2.90 d SD 1.52 d",>=30 pairs -> estimate from data (M8),Data-derived gamma SI (positive intervals),"Literature value (Cowling 2009, 3.6 d)",Data

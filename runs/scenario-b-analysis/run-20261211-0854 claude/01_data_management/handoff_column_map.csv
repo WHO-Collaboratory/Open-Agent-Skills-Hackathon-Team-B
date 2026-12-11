@@ -1,0 +1,90 @@
+sheet,processed_column,raw_column,cleaned_column,status,note
+linelist,id,id,,stripped_pii,not exported; record_uid + source_excel_rows identify the row
+linelist,case_name,case_name,person_link_token,stripped_pii_pseudonymised,replaced by opaque run-local token (exact normalised-name match); record_uid/source_excel_rows replace row ids
+linelist,case_type,case_type,case_type,same_name,
+linelist,sex,sex,sex,same_name,
+linelist,age,age,age,same_name,
+linelist,health_zone,health_zone,health_zone,same_name,
+linelist,ward,ward,ward,same_name,
+linelist,date_onset,date_onset,date_onset__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,date_reporting,date_reporting,date_reporting__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,date_test,date_test,date_test__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,date_admission,date_admission,date_admission__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,hospital,hospital,hospital,same_name,
+linelist,outcome,outcome,outcome,same_name,
+linelist,date_outcome,date_outcome,date_outcome__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,date_first_contact,date_first_contact,date_first_contact__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,date_last_contact,date_last_contact,date_last_contact__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,vaccination_status,vaccination_status,vaccination_status,same_name,
+linelist,date_vaccination,date_vaccination,date_vaccination__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+linelist,,,record_uid,added_in_cleaned,provenance key
+linelist,,,source_excel_rows,added_in_cleaned,provenance key
+linelist,,,n_source_rows,added_in_cleaned,provenance key
+linelist,,,person_link_token,added_in_cleaned,pseudonymous link token
+contacts,from,from,from_person_link_token,stripped_pii_pseudonymised,replaced by opaque run-local token (exact normalised-name match); record_uid/source_excel_rows replace row ids
+contacts,health_zone,health_zone,health_zone,same_name,
+contacts,ward,ward,ward,same_name,
+contacts,to,to,to_person_link_token,stripped_pii_pseudonymised,replaced by opaque run-local token (exact normalised-name match); record_uid/source_excel_rows replace row ids
+contacts,contact_age,contact_age,contact_age,same_name,
+contacts,contact_sex,contact_sex,contact_sex,same_name,
+contacts,date_first_contact,date_first_contact,date_first_contact__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+contacts,date_last_contact,date_last_contact,date_last_contact__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+contacts,was_case,was_case,was_case,same_name,
+contacts,status,status,status,same_name,
+contacts,date_vaccination,date_vaccination,date_vaccination__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+contacts,,,record_uid,added_in_cleaned,provenance key
+contacts,,,source_excel_rows,added_in_cleaned,provenance key
+contacts,,,n_source_rows,added_in_cleaned,provenance key
+contacts,,,from_person_link_token,added_in_cleaned,pseudonymous link token
+contacts,,,to_person_link_token,added_in_cleaned,pseudonymous link token
+vaccinations,date,date,date__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+vaccinations,health_zone,health_zone,health_zone,same_name,
+vaccinations,ward,ward,ward,same_name,
+vaccinations,doses,doses,doses,same_name,
+vaccinations,,,record_uid,added_in_cleaned,provenance key
+vaccinations,,,source_excel_rows,added_in_cleaned,provenance key
+vaccinations,,,n_source_rows,added_in_cleaned,provenance key
+serosurvey,participant_id,participant_id,,stripped_pii,not exported; record_uid + source_excel_rows identify the row
+serosurvey,contact_name,contact_name,contact_person_link_token,stripped_pii_pseudonymised,replaced by opaque run-local token (exact normalised-name match); record_uid/source_excel_rows replace row ids
+serosurvey,named_by,named_by,named_by_person_link_token,stripped_pii_pseudonymised,replaced by opaque run-local token (exact normalised-name match); record_uid/source_excel_rows replace row ids
+serosurvey,health_zone,health_zone,health_zone,same_name,
+serosurvey,ward,ward,ward,same_name,
+serosurvey,date_sampled,date_sampled,date_sampled__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+serosurvey,age,age,age,same_name,
+serosurvey,sex,sex,sex,same_name,
+serosurvey,result,result,result,same_name,
+serosurvey,,,record_uid,added_in_cleaned,provenance key
+serosurvey,,,source_excel_rows,added_in_cleaned,provenance key
+serosurvey,,,n_source_rows,added_in_cleaned,provenance key
+serosurvey,,,named_by_person_link_token,added_in_cleaned,pseudonymous link token
+serosurvey,,,contact_person_link_token,added_in_cleaned,pseudonymous link token
+alerts,date,date,date__clean,renamed_clean_suffix,dq-date-clean labelled date column (ISO text)
+alerts,health_zone,health_zone,health_zone,same_name,
+alerts,ward,ward,ward,same_name,
+alerts,alerts,alerts,alerts,same_name,
+alerts,investigated,investigated,investigated,same_name,
+alerts,validated,validated,validated,same_name,
+alerts,,,record_uid,added_in_cleaned,provenance key
+alerts,,,source_excel_rows,added_in_cleaned,provenance key
+alerts,,,n_source_rows,added_in_cleaned,provenance key
+facilities,hospital,hospital,hospital,same_name,
+facilities,ward,ward,ward,same_name,
+facilities,type,type,type,same_name,
+facilities,beds,beds,beds,same_name,
+facilities,longitude,longitude,longitude,same_name,
+facilities,latitude,latitude,latitude,same_name,
+facilities,,,record_uid,added_in_cleaned,provenance key
+facilities,,,source_excel_rows,added_in_cleaned,provenance key
+facilities,,,n_source_rows,added_in_cleaned,provenance key
+population,ward,ward,ward,same_name,
+population,age_group,age_group,age_group,same_name,
+population,population,population,population,same_name,
+population,,,record_uid,added_in_cleaned,provenance key
+population,,,source_excel_rows,added_in_cleaned,provenance key
+population,,,n_source_rows,added_in_cleaned,provenance key
+mobility,origin,origin,origin,same_name,
+mobility,destination,destination,destination,same_name,
+mobility,share_of_contacts,share_of_contacts,share_of_contacts,same_name,
+mobility,,,record_uid,added_in_cleaned,provenance key
+mobility,,,source_excel_rows,added_in_cleaned,provenance key
+mobility,,,n_source_rows,added_in_cleaned,provenance key

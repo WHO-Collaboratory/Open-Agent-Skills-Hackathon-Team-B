@@ -1,0 +1,20 @@
+Call: estimate_rt.R --date-col date_onset --report-col date_reporting --end-date 2026-04-28 --seed 20260429 --incubation-fit runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/incubation_fit.csv --input runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/input/cases_confirmed_only.csv --gi-fit runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/delays/si_fit.csv --out-dir runs/scenario-b-analysis/run-20261211-0854/03_modelling/rt/sensitivity/confirmed_only
+Dropped 26 rows with no usable date
+Generation interval: lognormal, mean 2.76, SD 1.44
+Reporting delay stability: mean 4.69 (4.53-4.85) in the last 14 days vs 5.29 (5.14-5.45) before
+  WARNING: the reporting delay changed; the nowcast assumes the fitted delay. Rerun with --rep-days 14 and compare.
+Reporting delay: gamma, mean 5.05, SD 3.39 (truncation-adjusted)
+Imputing 439 missing event dates from the report date
+
+Overdispersion of daily cases (median phi over the last 4 weeks): 1.22 (1 = Poisson)
+Latest reliable estimate per method (completeness >= 0.80, infection-date >= 0.90, >= 12 cases):
+  Renewal (Cori), Rt by onset date           2026-04-21 (onset)  R = 1.28 (95% CrI 1.23-1.33), P(R>1) = 1.00
+  Wallinga-Teunis, case Rt by infector onset 2026-04-17 (onset)  R = 1.30 (95% CrI 1.24-1.35), P(R>1) = 1.00
+  Growth rate of nowcast onsets              2026-04-15 (onset)  R = 1.43 (95% CrI 1.39-1.48), P(R>1) = 1.00
+  Growth rate by report date (no nowcast)    2026-04-19 (onset (report date - mean delay))  R = 1.37 (95% CrI 1.33-1.40), P(R>1) = 1.00
+  Renewal on back-calculated infections      2026-04-15 (infection)  R = 1.33 (95% CrI 1.24-1.43), P(R>1) = 1.00
+Growth method not log-linear (curvature p < 0.05) in windows ending: 02 Apr., 06 Apr., 16 Apr., 17 Apr., 18 Apr., 19 Apr., 20 Apr., 21 Apr., 24 Apr., 25 Apr., 26 Apr., 27 Apr., 28 Apr.
+Nowcast check on 2026-04-19: Cori 1.30 vs report-date growth 1.37 (independent of the nowcast)
+Most recent: Cori (nowcast) 1.02 on 2026-04-28; report-date growth 1.27 for 2026-04-23. Large gaps mean the nowcast or a change in reporting drives recent Cori estimates.
+
+Days with completeness < 0.80 (onset-date estimates rely on nowcast): 2026-04-22 to 2026-04-28

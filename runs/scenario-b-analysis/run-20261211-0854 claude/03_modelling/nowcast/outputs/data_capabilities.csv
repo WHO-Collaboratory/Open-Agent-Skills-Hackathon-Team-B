@@ -1,0 +1,2 @@
+task_scope,n_regions,region_col,has_age,has_suspected,has_blanking,has_alerts,has_linelist,max_delay_days,model_tier_selected,parsimony_rationale
+nowcast,5,health_zone,TRUE,TRUE,TRUE,TRUE,TRUE,13,Tier 2: Multi-Method Reporting-Triangle Nowcast (NB-GAM + Chain-Ladder + Dual Rt + 5 regions),"Linelist has 5 regions (health_zone), pending_tests=TRUE, blanking=TRUE, alerts=TRUE: NB-GAM + Chain-Ladder + regional trend disaggregation."

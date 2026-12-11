@@ -1,0 +1,6 @@
+FAIL: 5 rule(s) broken. No dq_profile.md written.
+  - C162.helper_exists: C162: helper is defined in dq_helpers.R, or is a custom function defined in the custom file
+  - C165.helper_exists: C165: helper is defined in dq_helpers.R, or is a custom function defined in the custom file
+  - C166.helper_exists: C166: helper is defined in dq_helpers.R, or is a custom function defined in the custom file
+  - FND.C009:case_name.no_identifying_values: C009:case_name: shows no value from a column that identifies people
+  - FND.C026:from.no_identifying_values: C026:from: shows no value from a column that identifies people

@@ -1,0 +1,2 @@
+FAIL: 1 rule(s) broken. No data_cleaning_report.md written.
+  - POST.linelist.zero_exact_duplicates: linelist: zero exact duplicate rows remain after deduplication (in-memory: 0, exported-keyed: 4)

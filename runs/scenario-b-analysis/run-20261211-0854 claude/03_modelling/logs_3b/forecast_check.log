@@ -1,0 +1,16 @@
+
+================ OUTBREAK-FORECAST VERIFICATION SCORECARD ================
+[PASS]  1. Data integrity & deduplication -- 13/13 CSVs + assumptions.md; forecast_days=28; bad_fc=0; bad_wk=0; dedup=51672/52957 (merged 1285)
+[PASS]  2. Empirical parameter estimation -- SI=TRUE; causal_VE=TRUE; adj_CFR=TRUE; serosurvey=TRUE; R0=TRUE (22 total params)
+[PASS]  3. No reporting-delay decline fallacy -- cutoff_in_header=TRUE; reporting_delay_explained=TRUE; alerts_referenced=TRUE
+[PASS]  4. Posterior convergence & historical calibration -- MAP_conv=0; ESS=164.8 (>=150); cutoff_case_err=1.2% (<=15%); cum_death_err=10.5% (<=35%)
+[FAIL]  5. Exact Rt trajectory & Cori/EpiNow2 cross-check -- Primary=1.34->0.79 [0.72-0.84]; EpiNow2=NA, Cori=1.36; dual_ok=FALSE
+[PASS]  6. Out-of-sample hindcast & proper scoring -- 14d_MAPE=4.2% (<=25%); 14d_95PI=100% (>=70%); WIS=31.1; CRPS=37.5; sMAPE=4.1%; RMSLE=0.058
+[PASS]  7. Benchmark & sensitivity completeness -- renewal_benchmark=TRUE; rho_rows=5; vacc_policy_rows=3 (has_vacc=TRUE)
+[PASS]  8. Clinical burden, uncertainty & report caveats -- PIs=TRUE; bed_caveat=TRUE; ascertainment=TRUE; delay_adj_CFR=TRUE; dedup=TRUE
+[PASS]  9. Visual artifacts present & valid -- fig1_city_forecast_cases_rt.png=545KB; fig2_clinical_burden_beds_deaths.png=518KB; fig3_health_zones_and_wards.png=650KB; fig4_diagnostics_backtest_sensitivity.png=574KB
+[PASS] 10. Zero personal data (privacy scan) -- Scanned 16 files against 200 names & 100 IDs: name_hits=0, id_hits=0
+[PASS] 11. Forecast skill beats naive baselines -- Primary WIS=31.1 vs Naive [Flat Persistence=676.6, Log-Linear Extrapolation=364.4, Raw-Onset Trend (Delay Trap)=259.0] (relWIS=0.05/0.09/0.12); MAE beat=TRUE
+[PASS] 12. Spatial skill beats naive uniform allocation -- Region Spearman=0.956 (>=0.75); Model MAE=75.7 vs Naive Uniform=154.9 (skill=51.1%)
+==========================================================================
+RESULT: 11 PASS, 0 SKIP [N/A], 1 FAIL (of 12). Saved to runs/scenario-b-analysis/run-20261211-0854/03_modelling/forecast/verification_summary.csv

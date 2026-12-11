@@ -1,0 +1,13 @@
+id,criterion,status,detail
+1,Data integrity & deduplication,PASS,13/13 CSVs + assumptions.md; forecast_days=28; bad_fc=0; bad_wk=0; dedup=51672/52957 (merged 1285)
+2,Empirical parameter estimation,PASS,SI=TRUE; causal_VE=TRUE; adj_CFR=TRUE; serosurvey=TRUE; R0=TRUE (22 total params)
+3,No reporting-delay decline fallacy,PASS,cutoff_in_header=TRUE; reporting_delay_explained=TRUE; alerts_referenced=TRUE
+4,Posterior convergence & historical calibration,PASS,MAP_conv=0; ESS=164.8 (>=150); cutoff_case_err=1.2% (<=15%); cum_death_err=10.5% (<=35%)
+5,Exact Rt trajectory & Cori/EpiNow2 cross-check,FAIL,"Primary=1.34->0.79 [0.72-0.84]; EpiNow2=NA, Cori=1.36; dual_ok=FALSE"
+6,Out-of-sample hindcast & proper scoring,PASS,14d_MAPE=4.2% (<=25%); 14d_95PI=100% (>=70%); WIS=31.1; CRPS=37.5; sMAPE=4.1%; RMSLE=0.058
+7,Benchmark & sensitivity completeness,PASS,renewal_benchmark=TRUE; rho_rows=5; vacc_policy_rows=3 (has_vacc=TRUE)
+8,"Clinical burden, uncertainty & report caveats",PASS,PIs=TRUE; bed_caveat=TRUE; ascertainment=TRUE; delay_adj_CFR=TRUE; dedup=TRUE
+9,Visual artifacts present & valid,PASS,fig1_city_forecast_cases_rt.png=545KB; fig2_clinical_burden_beds_deaths.png=518KB; fig3_health_zones_and_wards.png=650KB; fig4_diagnostics_backtest_sensitivity.png=574KB
+10,Zero personal data (privacy scan),PASS,"Scanned 16 files against 200 names & 100 IDs: name_hits=0, id_hits=0"
+11,Forecast skill beats naive baselines,PASS,"Primary WIS=31.1 vs Naive [Flat Persistence=676.6, Log-Linear Extrapolation=364.4, Raw-Onset Trend (Delay Trap)=259.0] (relWIS=0.05/0.09/0.12); MAE beat=TRUE"
+12,Spatial skill beats naive uniform allocation,PASS,Region Spearman=0.956 (>=0.75); Model MAE=75.7 vs Naive Uniform=154.9 (skill=51.1%)

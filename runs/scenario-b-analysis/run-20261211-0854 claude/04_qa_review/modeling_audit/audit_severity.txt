@@ -1,0 +1,15 @@
+
+=== MODELING-AUDIT INTEGRITY SCORECARD (SEVERITY, 12 GATES) ===
+[PASS] M1  Data capability & scope honesty      | scope=auto, n_regions=30, has_age=true, tier="Full Clinical Severity Suite"
+[FAIL] M2  Choices & assumptions register       | choices=7 (ok=true); assumptions=12 (csv_ok=true, md_ok=false, human_review=3)
+[SKIP] M3  Anti-data-leakage (code audit)       | N/A — no hindcast/backtest block in supplied script(s)
+[PASS] M4  Anti-cheating (no hardcoded answers) | 0 hardcoded scenario names/dates/paths across 1 script(s)
+[PASS] M5  Optimization & estimation integrity  | CFR_finite=true; age_GAMs_ok=true (has_age=true)
+[PASS] M6  Multi-framework cross-validation     | |Gamma CFR - IPW Aalen-Johansen| = 0.25 pp (<=1.0 pp)
+[PASS] M7  Calibration honesty (anti-gaming)    | Primary CFR 95% CI width = 1.71 pp (bounded 0.05..15.0 pp)
+[PASS] M8  Genuine skill over naive baselines   | Calibrated CFR (3.19%) > naive (1.34%/2.38%); Delay (13.08d) > naive (9.72d)
+[PASS] M9  Parsimony & complexity honesty       | parsimony_logged=true; linear_age_baseline=true (has_age=true)
+[PASS] M10 Sensitivity & uncertainty transparency | 10 sensitivity/scenario rows documented
+[SKIP] M11 Prose-to-artifact traceability       | N/A — no --report supplied
+[PASS] M12 Reproducibility & zero PII leakage   | seed_present=true; scanned 11 CSVs -> 0 PII hits
+RESULT: 9 PASS, 2 SKIP [N/A], 1 FAIL (saved to runs/scenario-b-analysis/run-20261211-0854/03_modelling/severity/outputs/modeling_audit_summary.csv)

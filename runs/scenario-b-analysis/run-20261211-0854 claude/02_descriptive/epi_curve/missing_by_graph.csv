@@ -1,0 +1,4 @@
+date_type,n_eligible,n_missing_date,pct_missing
+onset,10570,566,5.35
+reporting,10570,598,5.66
+outcome,5319,299,5.62

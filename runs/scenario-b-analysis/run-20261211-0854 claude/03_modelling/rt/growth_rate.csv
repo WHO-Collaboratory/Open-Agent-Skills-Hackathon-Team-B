@@ -1,0 +1,5 @@
+series,window,n_days,total_cases,day_of_week_effects,dispersion,r_per_day,r_lo95,r_hi95,doubling_time_days,doubling_lo95,doubling_hi95
+"Cases by report date (confirmed + weighted suspected; no nowcast, PRIMARY)",2026-04-15 to 2026-04-28,14,7733,TRUE,1.14,0.1193,0.1119,0.1267,5.81,5.47,6.19
+"rt-estimation nowcast onsets, last 14 days with completeness >= 80%",2026-04-06 to 2026-04-19,14,4991,FALSE,1.3,0.1185,0.1101,0.1269,5.85,5.46,6.29
+"outbreak-nowcast NB-GAM onsets, last 14 days (incl. heavily extrapolated days)",2026-04-15 to 2026-04-28,14,12870,FALSE,0.17,0.1193,0.1174,0.1212,5.81,5.72,5.9
+"Raw onsets, confirmed only, 2026-04-06..19 (no truncation correction; reference)",2026-04-06 to 2026-04-19,14,4026,FALSE,2.72,0.1055,0.0922,0.1188,6.57,5.83,7.52

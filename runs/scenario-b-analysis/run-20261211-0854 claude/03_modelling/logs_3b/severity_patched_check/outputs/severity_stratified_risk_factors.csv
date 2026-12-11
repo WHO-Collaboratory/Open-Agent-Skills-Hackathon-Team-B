@@ -1,0 +1,19 @@
+dimension,level,n_confirmed_onset,chr_pct,cfr_pct,hfr_pct,adj_chr_or,adj_chr_lo95,adj_chr_hi95,adj_chr_p,adj_cfr_rr,adj_cfr_lo95,adj_cfr_hi95,adj_cfr_p,notes
+Age group,15-64,3114,13.2,1.94,11.74,1,1,1,,1,1,1,,Reference
+Age group,0-4,1440,25.22,5.67,19.81,2.23,1.9,2.63,5.88e-22,3.18,1.88,5.38,1.68e-05,""
+Age group,5-14,2835,10.83,2.72,19.87,0.78,0.66,0.92,0.00347,1.47,0.85,2.51,0.165,""
+Age group,65+,358,32.39,5.22,16.56,2.97,2.3,3.83,5.98e-17,1.79,0.68,4.71,0.237,""
+Sex,Female,4008,15.3,3.36,18.11,1,1,1,,1,1,1,,Reference
+Sex,Male,3697,15.69,2.95,15.35,1.03,0.91,1.18,0.613,0.84,0.56,1.27,0.415,""
+Sex,Unknown,471,15.4,3.59,18.84,,,,,,,,,Random blanking
+Health zone,Lifelo,2480,15.73,3.49,16.98,1,1,1,,1,1,1,,Reference
+Health zone,Mita,2168,15.29,2.47,13.17,1.02,0.86,1.22,0.814,0.66,0.37,1.17,0.156,""
+Health zone,Ostan,1019,15.59,3.1,16.84,0.97,0.78,1.21,0.775,0.97,0.5,1.87,0.929,""
+Health zone,Renna,1200,16.14,3.31,20.71,1.07,0.87,1.32,0.507,0.92,0.48,1.78,0.814,""
+Health zone,Renren,1309,14.63,3.61,19.47,0.94,0.76,1.15,0.532,0.98,0.53,1.79,0.944,""
+Calendar trend,Per +1 week of onset,7296,,,,0.98,0.92,1.04,0.446,1.05,0.86,1.29,0.605,Temporal trend check
+Hospital routing,Not admitted,6937,,0.73,,,,,,,,,,Non-hospitalized confirmed
+Hospital routing,Other local hospital,836,,16.75,16.75,,,,,1,1,1,,Reference among hospitalized
+Hospital routing,Ilvelko (local),204,,10.33,10.33,,,,,0.61,0.28,1.35,0.226,Adjusted for age & sex
+Hospital routing,Ilvelko (referred),199,,23.45,23.45,,,,,1.32,0.76,2.28,0.325,Adjusted for age & sex
+Vaccination (TND >=18d),Hospitalized confirmed vs Test-negative,1062,,,,0.45,0.3,0.7,0.000341,,,,,VE against hospitalized disease = 54.6% (95% CI 30.0-70.5%)

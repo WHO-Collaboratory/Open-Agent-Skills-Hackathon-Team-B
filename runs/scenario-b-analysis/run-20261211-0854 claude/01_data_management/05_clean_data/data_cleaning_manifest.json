@@ -1,0 +1,378 @@
+{
+  "policy": "clean_into_new_files_only",
+  "allow_imputation": false,
+  "drop_identifying_columns": true,
+  "workbook": "data-scenario-B/raw/outbreak_data_2026-04-29.xlsx",
+  "workbook_sha256_before": "648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a",
+  "workbook_sha256_after": "648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a",
+  "workbook_unchanged": true,
+  "plan_sha256": "96d53a8a8d4ab3da08d97e1db6166df82ed97d85c2316bd9b1cff6e5f0e7e19b",
+  "dq_dir": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/02_quality",
+  "clean_dates_dir": "runs/scenario-b-analysis/run-20261211-0854/01_data_management/04_clean_dates",
+  "date_clean_suffix": "__clean",
+  "total_cells_changed": 43884,
+  "total_duplicate_merges": 1276,
+  "total_unresolved_items": 17,
+  "changes_by_action": {
+    "trim_whitespace": 991,
+    "map_categories": 39935,
+    "fix_typos_to_allowed": 562,
+    "extract_numeric": 1507,
+    "normalize_id_in_memory": 889
+  },
+  "changes_by_rule": {
+    "CLN_TRIM_ALL": 991,
+    "CLN_MAP_CASE_TYPE": 1417,
+    "CLN_MAP_SEX_LINELIST": 37529,
+    "CLN_MAP_OUTCOME": 989,
+    "CLN_WARD_LINELIST_WARD": 562,
+    "CLN_AGE_LINELIST": 1507,
+    "CLN_NORM_ID": 889
+  },
+  "merges_by_stage": {
+    "S0_EXACT": 437,
+    "S1_ID": 79,
+    "S2_NAME_WARD": 37,
+    "S2B_FUZZY_NAME": 645,
+    "S2E_NAME_WARD_ID_TYPO": 5,
+    "S2C_FUZZY_NAME_REPORTING": 37,
+    "S2D_FUZZY_NAME_TEST": 2,
+    "S3_COMPOSITE": 26,
+    "S3B_COMPOSITE_DATES": 1,
+    "S3C_COMPOSITE_NO_NAME_ID": 7
+  },
+  "sheets": {
+    "linelist": {
+      "output_csv": "cleaned_linelist.csv",
+      "rows_before": 52957,
+      "rows_after": 51681,
+      "rows_merged_away": 1276,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 107,
+      "dates_merged_from_clean_dates": true,
+      "identifying_columns_stripped": [
+        "case_name",
+        "id"
+      ],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "case_type",
+        "sex",
+        "age",
+        "health_zone",
+        "ward",
+        "date_onset__clean",
+        "date_reporting__clean",
+        "date_test__clean",
+        "date_admission__clean",
+        "hospital",
+        "outcome",
+        "date_outcome__clean",
+        "date_first_contact__clean",
+        "date_last_contact__clean",
+        "vaccination_status",
+        "date_vaccination__clean",
+        "person_link_token"
+      ]
+    },
+    "contacts": {
+      "output_csv": "cleaned_contacts.csv",
+      "rows_before": 6354,
+      "rows_after": 6354,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": true,
+      "identifying_columns_stripped": [
+        "from",
+        "to"
+      ],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "health_zone",
+        "ward",
+        "contact_age",
+        "contact_sex",
+        "date_first_contact__clean",
+        "date_last_contact__clean",
+        "was_case",
+        "status",
+        "date_vaccination__clean",
+        "from_person_link_token",
+        "to_person_link_token"
+      ]
+    },
+    "vaccinations": {
+      "output_csv": "cleaned_vaccinations.csv",
+      "rows_before": 1080,
+      "rows_after": 1080,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": true,
+      "identifying_columns_stripped": [],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "date__clean",
+        "health_zone",
+        "ward",
+        "doses"
+      ]
+    },
+    "serosurvey": {
+      "output_csv": "cleaned_serosurvey.csv",
+      "rows_before": 542,
+      "rows_after": 542,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": true,
+      "identifying_columns_stripped": [
+        "contact_name",
+        "named_by",
+        "participant_id"
+      ],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "health_zone",
+        "ward",
+        "date_sampled__clean",
+        "age",
+        "sex",
+        "result",
+        "named_by_person_link_token",
+        "contact_person_link_token"
+      ]
+    },
+    "alerts": {
+      "output_csv": "cleaned_alerts.csv",
+      "rows_before": 1740,
+      "rows_after": 1740,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": true,
+      "identifying_columns_stripped": [],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "date__clean",
+        "health_zone",
+        "ward",
+        "alerts",
+        "investigated",
+        "validated"
+      ]
+    },
+    "facilities": {
+      "output_csv": "cleaned_facilities.csv",
+      "rows_before": 30,
+      "rows_after": 30,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": false,
+      "identifying_columns_stripped": [],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "hospital",
+        "ward",
+        "type",
+        "beds",
+        "longitude",
+        "latitude"
+      ]
+    },
+    "population": {
+      "output_csv": "cleaned_population.csv",
+      "rows_before": 120,
+      "rows_after": 120,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": false,
+      "identifying_columns_stripped": [],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "ward",
+        "age_group",
+        "population"
+      ]
+    },
+    "mobility": {
+      "output_csv": "cleaned_mobility.csv",
+      "rows_before": 900,
+      "rows_after": 900,
+      "rows_merged_away": 0,
+      "remaining_exact_duplicates_in_memory": 0,
+      "blanks_recovered_by_dedup": 0,
+      "dates_merged_from_clean_dates": false,
+      "identifying_columns_stripped": [],
+      "exported_columns": [
+        "record_uid",
+        "source_excel_rows",
+        "n_source_rows",
+        "origin",
+        "destination",
+        "share_of_contacts"
+      ]
+    }
+  },
+  "reconciliation": [
+    {
+      "id": "TGT_RECORDS",
+      "sheet": "linelist",
+      "label": "Deduplicated line-list records vs briefing 51,673",
+      "observed": 51681,
+      "expected": 51673,
+      "difference": 8,
+      "abs_pct_diff": 0.015,
+      "tolerance_pct": 1.0
+    },
+    {
+      "id": "TGT_CONFIRMED",
+      "sheet": "linelist",
+      "label": "Confirmed vs briefing 8,642",
+      "observed": 8642,
+      "expected": 8642,
+      "difference": 0,
+      "abs_pct_diff": 0.0,
+      "tolerance_pct": 1.0
+    },
+    {
+      "id": "TGT_NOT_A_CASE",
+      "sheet": "linelist",
+      "label": "Not a case vs briefing 41,103",
+      "observed": 41109,
+      "expected": 41103,
+      "difference": 6,
+      "abs_pct_diff": 0.015,
+      "tolerance_pct": 1.0
+    },
+    {
+      "id": "TGT_SUSPECTED",
+      "sheet": "linelist",
+      "label": "Suspected vs briefing 1,928",
+      "observed": 1930,
+      "expected": 1928,
+      "difference": 2,
+      "abs_pct_diff": 0.104,
+      "tolerance_pct": 1.0
+    },
+    {
+      "id": "TGT_DEATHS",
+      "sheet": "linelist",
+      "label": "Deaths among alerts not ruled out vs briefing 122",
+      "observed": 120,
+      "expected": 122,
+      "difference": -2,
+      "abs_pct_diff": 1.639,
+      "tolerance_pct": 1.0
+    },
+    {
+      "id": "TGT_POPULATION",
+      "sheet": "population",
+      "label": "Census population vs briefing 858,000",
+      "observed": 857900,
+      "expected": 858000,
+      "difference": -100,
+      "abs_pct_diff": 0.012,
+      "tolerance_pct": 0.1
+    }
+  ],
+  "not_cleaned": [
+    {
+      "sheet": "linelist",
+      "columns": [
+        "sex",
+        "age",
+        "date_onset",
+        "date_reporting",
+        "outcome",
+        "vaccination_status"
+      ],
+      "issue": "Random missingness (D04)",
+      "reason": "Blanks are never imputed except where recovered by merging verified duplicate copies of the same record."
+    },
+    {
+      "sheet": "linelist",
+      "columns": [
+        "id"
+      ],
+      "issue": "Ids shared by records that disagree on other fields (conflicting duplicate keys)",
+      "reason": "Could be two people under one id or one person with an entry error; never force-merged, logged in data_unresolved_log.csv for review."
+    },
+    {
+      "sheet": "linelist",
+      "columns": [
+        "outcome",
+        "date_outcome",
+        "hospital",
+        "date_admission"
+      ],
+      "issue": "Paired field missing (D05 C141-C143)",
+      "reason": "A partner value cannot be inferred from the record; left blank and reported."
+    },
+    {
+      "sheet": "contacts",
+      "columns": [
+        "from"
+      ],
+      "issue": "Naming case not found among line-list names (D08 C205, 8.9%) and serosurvey named_by (C206, 8.5%)",
+      "reason": "Name-based linkage fails where the line-list copy of the name is blank or misspelt; links are not guessed. Tokens are exact (normalised) matches only."
+    },
+    {
+      "sheet": "alerts",
+      "columns": [
+        "validated"
+      ],
+      "issue": "Sum of validated alerts (64,182) exceeds line-list records (D08 C208)",
+      "reason": "Alerts are counted by date of alert, including validation after the extract and alerts later found to be duplicates; an aggregate reporting-lag difference, not a cell error."
+    },
+    {
+      "sheet": "population",
+      "columns": [
+        "population"
+      ],
+      "issue": "Census total 857,900 vs briefing 858,000 (D11 C243)",
+      "reason": "The census sheet matches areas.geojson (857,900) exactly; the briefing figure is rounded. No change."
+    },
+    {
+      "sheet": "linelist",
+      "columns": [
+        "date_reporting"
+      ],
+      "issue": "Reporting heap day 2026-04-16 (non-conflicting rows)",
+      "reason": "Kept with a caveat by dq-date-clean; may be a genuine catch-up."
+    },
+    {
+      "sheet": "vaccinations",
+      "columns": [
+        "doses"
+      ],
+      "issue": "Outlying daily dose counts (D09 C212) and 192 zero-dose ward-days",
+      "reason": "Plausible under supply-limited reactive vaccination; not errors."
+    },
+    {
+      "sheet": "facilities",
+      "columns": [
+        "beds"
+      ],
+      "issue": "One hospital with 242 beds (D09 C217)",
+      "reason": "The referral hospital; plausible."
+    }
+  ]
+}

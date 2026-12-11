@@ -1,0 +1,35 @@
+======================================================================
+SECTION 1: FORMAT-AGNOSTIC DATA DISCOVERY, DEDUPLICATION & AUDIT
+======================================================================
+Data source: data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx
+  [linelist    ] <- outbreak_data_processed_2026-04-29.xlsx::linelist [xlsx, 52957 rows x 18 cols]
+  [alerts      ] <- outbreak_data_processed_2026-04-29.xlsx::alerts [xlsx, 1740 rows x 6 cols]
+  [contacts    ] <- outbreak_data_processed_2026-04-29.xlsx::contacts [xlsx, 6354 rows x 11 cols]
+Warnmeldung:
+In `[.data.table`(ll_raw, , `:=`(.grp, roots)) :
+  A shallow copy of this data.table was taken so that := can add or remove 1 columns by reference. At an earlier point, this data.table was copied by R (or was created manually using structure() or similar). Avoid names<- and attr<- which in R currently (and oddly) may copy the whole data.table. Use set* syntax instead to avoid copying: ?set, ?setnames and ?setattr. It's also not unusual for data.table-agnostic packages to produce tables affected by this issue. If this message doesn't help, please report your use case to the data.table issue tracker so the root cause can be fixed or this message improved.
+Capability Profile: Tier 2: Multi-Method Reporting-Triangle Nowcast (NB-GAM + Chain-Ladder + Dual Rt + 5 regions)
+Input: outbreak_data_processed_2026-04-29.xlsx | Cut-off: 2026-04-28 | Dedup: 51716/52957 (merged 1241) | Confirmed=8648, Suspected=1928 | Blanking: onset=5.4%, rep=5.7% (f_blank=1.121) | D_max=13d
+
+======================================================================
+SECTION 2: REPORTING-TRIANGLE NOWCASTING ENGINE (NB-GAM + CHAIN-LADDER)
+======================================================================
+Real-time 7d incomplete window (2026-04-22 to 2026-04-28): Raw onset=1908 | NB-GAM Nowcast=8983 | Chain-Ladder=6865 (diff=23.6%) | Alerts Spearman=0.981
+
+======================================================================
+SECTION 3: ZERO-LEAKAGE RETROSPECTIVE VALIDATION & NAIVE BASELINES
+======================================================================
+Retrospective validation (2026-04-14, 10d window): NB-GAM WIS=13.3 vs Raw Onset WIS=117.2 (relWIS=0.113), Bias=+11.4% vs -61.5%, 95%PI=90%
+
+======================================================================
+SECTION 4: DUAL REAL-TIME Rt (CORI + EPINOW2) ON NOWCAST VS RAW ONSET
+======================================================================
+Real-time Rt at cut-off (2026-04-28): EpiNow2(nowcast)=NA | Cori 7d(nowcast)=1.38 | Naive Cori(raw onset)=0.63 [false delay crash!]
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+ALL DONE! Nowcast outputs saved to runs/scenario-b-analysis/run-20261211-0854/03_modelling/nowcast (runtime 4.8s).
+Rscript .agents/skills/outbreak-nowcast/scripts/run_nowcast.R --input     cor  4.83s user 0.30s system 104% cpu 4.906 total

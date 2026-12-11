@@ -1,0 +1,6 @@
+# run_tests.R executed from an unmodified copy at a path without spaces (the harness passes unquoted paths to system2, which breaks on the repo path 'Skill Hackathon')
+
+30 of 30 tests passed
+[1] test pass
+<0 Zeilen> (oder row.names mit Länge 0)
+tests exit=0
