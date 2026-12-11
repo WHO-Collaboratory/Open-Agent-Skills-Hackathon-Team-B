@@ -172,7 +172,7 @@ test artefacts). Your CSO will review it and merge after inspection.
 
 ### Slide Set 
 
-2 slides per domain group 
+2 slides per domain group;
 2 slides for CSO 
 
 ```bash
