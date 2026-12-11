@@ -20,7 +20,7 @@ suppressPackageStartupMessages({
 
 # ============================================================================= arguments
 defaults <- list(
-  input = NA, sheet = "linelist", outdir = "outputs/descriptive-epi/B2_epi_onset-to-outcome",
+  input = NA, sheet = "linelist", outdir = "outputs/20_descriptive/B2_epi_onset-to-outcome",
   `censor-date` = NA,            # last calendar day fully covered by the extract
   `start-date` = NA,             # earliest plausible onset; earlier case onsets are excluded (sensitivity)
   `col-id` = "id", `col-name` = "case_name", `col-case-type` = "case_type",

@@ -3,9 +3,18 @@
   "wiki_root": "Documentation",
   "skills": [
     {
+      "folder": "B2_cfr",
+      "name": "B2_epi_cfr_skill",
+      "description": "Estimates crude and delay-adjusted case fatality ratios (CFR) from an outbreak line list, overall and stratified by age and sex, with 95% confidence intervals. Crude CFR is reported for confirmed cases and for confirmed plus suspected cases, including when only suspected cases are available. Writes every estimate to CSV. Fits onset-to-death and reporting delay from the data, and uses a cited literature value only when the data cannot support the fit. Use when the user asks for descriptive epidemiology, CFR, case fatality, severity, or deaths among confirmed or suspected cases.",
+      "scripts": [],
+      "refs": [],
+      "assets": [],
+      "kind": "project"
+    },
+    {
       "folder": "B2_epi_case-counts",
       "name": "B2_epi_case-counts",
-      "description": "Counts suspected, confirmed, and ruled-out alerts, and the proportion of tested alerts that are confirmed. Writes a CSV. Use when asked for case counts, suspected versus confirmed, or the share of test results that are confirmed.",
+      "description": "Schema-agnostic calculation of suspected, confirmed, and ruled-out case counts, the proportion of tested alerts/cases confirmed (positivity overall, by area, and by onset week), surveillance alert funnel metrics, and raw death counts by classification. Writes aggregate CSVs and a concise report. Use when asked for case counts, suspected versus confirmed, test confirmation proportion, or alert-funnel reconciliation.",
       "scripts": [],
       "refs": [],
       "assets": [],
@@ -14,7 +23,7 @@
     {
       "folder": "B2_epi_descriptive-epi",
       "name": "B2_epi_descriptive-epi",
-      "description": "Orchestrates the Group B2 descriptive-epidemiology skills: case counts, epidemic curve, demographics, attack rates, geography, case fatality, delays, laboratory indicators, vaccination coverage, and contact follow-up. Writes an index of CSV outputs and a short descriptive analysis. Use when asked to run descriptive epidemiology, orchestrate the descriptive skills, or produce the Group B2 descriptive analysis.",
+      "description": "Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset: single-pass schema discovery, data-quality profiling, and deduplication; delegates to the five canonical Domain 2 skills (case counts, epidemic curve, attack rates, time to clinical presentation, onset to outcome); fills remaining lightweight descriptive summaries (demographics, geographic spread, incubation, vaccination status, contact follow-up) when supported by the data; and writes an index of aggregate CSV outputs and a decision-maker descriptive analysis. Use when asked to run descriptive epidemiology, orchestrate the descriptive skills, or produce a complete descriptive epi summary.",
       "scripts": [],
       "refs": [],
       "assets": [],
@@ -22,8 +31,8 @@
     },
     {
       "folder": "B2_epi_epi-curve",
-      "name": "epi-curve",
-      "description": "Generate epidemiological curves (epicurves) from outbreak line-list data, preferring science-reviewed RECON and Epiverse R packages (such as incidence2, incidence, linelist, grates, and EpiCurve) when available and falling back cleanly to locally available R or Python tools for cross-laptop interoperability. Evaluates date completeness and accuracy, selects the appropriate time unit and case definitions, produces stratified epicurves (e.g., clinical outcome, location), reports missing data, sources, limits, and exact software/package versions used, and writes a separate decision log. Use when asked to create epidemic curves, epi-curves, or incidence time-series plots from line-list outbreak data.",
+      "name": "B2_epi_epi-curve",
+      "description": "Generate epidemiological curves (epicurves) from outbreak line-list data, preferring science-reviewed RECON and Epiverse R packages (such as incidence2, incidence, linelist, grates, and EpiCurve) when available and falling back cleanly to locally available R or Python tools for cross-laptop interoperability. Evaluates date completeness and accuracy, selects the appropriate time unit and case definitions, produces stratified epicurves (clinical outcome, location, companion reporting date), reports missing data, sources, limits, and exact software/package versions used, and writes a separate decision log. Use when asked to create epidemic curves, epi-curves, or incidence time-series plots from line-list outbreak data.",
       "scripts": [],
       "refs": [],
       "assets": [],
@@ -32,7 +41,7 @@
     {
       "folder": "B2_epi_onset-to-outcome",
       "name": "B2_epi_onset-to-outcome",
-      "description": "Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases censored at the extract date and death and recovery as competing outcomes, bootstrap 95% intervals, fits adjusted for recent cases, data-quality checks and sensitivity analyses. Writes CSVs. Use when asked for onset to outcome, onset to recovery, time to recovery, duration of illness, or the full distribution of onset to death. The case fatality ratio belongs to B2_epi_cfr_skill.",
+      "description": "Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases right-censored at the extract date, death and recovery as competing risks (Aalen-Johansen), bootstrap 95% intervals, right-truncation-adjusted fits, outcome-data anomaly diagnostics, and sensitivity analyses. Writes CSVs and a concise report. Use when asked for onset to outcome, onset to recovery, time to recovery, duration of illness, or the full distribution of onset to death. For case fatality ratios (CFR/IFR), use severity-estimation; for onset to clinical presentation/admission, use b2-time-to-clinical-presentation; for production modelling delay handoffs, use delay-distribution.",
       "scripts": [
         "onset_to_outcome.R"
       ],
@@ -43,16 +52,7 @@
     {
       "folder": "b2-attack-rate",
       "name": "b2-attack-rate",
-      "description": "Calculate overall, stratified (geographic and demographic), age-standardized, and secondary attack rates with 95% confidence intervals and sensitivity analyses from outbreak surveillance data. Use when asked to compute attack rates, cumulative incidence proportions, age-adjusted attack rates, or secondary attack rates (SAR) by area, age group, or contact cohort.",
-      "scripts": [],
-      "refs": [],
-      "assets": [],
-      "kind": "project"
-    },
-    {
-      "folder": "b2-attack-rate-generic",
-      "name": "b2-attack-rate-generic",
-      "description": "Schema-agnostic calculation of overall, stratified (geographic, demographic, or exposure-cohort), age-standardized, and secondary attack rates with 95% confidence intervals and sensitivity analyses from any outbreak dataset. Automatically discovers tables, maps columns and case-status encodings, adapts to available denominators and age bins, and gracefully runs only applicable modules. Use when computing attack rates on datasets whose file format, table names, column names, or stratifications differ from a fixed schema.",
+      "description": "Schema-agnostic calculation of overall, stratified (geographic, demographic, or exposure-cohort), age-standardized, and secondary attack rates with 95% confidence intervals and sensitivity analyses from any outbreak dataset. Automatically discovers tables (or consumes upstream schema_mapping.json), maps columns and case-status encodings, adapts to available denominators and age bins, and runs only applicable modules. Use when asked to compute attack rates, cumulative incidence proportions, age-adjusted attack rates, or secondary attack rates (SAR) by area, age group, or contact cohort.",
       "scripts": [],
       "refs": [],
       "assets": [],
@@ -61,7 +61,7 @@
     {
       "folder": "b2-time-to-clinical-presentation",
       "name": "b2-time-to-clinical-presentation",
-      "description": "Estimate and characterize time from symptom onset to clinical presentation, hospital admission, surveillance reporting, and laboratory testing from outbreak line lists. Adjusts for right-truncation and interval censoring during active outbreaks via untruncated cohorts and right-truncated discrete MLE (Gamma, Log-normal, Weibull), evaluates care-pathway event ordering, quantifies spatial, demographic, clinical, and temporal heterogeneity, and exports parametric delay distributions for downstream nowcasting and transmission modelling.",
+      "description": "Single canonical Domain 2 skill for care-pathway delays and outbreak timeliness: time from symptom onset to clinical presentation, hospital admission, surveillance reporting, and laboratory testing, plus lab turnaround (sampling/reporting to test) and care-pathway event ordering. Controls for right-truncation during active outbreaks via untruncated cohorts and right-truncated discrete MLE (Gamma, Log-normal, Weibull), and quantifies spatial, demographic, clinical, and temporal heterogeneity. Use when asked for time to clinical presentation, reporting delay, timeliness, onset to admission, or lab turnaround. For production double-interval-censored / growth-adjusted delay handoffs to nowcasting or Rt, delegate to Domain 3 delay-distribution; for onset to death/recovery, use B2_epi_onset-to-outcome.",
       "scripts": [],
       "refs": [],
       "assets": [],
