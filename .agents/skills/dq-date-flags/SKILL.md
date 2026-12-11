@@ -13,6 +13,7 @@ description: Dataset-agnostic date audit and anomaly flagging across any outbrea
 ## Tools and resources
 - Python 3 (standard library suffices for `date_overview.py` and `run_date_flags.py`; `openpyxl` is used automatically if installed).
 - Python 3 with `z3-solver` for the formal check: `python -m pip install z3-solver` (on Windows try `python`, then `py`).
+- **Pipeline pathway (`outputs/00_pipeline/settings.json`):** never install packages without user permission. If `z3_pathway == "skip_z3"` (e.g. R-only or `z3-solver` unavailable), execute the same flag-only audit rules in the user's chosen language per `../data-management-pipeline/references/dependency-map.md` (preserving raw immutability and zero PII) and log `Z3 skipped` as a caveat.
 - In this skill's folder (`.agents/skills/dq-date-flags/`):
   - `references/date_flag_taxonomy.md`: dataset-agnostic anomaly families, advisory root-cause classes, and plausible inversions NOT to flag. Read it first.
   - `references/date_rules_schema.md`: exact format of `date_rules.json` and the rules Z3 proves.
@@ -55,7 +56,10 @@ Work through the steps in order. After each step tell the user in two or three l
    ```
    - **PASS (exit 0)**: `outputs/05_date_flags/date_audit_report.md`, `date_rules.smt2`, and `date_z3_report.json` are written. Go to step 6.
    - **FAIL (exit 1)**: every violated rule (and Z3 unsat core for temporal contradictions) is listed; any stale `date_audit_report.md` is removed. Fix `date_rules.json`, re-run step 4, then step 5. Never pass by removing a genuine check, adding a false `not_applicable` reason, or editing the scripts. After three failed runs, stop and report the broken rules.
-6. **Report to the user.** Summarise: total rules evaluated, rules flagged, high-severity format/range/order conflicts, diagnostic breakdown (`swap_consistent`, `swap_ambiguous`, `likely_batch_entry_heap`, `on_heap_day_unverified`, `order_conflict_other`, `format_or_range_error`), detected heap days, confirmation that `0` raw date cells were modified, Z3 PASS status, and the decisions needed before a downstream cleaning step alters any values. Never write `date_audit_report.md` by hand.
+6. **Log decisions and caveats to the handover document and wiki.**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording date-audit **decisions** (`min_date`/`max_date` bounds, `allowed_inversions`, heaping detector thresholds, `not_applicable` justifications) and **caveats** (detected heap days, ambiguous locale dates, swap candidates, reporting-lag/truncation flags, and open policy questions for cleaning).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `dq-date-flags` Z3 status, diagnostic counts, key **Decisions**, **Caveats**, and link to `outputs/05_date_flags/date_audit_report.md` (never quote names or IDs). If absent, skip and say so.
+7. **Report to the user.** Summarise: total rules evaluated, rules flagged, high-severity format/range/order conflicts, diagnostic breakdown (`swap_consistent`, `swap_ambiguous`, `likely_batch_entry_heap`, `on_heap_day_unverified`, `order_conflict_other`, `format_or_range_error`), detected heap days, confirmation that `0` raw date cells were modified, Z3 PASS status, and the decisions needed before a downstream cleaning step alters any values. Never write `date_audit_report.md` by hand.
 
 ## Outputs
 All in `outputs/05_date_flags/`:

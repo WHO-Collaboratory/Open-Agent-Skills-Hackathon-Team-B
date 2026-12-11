@@ -22,6 +22,12 @@ description: Before any data cleaning, lists every way an outbreak dataset could
 - R with readxl, stringdist and jsonlite: `install.packages(c("readxl", "stringdist", "jsonlite"))`.
 - Python 3 with z3-solver and openpyxl, for the check only:
   `python -m pip install z3-solver openpyxl` (on Windows try `python`, then `py`).
+- **Pipeline pathway (`outputs/00_pipeline/settings.json`):** never install
+  packages without user permission. If `z3_pathway` is `"skip_z3"` (R-only),
+  run `dq_overview.R` and `dq_run.R` in R and write `dq_profile.md` without
+  `check_dq.py`; if running Python-only without R, run equivalent 12-dimension
+  checks in Python (`../data-management-pipeline/references/dependency-map.md`)
+  and log the pathway choice as a decision and caveat.
 - In this skill's folder (`.agents/skills/dq-dimensions/`):
   - `references/dimensions.md`: the 12 dimensions and the column kinds. Read it first.
   - `references/checks_schema.md`: the format of `dq_checks.json` and the helpers.
@@ -75,7 +81,10 @@ while exploring: refer to rows by Excel row number.
      reasons, resolve contradicting rules, rerun step 5, then step 6. Never
      pass it by adding a not-applicable reason that is not true, or by editing
      the scripts. After three failed runs, stop and report the broken rules.
-7. **Report.** Tell the user: number of checks, problems present, the five
+7. **Log decisions and caveats to the handover document and wiki.**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording profiling **decisions** (column kinds, allowed-value sources, synonym choices, `not_applicable` reasons) and **caveats** (top quality issues, open questions from `dq_profile.md` awaiting human settlement, and candidate duplicates/random blanking limits).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `dq-dimensions` Z3 status, check/problem counts, key **Decisions**, **Caveats**, and link to `outputs/04_quality/dq_profile.md` (never quote names or IDs). If absent, skip and say so.
+8. **Report.** Tell the user: number of checks, problems present, the five
    most serious problems (rule, count, percentage), and the questions to
    settle before cleaning. Do not write `dq_profile.md` by hand: it is
    generated from the checked files.

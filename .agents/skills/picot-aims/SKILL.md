@@ -16,8 +16,13 @@ description: Reads an outbreak scenario briefing, extracts the requirements for 
 
 ## Tools and resources
 - Python 3 with `z3-solver` and `openpyxl`, for the check only. Install if
-  missing: `python -m pip install z3-solver openpyxl` (on Windows try
-  `python`, then `py`, then `python3`).
+  missing (only with user permission): `python -m pip install z3-solver openpyxl`
+  (on Windows try `python`, then `py`, then `python3`).
+- **Pipeline pathway (`outputs/00_pipeline/settings.json`):** if `z3_pathway` is
+  `"skip_z3"` (for example, in an R-only environment where Python/`z3-solver`
+  cannot be installed), write `outputs/01_aims/aims.json` and
+  `formalized_aim.md` directly and log `Z3 formal verification skipped` under
+  **Decisions** and **Caveats** in the handover report and `Wiki-Guide.md`.
 - `scripts/check_aims.py` in this skill's folder: the Z3 check. Do not edit it.
 - `references/aims_schema.md` in this skill's folder: the exact format of
   `aims.json` and the rules the check applies. Read it before step 4.
@@ -73,7 +78,10 @@ unless the briefing contradicts itself.
      a real reason, or editing the script. After three failed runs, stop and
      report the broken rules.
    - Exit 2: `aims.json` is malformed; fix the format and run again.
-7. **Report.** Give the user the aims in a short list (id, type, one line
+7. **Log decisions and caveats to the handover document and wiki.**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (creating the folder if needed) and ensure `outputs/00_pipeline/pipeline_summary.md` (the handover report) carries forward this step's **decisions** (confirmed aims, scope boundaries, out-of-scope reasons, and `validation_target` figures) and **caveats** (briefing ambiguities, assumptions not checkable by Z3, and items requiring human sign-off).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `picot-aims` Z3 status, key **Decisions**, **Caveats**, and link to `outputs/01_aims/formalized_aim.md`. If `Documentation/Wiki-Guide.md` is absent, skip and say so.
+8. **Report.** Give the user the aims in a short list (id, type, one line
    each), the number of requirements, the Z3 result, and the files written.
    Do not write `formalized_aim.md` by hand: it is generated from the
    checked `aims.json` so the two cannot differ.

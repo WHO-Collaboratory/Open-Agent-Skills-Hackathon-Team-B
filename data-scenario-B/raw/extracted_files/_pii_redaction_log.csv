@@ -1,7 +1,0 @@
-run_id,run_name,dataset,mode,status,files_scanned,files_redacted,columns_redacted,cells_redacted,vault_entries,errors,warnings,key_id,language,script_sha256
-20261210T154450Z,2026-12-10 15:44 UTC: outbreak_data_2026-04-29,outbreak_data_2026-04-29,scan,scanned,8,0,7,113613,,0,0,,R,d388d1e0ddf2813b061e2a49acff8418d9928b777b880738cf52d9c45135c238
-20261210T154746Z,2026-12-10 15:47 UTC: outbreak_data_2026-04-29,outbreak_data_2026-04-29,scan,scanned,8,0,7,113613,,0,0,,R,0e5f3c88dc70f4d8f6fd9497f0da1d6b31b34bd130b7089b000df16bbed21c08
-20261210T154748Z,2026-12-10 15:47 UTC: outbreak_data_2026-04-29,outbreak_data_2026-04-29,redact,redacted,8,3,7,113613,113613,0,0,e7be9481235e3a65,R,0e5f3c88dc70f4d8f6fd9497f0da1d6b31b34bd130b7089b000df16bbed21c08
-20261210T154753Z,2026-12-10 15:47 UTC: outbreak_data_2026-04-29,outbreak_data_2026-04-29,verify,verified,8,0,,,113613,0,0,e7be9481235e3a65,R,0e5f3c88dc70f4d8f6fd9497f0da1d6b31b34bd130b7089b000df16bbed21c08
-20261210T154805Z,2026-12-10 15:48 UTC: outbreak_data_2026-04-29,outbreak_data_2026-04-29,decrypt,decrypted,8,0,,,113613,0,0,e7be9481235e3a65,R,0e5f3c88dc70f4d8f6fd9497f0da1d6b31b34bd130b7089b000df16bbed21c08
-20261210T154810Z,2026-12-10 15:48 UTC: outbreak_data_2026-04-29,outbreak_data_2026-04-29,redact,unchanged,8,0,0,0,,0,0,,R,0e5f3c88dc70f4d8f6fd9497f0da1d6b31b34bd130b7089b000df16bbed21c08
