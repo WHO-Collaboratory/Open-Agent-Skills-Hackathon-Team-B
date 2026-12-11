@@ -100,6 +100,27 @@ svg .ttl { fill: var(--text-primary); font-size: 12px; font-weight:600; }
 .ward-path.dim { opacity: .25; }
 footer { text-align:center; font-size: 12px; color: var(--text-secondary); padding: 10px; }
 @media print { .bar { position: static; } .bar nav, .bar button, .seg { display:none; } section { break-inside: avoid; } }
+/* added sections (tables, charts and figures supplied by other analyses) */
+section[data-extra] img { display:block; max-width:100%; height:auto; margin: 8px 0; border:1px solid var(--border); border-radius:6px; background:#fff; cursor: zoom-in; }
+section[data-extra] figure { margin: 10px 0; } section[data-extra] figcaption { font-size:12px; color: var(--text-secondary); }
+.xall { width: fit-content; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border:1px dashed var(--text-secondary); border-radius:4px; padding: 1px 8px; margin: 8px 0 4px; }
+.xa { margin: 6px 0 10px; } .xa table th { cursor:pointer; user-select:none; } .xa table th:hover { color: var(--text-primary); }
+.xa td.r, .xa th.r, .gen td.n, .gen th.n { text-align:right; } .gen td:not(.n), .gen th:not(.n) { text-align:left; }
+.xmore, .showall { font: inherit; font-size: 12px; margin: 6px 0 0 4px; padding: 3px 8px; border:1px solid var(--border); border-radius:6px; background: var(--surface-1); color: var(--text-primary); cursor:pointer; }
+.scroll, .plot { overflow-x:auto; margin: 6px 0 10px; } .plot svg { max-width: 900px; }
+.gen th button { all: unset; cursor:pointer; } .gen th button:hover { color: var(--text-primary); } .gen th button:focus-visible { outline: 2px solid var(--accent); }
+.plot svg .c0 { --k: var(--s-conf); } .plot svg .c1 { --k: var(--s-line); } .plot svg .c2 { --k: var(--s-3); } .plot svg .c3 { --k: var(--s-4); } .plot svg .c4 { --k: var(--text-secondary); } .plot svg .c5 { --k: var(--critical); }
+.plot svg .grid { stroke: var(--grid); } .plot svg .base { stroke: var(--text-secondary); } .plot svg .refline { stroke: var(--text-primary); stroke-dasharray: 4 3; } .plot svg .mark { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
+.plot svg .band { fill: var(--incomplete); } .plot svg .obs { fill: var(--s-susp); opacity:.7; } .plot svg .ribbon { fill: var(--k, var(--s-conf)); stroke:none; opacity:.2; }
+.plot svg .line { fill:none; stroke: var(--k, var(--s-conf)); stroke-width:2; stroke-linejoin:round; } .plot svg .dot { fill: var(--k, var(--s-conf)); stroke: var(--surface-1); stroke-width:1.5; }
+.plot svg .whisker { stroke: var(--k, var(--text-primary)); stroke-width:1.5; } .plot svg rect.bar { fill: var(--k, var(--s-conf)); } .plot svg .val { fill: var(--text-primary); }
+.plot svg .hit { fill: transparent; } .plot svg .hit:hover { fill: rgba(120,120,120,.12); }
+.plot .legend span::before { content: none; } .plot .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; background: var(--k, var(--s-conf)); }
+.plot .legend i.c0 { --k: var(--s-conf); } .plot .legend i.c1 { --k: var(--s-line); } .plot .legend i.c2 { --k: var(--s-3); } .plot .legend i.c3 { --k: var(--s-4); } .plot .legend i.c4 { --k: var(--text-secondary); } .plot .legend i.c5 { --k: var(--critical); }
+.plot .legend i.k-ribbon { background: var(--s-conf); opacity:.3; } .plot .legend i.k-obs { background: var(--s-susp); }
+.xzoom { position: fixed; inset: 0; z-index: 100; display:flex; align-items:center; justify-content:center; padding: 18px; background: rgba(0,0,0,.82); cursor: zoom-out; }
+.xzoom img { max-width:100%; max-height:100%; background:#fff; border-radius:4px; }
+@media print { .xzoom, .xmore { display:none !important; } section[data-extra] img { break-inside: avoid; cursor: auto; } }
 </style>
 </head>
 <body>
@@ -240,6 +261,7 @@ footer { text-align:center; font-size: 12px; color: var(--text-secondary); paddi
   </div>
 </section>
 
+<!--__EXTRAS__-->
 <section id="s11"><h2><span class="num">11</span>Response gaps, risks and suggested actions</h2>
   <p class="note">Suggestions for the incident team to consider, derived from the sections above. Not instructions or resource decisions.</p>
   <ul class="hl" id="gaps"></ul></section>
@@ -305,7 +327,7 @@ function relabel(root) {
   const names = new Set([...D.zones, ...D.wards.map(w => w.ward)]);
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let n; while ((n = tw.nextNode())) {
-    if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || names.has(n.nodeValue.trim())) continue;
+    if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) || names.has(n.nodeValue.trim()) || n.parentNode.closest('[data-extra]')) continue;
     const v = n.nodeValue.replace(re, w => { const r = map[w.toLowerCase()]; return w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r; });
     if (v !== n.nodeValue) n.nodeValue = v;
   }
@@ -479,8 +501,19 @@ function render() {
   const ageTot = a => ageSex.f[a] + ageSex.m[a] + ageSex.unknown[a];
   const popAge = a => agg(ws, w => w.popAge[a]);
   const ageRate = a => 1e5 * ageTot(a) / popAge(a);
-  const ages = ws.flatMap(w => w.ages).sort((a, b) => a - b);
-  const q = p => ages.length ? ages[Math.floor(p * (ages.length - 1))] : NaN;
+  // ages come as counts in bands of AB.width years, so the median and quartiles are approximate: linear interpolation within the band, in completed years
+  const AB = D.meta.ageBand || { width: 5, top: 90 };
+  const bands = []; ws.forEach(w => (w.ageBands || []).forEach((v, i) => bands[i] = (bands[i] || 0) + v));
+  const nAges = sum(bands);
+  const q = p => {
+    let t = p * nAges, c = 0;
+    for (let i = 0; i < bands.length; i++) {
+      if (bands[i] > 0 && c + bands[i] >= t) { const lo = i * AB.width; return lo >= AB.top ? lo : Math.min(lo + AB.width - 1, Math.floor(lo + AB.width * (t - c) / bands[i])); }
+      c += bands[i];
+    }
+    return NaN;
+  };
+  const qTxt = p => { const v = q(p); return isNaN(v) ? 'not known' : v >= AB.top ? AB.top + ' or over' : String(v); };
 
   // ---- 0. header
   $('title').textContent = D.meta.title + ': Situation Report';
@@ -566,7 +599,7 @@ function render() {
     const topAge = [...AG].sort((a, b) => ageRate(b) - ageRate(a));
     const dAge = [...AG].sort((a, b) => agg(ws, w => w.deathAge[b]) - agg(ws, w => w.deathAge[a]))[0];
     $('personText').innerHTML = `Children are most affected: the highest rates are in ages ${topAge[0]} (${fmt(ageRate(topAge[0]))} per 100,000) and ${topAge[1]} (${fmt(ageRate(topAge[1]))}). ` +
-      `Median age of confirmed cases is ${q(.5)} (middle half ${q(.25)} to ${q(.75)}). ${fmt(fT)} cases are female, ${fmt(mT)} male and ${fmt(uT)} of unknown sex; there is no population by sex, so no rates by sex. ` +
+      `Median age of confirmed cases is about ${qTxt(.5)} (middle half about ${qTxt(.25)} to ${qTxt(.75)}; approximate, from counts in ${AB.width}-year age bands). ${fmt(fT)} cases are female, ${fmt(mT)} male and ${fmt(uT)} of unknown sex; there is no population by sex, so no rates by sex. ` +
       `Most deaths are in ages ${dAge}. <span class="note">* Admissions and deaths among confirmed and suspected cases. Rates exclude ${fmt(ageTot('unknown'))} cases of unknown age, so are slightly low.</span>`;
     if (topAge[0] !== '0-4' && topAge[0] !== '5-14') $('personText').innerHTML = $('personText').innerHTML.replace('Children are most affected: the', 'The');
   }
@@ -672,7 +705,7 @@ function render() {
   // ---- 10. outlook (city-level descriptives)
   $('outlook').innerHTML = `Reported confirmed cases in ${T.place} doubled about every <b>${D.doubling} days</b> (log-linear fit to daily confirmed cases by onset, ${dlab(new Date(D.doublingWindow[0] + 'T00:00:00Z'))} to ${dlab(new Date(D.doublingWindow[1] + 'T00:00:00Z'))}, ending more than 10 days before the cut-off). This is descriptive and not a reproduction number. ` +
     (D.sero && D.sero.n ? `The serosurvey shows under-detection: ${D.sero.pos} of ${D.sero.n} contacts tested (${pct(100 * D.sero.pos / D.sero.n)}) had antibodies, and ${D.sero.posNeverNotified} of those ${D.sero.pos} (${Math.round(100 * D.sero.posNeverNotified / D.sero.pos)}%) were never notified as cases. Confirmed cases are therefore below the number of infections (people surveyed only; not a population estimate). ` : '') +
-    `No model estimates (reproduction number, projections, vaccine impact) were supplied for this report.` + (city ? '' : ' <span class="note">This section covers all areas regardless of the filter.</span>');
+    (XHEADS.length ? `Estimates supplied by other analyses are in the added section${XHEADS.length > 1 ? 's' : ''}: ${XHEADS.map(h => `<a data-extra href="#${h.id}">${esc(h.t)}</a>`).join(', ')}.` : `No model estimates (reproduction number, projections, vaccine impact) were supplied for this report.`) + (city ? '' : ' <span class="note">This section covers all areas regardless of the filter.</span>');
 
   // ---- 11. gaps & actions (data-driven)
   const g = [];
@@ -732,7 +765,7 @@ function render() {
       if (parts.length) v += ((HAS.vaccination && cov < 25) || (HAS.contacts && cpc < 1)) ? `The response is not keeping pace: ${parts.join(' and ')}. ` : `${parts.join(' and ').replace(/^./, c => c.toUpperCase())}. `; }
     v += `${fmt(deathsCum)} deaths have been recorded, ${fmt(H.deaths[1])} of them this week.`;
     $('verdict').innerHTML = v;
-    $('sumScope').textContent = `· ${scopeName()} · data to end of 28 April 2026`;
+    $('sumScope').textContent = `· ${scopeName()} · data to end of ${T.cut}`;
 
     // 4-week trend
     $('sumTrend').innerHTML = lineChart([
@@ -746,7 +779,7 @@ function render() {
     else if (S.ward === 'all') h.push(`<b>Where:</b> ${topCount.name} has the most confirmed cases in the zone (${fmt(topCount.cum)}); ${topR.name} has the highest rate among larger wards (${fmt(topR.rate)} per 100,000).`);
     else h.push(`<b>Where:</b> ${S.ward} has ${fmt(confCum)} confirmed cases, ${fmt(1e5 * confCum / pop)} per 100,000${pop < SMALL ? ' (small population: interpret with care)' : ''}.`);
     const topAge = [...AG].sort((a, b) => ageRate(b) - ageRate(a))[0];
-    h.push(`<b>Who:</b> ages ${topAge} have the highest rate, ${fmt(ageRate(topAge))} per 100,000; median age of cases is ${q(.5)}.`);
+    h.push(`<b>Who:</b> ages ${topAge} have the highest rate, ${fmt(ageRate(topAge))} per 100,000; median age of cases is about ${qTxt(.5)}.`);
     h.push(`<b>Severity:</b> ${fmt(H.adm[1])} hospital admissions and ${fmt(H.deaths[1])} deaths this week (${fmt(H.adm[2])} and ${fmt(H.deaths[2])} the week before).`);
     h.push(`<b>Coming days:</b> ${fmt(susp)} people await testing; at ${pct(posP)} positivity about ${fmt(susp * posP / 100)} are likely to be confirmed.`);
     h.push(`<b>Caveat:</b> onset-date counts for the last ${INC} days are incomplete because of reporting delays; confirmed cases understate infections.`);
@@ -956,13 +989,14 @@ function render() {
   // ---- 12. notes (fixed)
   const cAll = D.meta.records;
   $('notes').innerHTML = [
-    `Source: ${D.meta.sourceFile || 'line list'}; data to the end of ${T.cut}.`,
+    `Source: ${D.meta.sourceFile || 'line list'}; data to the end of ${T.cut}${D.meta.extract ? '; extracted ' + dlong(D.meta.extract) : ''}.`,
     `${fmt(D.meta.rowsIn)} line-list rows reduced to ${fmt(cAll)} records: ${fmt(D.meta.rowsRemoved)} duplicate rows removed by staged matching (shared id, name + area, or key fields; rows must agree wherever both have a value). ${D.meta.exactDup} rows were exact duplicates.`,
     D.brief ? `Reference totals: ${fmt(D.brief.records)} records, ${fmt(D.brief.confirmed)} confirmed, ${fmt(D.brief.deaths)} deaths; this report: ${fmt(cAll)} records, ${fmt(agg(D.wards, w => w.confCum))} confirmed, ${fmt(agg(D.wards, w => w.deathsCum))} deaths. Differences come from de-duplication and blanked cells.` : '',
     `Completeness (all records): onset date ${D.completeness.date_onset}%, reporting date ${D.completeness.date_report}%, age ${D.completeness.age}%, sex ${D.completeness.sex}%. ${D.confOutcomeKnownPct}% of confirmed cases have an outcome recorded. Blanks are shown as "unknown", not treated as answers.`,
     `Recent data is incomplete: onset-date counts for the last ${INC} days; outcomes for recent cases; suspected cases are mostly reports from ${T.awaitTxt}.`,
     `Bed use is an estimate from the line list, not measured occupancy. Contact counts are attributed to the naming case's ward.`,
-    `Not assessed: vaccine effectiveness, reproduction number, projections, infection fatality ratio, ward-level seroprevalence.`,
+    XHEADS.length ? `Not assessed by this dashboard's own calculations: vaccine effectiveness, reproduction number, projections, infection fatality ratio, ward-level seroprevalence. Estimates supplied by other analyses are in the added sections (<span data-extra>${XHEADS.map(h => esc(h.t)).join('; ')}</span>)${(D.extrasFiles || []).length ? ', from these files: ' + D.extrasFiles.map(esc).join(', ') : ''}. They are shown as supplied.`
+      : `Not assessed: vaccine effectiveness, reproduction number, projections, infection fatality ratio, ward-level seroprevalence.`,
     `Before release, a person must check: totals against the previous SitRep; the bed estimate against hospital returns; the wording of the highlights.`,
     `This report contains aggregates only. Names and record identifiers are not included.`,
   ].map(x => `<li>${x}</li>`).join('');
@@ -1026,6 +1060,183 @@ function renderAnnex(ws) {
     }).join('') + '</tr>').join('');
 }
 
+// ---------------- added sections ----------------
+// Sections written outside this template (main > section[data-extra]) and the panels in them that follow the area filter (D.extras).
+// A panel's rows are filtered to the selection. They are estimates (rates, reproduction numbers, intervals), so they are never added up or averaged.
+const XT = D.extras || [], XS = {}, XMAXBARS = 60;
+let XHEADS = [];
+const A1L = A1.toLowerCase(), A2L = A2.toLowerCase();
+const ZONE_OF = Object.fromEntries(D.wards.map(w => [w.ward, w.zone]));
+const xscope = () => S.ward !== 'all' ? `${S.ward} ${A2L}` : S.zone !== 'all' ? `${S.zone} ${A1L}` : T.place;
+const xfiltered = () => S.zone !== 'all' || S.ward !== 'all';
+function xnum(v, dec) {
+  if (v === null || v === undefined || v === '') return '–';
+  if (typeof v !== 'number') return esc(v);
+  if (dec !== null && dec !== undefined) return v.toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  if (Number.isInteger(v)) return nf.format(v);
+  const a = Math.abs(v);
+  return a >= 1000 ? nf.format(Math.round(v)) : a >= 100 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : String(+v.toPrecision(3));
+}
+// decimal places for each numeric column: whole numbers stay whole; otherwise data-decimals if given, else what the column's values need (at most 1, 2 or 3 by size)
+function xdecs(x) {
+  return x.columns.map((_, c) => {
+    const vs = x.rows.map(r => r[c]).filter(v => typeof v === 'number');
+    if (!x.num[c] || !vs.length || vs.every(Number.isInteger)) return 0;
+    if (x.decimals !== null && x.decimals !== undefined) return x.decimals;
+    const mx = Math.max(...vs.map(Math.abs)), cap = mx >= 100 ? 1 : mx >= 1 ? 2 : 3;
+    return Math.max(...vs.map(v => { const t = String(+v.toFixed(cap)); return t.includes('.') ? t.split('.')[1].length : 0; }));
+  });
+}
+// which rows of a panel to show for the current selection
+function xrows(x) {
+  const all = x.rows.map((_, i) => i), isA = i => x.lv[i] === 'a';
+  let keep = all, fallback = null;
+  if (S.ward !== 'all') {
+    keep = all.filter(i => isA(i) || (x.lv[i] === 'w' && x.keys[i] === S.ward));
+    if (!keep.some(i => !isA(i))) {   // no row for the ward: show its zone's row, and say so
+      const z = ZONE_OF[S.ward];
+      if (all.some(i => x.lv[i] === 'z' && x.keys[i] === z)) { fallback = z; keep = all.filter(i => isA(i) || (x.lv[i] === 'z' && x.keys[i] === z)); }
+    }
+  } else if (S.zone !== 'all') keep = all.filter(i => isA(i) || (x.lv[i] === 'z' && x.keys[i] === S.zone) || (x.lv[i] === 'w' && ZONE_OF[x.keys[i]] === S.zone));
+  return { keep, fallback, own: keep.filter(i => !isA(i)).length };
+}
+function xnotes(x, r) {
+  let s = '';
+  if (r.fallback) s += `<p class="caveat">No row for ${esc(S.ward)} ${esc(A2L)} here. The figures marked “whole ${esc(A1L)}” are for ${esc(r.fallback)} ${esc(A1L)} as a whole, not for the ${esc(A2L)}.</p>`;
+  else if (xfiltered() && !r.own) s += `<p class="caveat">No figures for this area in this ${x.kind === 'bars' ? 'chart' : 'table'}.${r.keep.length ? ' The rows shown are for all areas.' : ''}</p>`;
+  return s + `<p class="note">Follows the area filter${xfiltered() ? ': showing ' + esc(xscope()) : ''}. Rows are filtered to the selection; the figures are shown as supplied and are never added together.</p>`;
+}
+function xtable(x) {
+  const st = XS[x.id] || (XS[x.id] = { k: null, dir: 1, all: false }), r = xrows(x);
+  const blank = v => v === null || v === undefined || v === '';
+  let keep = r.keep;
+  if (st.k !== null) keep = [...keep].sort((a, b) => {
+    const va = x.rows[a][st.k], vb = x.rows[b][st.k];
+    if (blank(va) || blank(vb)) return blank(va) - blank(vb) || a - b;   // rows with no value stay last
+    return (typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb))) * st.dir || a - b;
+  });
+  if (!keep.length) return xnotes(x, r);
+  const cut = x.limit && !st.all && keep.length > x.limit, shown = cut ? keep.slice(0, x.limit) : keep;
+  const dec = xdecs(x);
+  const mixed = x.lv.includes('w') && x.lv.includes('z');
+  const badge = i => x.lv[i] === 'a' ? ' <span class="badge">All areas</span>' : r.fallback && x.lv[i] === 'z' ? ` <span class="badge warn">Whole ${esc(A1L)}</span>` : '';
+  return `<table${x.label ? ` aria-label="${esc(x.label)}"` : ''}><tr>` +
+    x.labels.map((l, c) => `<th data-c="${c}" class="${x.num[c] ? 'r' : 'l'}" title="Click to sort">${esc(l)}${st.k === c ? (st.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>' +
+    shown.map(i => `<tr${x.lv[i] === 'z' && mixed ? ' class="zone-row"' : ''}>` + x.rows[i].map((v, c) => `<td class="${x.num[c] ? 'r' : 'l'}">${x.num[c] ? xnum(v, dec[c]) : esc(v)}${c === 0 ? badge(i) : ''}</td>`).join('') + '</tr>').join('') + '</table>' +
+    (cut ? `<p class="note">The first ${shown.length} of ${keep.length} rows are shown. <button type="button" class="xmore">Show all ${keep.length} rows</button></p>` : '') + xnotes(x, r);
+}
+function xbars(x, el) {
+  const r = xrows(x), ci = k => k ? x.columns.indexOf(k) : -1, cx = ci(x.x), cy = ci(x.y), cl = ci(x.lo), ch = ci(x.hi);
+  const nv = v => typeof v === 'number' ? v : null;
+  let items = r.keep.map(i => ({ name: String(x.rows[i][cx]), v: nv(x.rows[i][cy]), lo: cl < 0 ? null : nv(x.rows[i][cl]), hi: ch < 0 ? null : nv(x.rows[i][ch]), lv: x.lv[i] })).filter(t => t.v !== null);
+  if (x.sort) items.sort((a, b) => x.sort === 'desc' ? b.v - a.v : a.v - b.v);
+  const total = items.length;
+  if (!total) return xnotes(x, r);
+  items = items.slice(0, XMAXBARS);
+  const tag = t => t.lv === 'a' ? ' (all areas)' : r.fallback && t.lv === 'z' ? ` (whole ${A1L})` : '';
+  const ref = typeof x.ref === 'number' ? x.ref : null;
+  const vals = items.flatMap(t => [t.v, t.lo, t.hi]).filter(v => v !== null).concat(ref === null ? [] : [ref]);
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), step = niceMax((hi - lo) / 5 || 1);
+  const left = Math.floor(lo / step + 1e-9) * step, right = Math.max(Math.ceil(hi / step - 1e-9) * step, left + step);
+  const W = Math.max(380, Math.min(1000, el.clientWidth || 940)), rowH = 20;
+  const m = { l: Math.min(260, 24 + 6.4 * Math.max(...items.map(t => (t.name + tag(t)).length))), r: 90, t: 22, b: ref !== null && x.refLabel ? 20 : 6 };
+  const H = m.t + m.b + rowH * items.length, X = v => +(m.l + (W - m.l - m.r) * (v - left) / (right - left)).toFixed(1);
+  const dec = xdecs(x)[cy], f = v => xnum(v, dec), unit = esc(x.unit || ''), what = esc(x.label || x.labels[cy]);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${what}">`;
+  for (let k = 0; k <= Math.round((right - left) / step); k++) { const v = +(left + k * step).toPrecision(12); s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t - 4}" y2="${m.t + rowH * items.length}" stroke="var(--grid)"/><text x="${X(v)}" y="${m.t - 9}" text-anchor="middle">${xnum(v)}</text>`; }
+  if (left < 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${m.t - 4}" y2="${m.t + rowH * items.length}" stroke="var(--text-secondary)"/>`;
+  items.forEach((t, i) => {
+    const y = m.t + i * rowH, cyy = y + rowH / 2, xa = Math.min(X(0), X(t.v)), xb = Math.max(X(0), X(t.v)), iv = t.lo !== null && t.hi !== null;
+    const end = Math.max(X(0), X(t.v), iv ? X(t.hi) : 0);
+    s += `<text x="${m.l - 6}" y="${cyy + 4}" text-anchor="end" style="fill:var(--text-primary)">${esc(t.name)}<tspan style="fill:var(--text-secondary)">${esc(tag(t))}</tspan></text>` +
+      `<rect x="${xa}" y="${y + 4}" width="${Math.max(xb - xa, 1)}" height="${rowH - 8}" rx="2" fill="${t.lv === 'a' ? 'var(--text-secondary)' : t.lv === 'z' ? 'var(--accent)' : 'var(--s-conf)'}"/>` +
+      (iv ? `<path d="M${X(t.lo)},${cyy}H${X(t.hi)}M${X(t.lo)},${cyy - 3.5}v7M${X(t.hi)},${cyy - 3.5}v7" stroke="var(--text-primary)" stroke-width="1.5" fill="none"/>` : '') +
+      `<text x="${end + 6}" y="${cyy + 4}" style="fill:var(--text-primary)">${f(t.v)}${unit}</text>` +
+      `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-tip="${esc(`<b>${esc(t.name)}</b>${esc(tag(t))}<br>${what}: ${f(t.v)}${unit}` + (iv ? `<br>Interval: ${f(t.lo)} to ${f(t.hi)}` : ''))}"/>`;
+  });
+  if (ref !== null) s += `<line x1="${X(ref)}" x2="${X(ref)}" y1="${m.t - 4}" y2="${m.t + rowH * items.length + 2}" stroke="var(--text-primary)" stroke-dasharray="4 3"/>` + (x.refLabel ? `<text x="${X(ref)}" y="${H - 4}" text-anchor="middle">${esc(x.refLabel)}</text>` : '');
+  return `<div class="legend"><span style="--c:var(--s-conf)">${what}</span>` + (cl >= 0 && ch >= 0 ? `<span style="--c:var(--text-primary)">Thin line: ${esc(x.labels[cl])} to ${esc(x.labels[ch])}</span>` : '') + '</div>' + s + '</svg>' +
+    (total > items.length ? `<p class="note">The first ${items.length} of ${total} bars are shown. Choose a ${esc(A1L)} to see its ${esc(plural(A2L))}.</p>` : '') + xnotes(x, r);
+}
+function renderExtra(el) {
+  try {
+    const x = XT[+el.dataset.xid];
+    if (!x) throw new Error('no data for panel ' + el.dataset.xid);
+    el.innerHTML = x.kind === 'bars' ? xbars(x, el) : xtable(x);
+  } catch (e) {   // one panel that fails must not stop the others or the filter
+    console.error('Added panel ' + el.dataset.xid + ' could not be shown:', e);
+    el.innerHTML = '<p class="caveat">This panel could not be shown. The rest of the dashboard is not affected.</p>';
+  }
+}
+function renderExtras() {
+  try {
+    document.querySelectorAll('main > section[data-extra] .xall').forEach(p => p.hidden = !xfiltered());
+    document.querySelectorAll('main > section[data-extra] .xa[data-xid]').forEach(renderExtra);
+  } catch (e) { console.error('Added sections could not be updated:', e); }
+}
+// once, at load: put each added section in its place, hide what it replaces, add its menu entry, its source line and its "all areas" labels
+function setupExtras() {
+  const main = document.querySelector('main'), secs = [...main.querySelectorAll(':scope > section[data-extra]')];
+  if (!secs.length) return;
+  const top = id => { const e = id ? $(id) : null; return e && e.parentNode === main ? e : null; };
+  const label = () => { const d = document.createElement('div'); d.className = 'xall'; d.hidden = true; d.textContent = 'All areas: this does not change with the selection'; return d; };
+  secs.forEach(s => {
+    try {
+      const h2 = s.querySelector('h2');
+      if (h2 && !h2.querySelector('.num')) h2.insertAdjacentHTML('afterbegin', '<span class="num"></span>');
+      const old = top(s.dataset.replaces);
+      if (s.dataset.replaces) { if (old && old !== s) old.style.display = 'none'; else console.warn(`Added section ${s.id}: data-replaces="${s.dataset.replaces}" is not a section of this dashboard. Nothing was hidden.`); }
+      const anchor = top(s.dataset.after) || (s.dataset.after ? null : old);
+      if (s.dataset.after && !anchor) console.warn(`Added section ${s.id}: data-after="${s.dataset.after}" is not a section of this dashboard. It stays in the default place.`);
+      if (anchor && anchor !== s) {   // sections sent to the same place keep the order they were written in
+        let at = anchor; while (at.nextElementSibling && at.nextElementSibling.dataset.xAt === anchor.id) at = at.nextElementSibling;
+        at.after(s); s.dataset.xAt = anchor.id;
+      }
+      if (s.dataset.scope === 'all') (h2 || s.firstElementChild || s).after(label());
+      else s.querySelectorAll('img, .gen, [data-scope="all"]').forEach(e => {
+        if (e.closest('.xa') || (e.parentElement.closest('[data-scope="all"], .gen') && s.contains(e.parentElement.closest('[data-scope="all"], .gen')))) return;
+        (e.tagName === 'IMG' && e.parentElement.tagName === 'FIGURE' ? e.parentElement : e).before(label());
+      });
+      s.querySelectorAll('img').forEach(im => { im.tabIndex = 0; im.title = 'Click to enlarge'; });
+      if (s.dataset.credit) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Source: ' + s.dataset.credit; s.append(p); }
+    } catch (e) { console.error('Added section ' + s.id + ' could not be set up:', e); }
+  });
+  // menu: one entry per visible section, in page order
+  const nav = document.querySelector('.bar nav'), title = s => { const h = s.querySelector('h2'); return h ? [...h.childNodes].filter(n => !(n.classList && n.classList.contains('num'))).map(n => n.textContent).join('').trim() : s.id; };
+  main.querySelectorAll(':scope > section').forEach(s => {
+    let a = [...nav.querySelectorAll('a')].find(l => l.getAttribute('href') === '#' + s.id);
+    if (!a && s.hasAttribute('data-extra')) { a = document.createElement('a'); a.href = '#' + s.id; a.setAttribute('data-extra', ''); const t = s.dataset.nav || title(s); a.textContent = t.length > 24 ? t.slice(0, 23).trim() + '…' : t; a.title = title(s); }
+    if (a) { nav.append(a); a.style.display = s.style.display === 'none' ? 'none' : ''; }
+  });
+  XHEADS = [...main.querySelectorAll(':scope > section[data-extra]')].map(s => ({ id: s.id, t: title(s) }));
+}
+document.addEventListener('click', e => {
+  const open = document.querySelector('.xzoom');
+  if (open) { open.remove(); return; }
+  const im = e.target.closest('section[data-extra] img');
+  if (im) { const o = document.createElement('div'); o.className = 'xzoom'; const big = document.createElement('img'); big.src = im.src; big.alt = im.alt; o.append(big); document.body.append(o); return; }
+  const th = e.target.closest('.xa th[data-c]');
+  if (th) { const el = th.closest('.xa'), x = XT[+el.dataset.xid], st = XS[x.id], c = +th.dataset.c; XS[x.id] = { ...st, k: c, dir: st.k === c ? -st.dir : (x.num[c] ? -1 : 1) }; renderExtra(el); return; }
+  const more = e.target.closest('.xa .xmore');
+  if (more) { const el = more.closest('.xa'); XS[XT[+el.dataset.xid].id].all = true; renderExtra(el); return; }
+  const all = e.target.closest('section[data-extra] .gen .showall');
+  if (all) { all.closest('.gen').querySelectorAll('tbody tr').forEach(tr => tr.hidden = false); all.remove(); return; }
+  const sb = e.target.closest('section[data-extra] .gen th');
+  if (sb) {   // a table written into the page at build time: sort its rows in place
+    const tb = sb.closest('table').tBodies[0], c = [...sb.parentNode.children].indexOf(sb), num = sb.dataset.type === 'num';
+    const dir = sb.dataset.dir ? -sb.dataset.dir : (num ? -1 : 1), val = tr => tr.children[c] ? tr.children[c].dataset.v || '' : '';
+    const whole = ![...tb.rows].some(tr => tr.hidden), n = [...tb.rows].filter(tr => !tr.hidden).length;
+    [...sb.parentNode.children].forEach(h => delete h.dataset.dir); sb.dataset.dir = dir;
+    [...tb.rows].sort((a, b) => { const va = val(a), vb = val(b); if (va === '' || vb === '') return (va === '') - (vb === ''); return (num ? va - vb : va.localeCompare(vb)) * dir; })
+      .forEach((tr, i) => { tb.append(tr); tr.hidden = !whole && i >= n; });
+  }
+});
+document.addEventListener('keydown', e => {
+  const open = document.querySelector('.xzoom');
+  if (open && e.key === 'Escape') open.remove();
+  else if (!open && e.key === 'Enter' && e.target.matches && e.target.matches('section[data-extra] img')) e.target.click();
+});
+
 // ---------------- controls ----------------
 function fillWardSelect() {
   const ws = D.wards.filter(w => S.zone === 'all' || w.zone === S.zone);
@@ -1054,6 +1265,7 @@ if (!HAS.map && $('map')) $('map').closest('div').style.display = 'none';
 if (!HAS.facilities) $('bedsChart').parentNode.style.display = 'none';
 if (!HAS.alerts) $('invChart').parentNode.style.display = 'none';
 if (!HAS.test_dates) $('posChart').style.display = 'none';
+try { setupExtras(); } catch (e) { console.error('Added sections could not be set up:', e); }
 document.querySelectorAll('main > section:not(#annex) h2 .num').forEach(n => n.textContent = '');
 let _n = 0; document.querySelectorAll('main > section:not(#annex)').forEach(s => { if (s.style.display !== 'none') { const n = s.querySelector('h2 .num'); if (n) n.textContent = ++_n; } });
 if (D.riskAssessment && D.riskAssessment.questions) {
@@ -1064,7 +1276,7 @@ if (D.riskAssessment && D.riskAssessment.questions) {
     `</table><h3>Overall risk by category</h3><table><tr><th class="l">Category</th><th>Overall risk</th><th class="l">Basis</th></tr>${ov}</table>` +
     `<p class="note">Confidence: <b>${RA.confidence ? esc(RA.confidence.level) : '–'}</b>${RA.confidence && RA.confidence.why ? ' (' + esc(RA.confidence.why) + ')' : ''}. ${esc(RA.status || '')}</p><h3>Operational risk register (follows the filter)</h3>`;
 }
-const _render = render; render = function () { _render(); relabel(document.body); };
+const _render = render; render = function () { try { _render(); relabel(document.body); } finally { renderExtras(); } };
 fillWardSelect(); render();
 </script>
 </body>

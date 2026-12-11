@@ -143,9 +143,10 @@ def brief(data):
     o += table(["stage", "cumulative", "this period"], [[f["stage"], fmt(f["cumulative"], "int"), fmt(f["period"], "int")] for f in data["funnel"]])
     o += ["", "## Read only: contacts by status in the register", ""]
     o += table(["status", "contacts"], [[c["status"], fmt(c["contacts"], "int")] for c in data["contacts_by_status"]])
-    est = data.get("external_estimates") or []
-    o += ["", "## Model estimates supplied", "",
-          "None. Do not give a reproduction number, a projection or a vaccine effect." if not est else "See `external_estimates` in the indicators file; cite each with its source.", ""]
+    o += ["", "## Figures from other analyses", "",
+          "This brief holds only what this skill counted itself. It gives no reproduction number, projection, adjusted fatality or vaccine effect.",
+          "Take those from the outputs of the analyses that estimated them, when they exist: type the figure with its interval, and cite the file",
+          "that holds it with a data-source attribute (references/composing.md). If no analysis supplied one, do not give one.", ""]
     return "\n".join(o)
 
 
@@ -160,7 +161,7 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(f"Wrote {a.out} ({len(text.splitlines())} lines). Read it before writing the narrative.")
+    print(f"Wrote {a.out} ({len(text.splitlines())} lines). Read it before writing the report.")
 
 
 if __name__ == "__main__":

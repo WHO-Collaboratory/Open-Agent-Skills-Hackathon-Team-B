@@ -62,6 +62,17 @@ def med_iqr(s):
     return [float(s.median()), float(s.quantile(.25)), float(s.quantile(.75)), int(len(s))]
 
 
+AGE_BAND, AGE_TOP = 5, 90   # ages per area are written as counts in bands of AGE_BAND years; AGE_TOP and over is one open band
+
+
+def age_bands(ages):
+    """Counts of ages in bands of AGE_BAND years (0-4, 5-9, ...); the last band is AGE_TOP and over. No single age is written."""
+    out = [0] * (AGE_TOP // AGE_BAND + 1)
+    for x in ages.dropna():
+        out[min(max(int(x), 0) // AGE_BAND, len(out) - 1)] += 1
+    return out
+
+
 def parse_groups(labels):
     """'0-4','5-14','65+' -> sorted [(label, lo, hi)]."""
     out = []
@@ -222,7 +233,7 @@ def main():
                                 for ag in AG + ["unknown"]} for sx in ["f", "m", "unknown"]} if "sex" in L else None,
                "adm_age": {ag: int(((nw.hospital.notna()) & (nw.ag == ag)).sum()) for ag in AG + ["unknown"]} if "hospital" in L else None,
                "death_age": {ag: int(((nw.outcome == "died") & (nw.ag == ag)).sum()) for ag in AG + ["unknown"]} if "outcome" in L else None,
-               "ages": [int(x) for x in cw.age.dropna()] if "age" in L else [],
+               "age_bands": age_bands(cw.age) if "age" in L else None,
                "pop_age": {ag: int(pop_t[(pop_t.area2 == w) & (pop_t.age_group.astype(str) == ag)].population.sum()) for ag in AG} if pop_t is not None and "age_group" in pop_t else None}
         if row["pop"]:
             row["rate"] = round(1e5 * row["cases"] / row["pop"], 1)
@@ -362,6 +373,7 @@ def main():
                    "validated_change_pct": chg(per("validated"), prev("validated")) if "validated" in tot else None,
                    "healthcare_workers": int(C.healthcare_worker.astype(str).str.lower().isin(["true", "yes", "1"]).sum()) if "healthcare_worker" in L else None},
         "person": {"age_groups": AG, "median_age": med_iqr(C.age) if "age" in L else None,
+                   "age_bands": {"years": AGE_BAND, "open_from": AGE_TOP} if "age" in L else None,
                    "by_sex": {k: int(v) for k, v in C.sex.fillna("unknown").value_counts().items()} if "sex" in L else None},
         "severity": severity, "hospitals": hospitals, "surveillance": surveillance, "vaccination": vaccination,
         "contacts": contacts, "serosurvey": sero, "delays": delays, "growth": growth, "completeness": completeness,
