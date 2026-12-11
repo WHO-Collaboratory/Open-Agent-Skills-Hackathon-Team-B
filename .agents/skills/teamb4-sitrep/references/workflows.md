@@ -31,7 +31,8 @@ In every command below, set a date, a number or a name with `--set` only if the 
 
 ### Dashboard tab (area filters, scenarios, risk matrix, gaps, data quality)
 1. Shared steps 1–3, 5 and 6: the commands are in SKILL.md step 4.
-2. `python scripts/build_interactive.py --workdir W --out W/report/dashboard.html [--title "…"] [--gaps gaps.json] [--issued YYYY-MM-DD]`
+2. `python scripts/build_interactive.py --workdir W --out W/report/dashboard.html [--title "…"] [--gaps gaps.json] [--extras extras.html] [--extract-date YYYY-MM-DD] [--issued YYYY-MM-DD]`
+   `--extras` adds panels from other analyses; tables marked `data-area` follow the area the reader selects (`references/composing.md`, "Extra panels for the Dashboard tab").
    Every section is computed in the browser from aggregated tables; sections with no data are hidden and listed in the console; tell the user why each is hidden. Default gaps: `references/default_gaps.json`. No issue date is shown unless the user gave one.
 3. Human review: risk scores, scenario wording (scenarios are illustrative, not projections), actions taken from the log.
 

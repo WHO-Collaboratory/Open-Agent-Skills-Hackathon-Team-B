@@ -178,6 +178,54 @@ svg .hit:hover { fill: rgba(11,11,11,0.06); }
 .rows .track > div { height: 100%; background: var(--confirmed); }
 .rows .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* composed content: figures and tables from other analyses, estimates, provenance */
+:root { --c0: #257de0; --c1: #ec6122; --c2: #1f9d8a; --c3: #8457c9; --c4: #686868; --c5: #b8901c; }
+section > h3 { margin-top: 22px; }
+section > h3:first-of-type { margin-top: 4px; }
+.lead { font-size: 16.5px; }
+.cols2, .cols3 { display: grid; gap: 20px 32px; align-items: start; margin: 12px 0; }
+.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+figure.ext { margin: 16px 0; }
+figure.ext img, img.zoom { display: block; max-width: 100%; height: auto; border: 1px solid var(--grid); border-radius: var(--radius-sm); background: #fff; }
+html.js img.zoom { cursor: zoom-in; }
+figure.ext figcaption { margin-bottom: 6px; }
+figure.ext .sub { margin: 6px 0 0; }
+.credit { display: inline-block; font-size: 12px; color: var(--ink-2); background: var(--wash); border-radius: 999px; padding: 2px 10px; margin: 6px 6px 0 0; }
+.credit::before { content: "Source: "; font-weight: 600; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; border-radius: 999px; padding: 2px 10px; margin: 0 6px 4px 0; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); white-space: nowrap; }
+.badge.ok { border-color: #2f8f5b; color: #1f6b42; background: #edf7f1; }
+.badge.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.badge.stop { border-color: #c0392b; color: #8f2a20; background: #fdeeec; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0 16px; }
+.card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface); }
+.card .l { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+.card .v { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.card .ci { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.card .credit { margin-top: 8px; }
+.gen + .note, .gen + .caveat, figure .note { margin-top: 8px; }
+table.sortable th button { text-align: inherit; }
+tr.more[hidden] { display: none; }
+.showall { margin-top: 8px; border: 1px solid var(--axis); background: var(--surface); border-radius: 999px; padding: 4px 14px; font-size: 13px; cursor: pointer; }
+.sources ul { list-style: none; padding-left: 0; font-size: 12.5px; }
+.sources .folder { font-weight: 600; }
+svg .c0 { stroke: var(--c0); fill: var(--c0); } svg .c1 { stroke: var(--c1); fill: var(--c1); } svg .c2 { stroke: var(--c2); fill: var(--c2); }
+svg .c3 { stroke: var(--c3); fill: var(--c3); } svg .c4 { stroke: var(--c4); fill: var(--c4); } svg .c5 { stroke: var(--c5); fill: var(--c5); }
+svg .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .ribbon { stroke: none; opacity: 0.18; }
+svg .dot { stroke: var(--surface); stroke-width: 1; }
+svg .bar { stroke: none; }
+svg .whisker { stroke: var(--ink); stroke-width: 1.5; }
+svg .whisker.c0 { stroke: var(--c0); }
+svg .refline { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .obs { fill: var(--awaiting); }
+.legend i.c0 { background: var(--c0); } .legend i.c1 { background: var(--c1); } .legend i.c2 { background: var(--c2); }
+.legend i.c3 { background: var(--c3); } .legend i.c4 { background: var(--c4); } .legend i.c5 { background: var(--c5); }
+.legend .k-ribbon { background: var(--c0); opacity: 0.25; } .legend .k-obs { background: var(--awaiting); }
+#lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(20,20,20,0.86); display: flex; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+#lightbox[hidden] { display: none; }
+#lightbox img { max-width: 100%; max-height: 100%; background: #fff; border-radius: var(--radius-sm); }
+
 footer { color: var(--ink-2); font-size: 13px; }
 footer.wrap { padding-top: 8px; padding-bottom: 48px; }
 .js-only { display: none; }
@@ -189,7 +237,7 @@ html.js .controls.js-only { display: flex; }
 #tip .r b { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 880px) {
-  .first, .place, .two { grid-template-columns: minmax(0, 1fr); }
+  .first, .place, .two, .cols2, .cols3 { grid-template-columns: minmax(0, 1fr); }
   .masthead .row { flex-direction: column; }
   .masthead { padding: 24px 0 16px; }
   h1 { font-size: 26px; }
@@ -201,7 +249,9 @@ html.js .controls.js-only { display: flex; }
 @media print {
   @page { size: A4; margin: 14mm; }
   body { background: #fff; font-size: 11pt; }
-  .menu, .js-only, html.js .js-only, html.js .controls.js-only, #tip { display: none !important; }
+  .menu, .js-only, html.js .js-only, html.js .controls.js-only, #tip, #lightbox { display: none !important; }
+  tr.more[hidden] { display: table-row; }
+  figure.ext, .card { break-inside: avoid; }
   .wrap { max-width: none; padding: 0; }
   .masthead { border: 0; border-top: 3pt solid var(--accent); padding: 10pt 0 8pt; }
   h1 { font-size: 20pt; }
@@ -235,12 +285,13 @@ html.js .controls.js-only { display: flex; }
   </div>
 </header>
 <nav class="menu" aria-label="Sections"><div class="wrap">
-  <a href="#highlights">Highlights</a><a href="#time">Time</a><a href="#place">Place</a><a href="#person">Person</a><a href="#severity">Severity</a><a href="#surveillance">Surveillance</a><a href="#vaccination">Vaccination</a><a href="#contacts">Contacts</a><a href="#outlook">Outlook</a><a href="#actions">Actions</a><a href="#notes">Data notes</a><a href="#annex">Ward table</a>
+  <!--@menu-->
 </div></nav>
 <main class="wrap">
 <!--@body-->
 </main>
 <footer class="wrap"><!--@footer--></footer>
+<div id="lightbox" hidden></div>
 <div id="tip" role="status" aria-live="off"></div>
 <script>
 (function () {
@@ -355,6 +406,50 @@ html.js .controls.js-only { display: flex; }
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(el.getAttribute('data-ward')); }
       });
     });
+  }
+
+  // 3b. Tables made from a file: sort by a column, and show the rows held back.
+  document.querySelectorAll('table.sortable').forEach(function (t) {
+    var body = t.tBodies[0];
+    t.querySelectorAll('th button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var th = btn.parentNode, idx = th.cellIndex, num = th.getAttribute('data-type') !== 'text';
+        var asc = th.getAttribute('aria-sort') === 'descending' || (th.getAttribute('aria-sort') !== 'ascending' && !num);
+        t.querySelectorAll('th').forEach(function (o) { o.removeAttribute('aria-sort'); });
+        th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+        Array.prototype.slice.call(body.rows).sort(function (a, b) {
+          var x = a.cells[idx].getAttribute('data-v'), y = b.cells[idx].getAttribute('data-v');
+          if (num) {
+            if (x === '') { return 1; }
+            if (y === '') { return -1; }
+            return asc ? parseFloat(x) - parseFloat(y) : parseFloat(y) - parseFloat(x);
+          }
+          return asc ? x.localeCompare(y) : y.localeCompare(x);
+        }).forEach(function (r) { body.appendChild(r); });
+      });
+    });
+  });
+  document.querySelectorAll('.showall').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.parentNode.querySelectorAll('tr.more').forEach(function (r) { r.hidden = false; r.classList.remove('more'); });
+      btn.hidden = true;
+    });
+  });
+
+  // 3c. Figures from files: select one to see it at full size.
+  var box = document.getElementById('lightbox');
+  if (box) {
+    var big = document.createElement('img');
+    box.appendChild(big);
+    var shut = function () { box.hidden = true; big.removeAttribute('src'); };
+    document.querySelectorAll('img.zoom').forEach(function (im) {
+      im.tabIndex = 0;
+      var open = function () { big.src = im.src; big.alt = im.alt; box.hidden = false; };
+      im.addEventListener('click', open);
+      im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    box.addEventListener('click', shut);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { shut(); } });
   }
 
   // 4. On narrow screens the charts scroll sideways: start at the most recent dates.

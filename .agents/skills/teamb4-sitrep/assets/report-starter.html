@@ -1,0 +1,154 @@
+<!--
+STARTING POINT FOR THE SITUATION REPORT TAB
+
+Copy this file to outputs/sitrep/report.html and make it the report for this outbreak.
+It is a starting point, not a form: add, remove, reorder and rename sections. How to bring
+in figures, tables and charts from the other analyses of this session, and how to cite
+figures, is in references/composing.md. Comments like this one are left out of the page.
+
+As it stands, this file is the report to write when NO other analysis has been run: it uses
+only this skill's own counts. When other analyses exist, each "FROM OTHER ANALYSES" comment
+says what usually belongs at that point. Replace this skill's simple view with the
+specialised one where it answers the same question better.
+
+Figures: {{C2}} and the like are filled from the data brief. Write your own text in place of
+every "WRITE:" comment. Do not leave a section with only a chart in it: say what it shows.
+-->
+
+<div class="first">
+<section id="highlights" class="highlights" data-nav="Highlights"><h2>Highlights</h2>
+<!-- WRITE LAST: four to six <li>, each opening with <strong>a sentence that carries the message.</strong>
+Cover what matters for a decision: the trend; where; who; pressure on hospitals; the response; the outlook if
+an analysis gave one; and that the most recent counts are incomplete and do not show a fall. -->
+<ul>
+</ul>
+</section>
+<section id="headline" data-nav="Headline"><h2>Headline figures</h2>
+<div data-own="headline"></div>
+<!-- FROM OTHER ANALYSES: a row of key estimates as cards (class "cards"), each with its interval, date, source and
+review status: for example a reproduction number, an adjusted fatality ratio, a short-term projection. -->
+</section>
+</div>
+
+<section id="time" data-nav="Time"><h2>Epidemiological situation: time</h2>
+<div data-own="epicurve"></div>
+<div data-own="alerts-curve"></div>
+<!-- FROM OTHER ANALYSES: a nowcast of the recent incomplete days; a growth rate or doubling time. -->
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE: the period against the previous period; the timeliest signal; what the week-by-week table shows. -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE: rising, steady or falling, judged from complete periods only. Why the low bars at the right are not a fall. -->
+</div>
+</div>
+</section>
+
+<section id="place" data-nav="Place"><h2>Epidemiological situation: place</h2>
+<div data-own="place"></div>
+<h3>By health zone</h3>
+<div data-own="zone-table"></div>
+<!-- FROM OTHER ANALYSES: attack rates by area with intervals; estimates by area. -->
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE: could low rates reflect weak detection? Do not explain differences the data cannot explain. -->
+</div>
+</div>
+</section>
+
+<section id="person" data-nav="Person"><h2>Epidemiological situation: person</h2>
+<div data-own="age"></div>
+<!-- FROM OTHER ANALYSES: attack rates by age or sex; risk by group. -->
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE -->
+</div>
+</div>
+</section>
+
+<section id="severity" data-nav="Severity"><h2>Severity and hospital capacity</h2>
+<div data-own="severity-table"></div>
+<div data-own="hospital-capacity"></div>
+<!-- FROM OTHER ANALYSES: adjusted fatality and hospitalisation ratios; delays from onset to outcome; hospital burden. -->
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE: never a fatality figure without the reason it is uncertain, in the same paragraph. -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE: deaths lag behind cases. What needs confirming against bed returns before anyone acts on it? -->
+</div>
+</div>
+</section>
+
+<section id="surveillance" data-nav="Surveillance"><h2>Surveillance and laboratory</h2>
+<div data-own="surveillance"></div>
+<!-- FROM OTHER ANALYSES: reporting delays; completeness; data-quality findings that change how to read the counts. -->
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE: is testing keeping pace? Where might cases be missed? -->
+</div>
+</div>
+</section>
+
+<section id="vaccination" data-nav="Vaccination"><h2>Response: vaccination</h2>
+<div data-own="vaccination-table"></div>
+<!-- FROM OTHER ANALYSES: vaccine effectiveness, only if an analysis estimated it, with its interval and review status. -->
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE: without an effectiveness estimate, say plainly that this report does not assess whether the vaccine is reducing transmission. -->
+</div>
+</div>
+</section>
+
+<section id="contacts" data-nav="Contacts"><h2>Response: contact tracing</h2>
+<div data-own="contacts-table"></div>
+<div class="two">
+<div><h3>What the data shows</h3>
+<!-- WRITE -->
+</div>
+<div><h3>What it may mean</h3>
+<!-- WRITE -->
+</div>
+</div>
+</section>
+
+<section id="outlook" data-nav="Outlook"><h2>Transmission and outlook</h2>
+<!-- FROM OTHER ANALYSES: the reproduction number over time; the forecast with its interval and scenarios; what the
+review of the models concluded. With none of these, WRITE one paragraph: say that no model estimates were supplied,
+give no reproduction number or projection, and say what the descriptive data alone supports. -->
+</section>
+
+<section id="actions" data-nav="Actions"><h2>Gaps, risks and suggested actions</h2>
+<p class="note">Suggestions for the incident team to consider, not instructions.</p>
+<!-- WRITE: three to six <li>, each opening with <strong>a topic</strong> and tied to a figure in the report. -->
+<ul>
+</ul>
+</section>
+
+<!-- FROM OTHER ANALYSES: a section "Quality and review" when data-management checks, a modelling audit, an
+uncertainty analysis or a human review exist: what was checked, what passed, what the review concluded, and which
+results it found justified for decisions. -->
+
+<section id="notes" data-nav="Data notes"><h2>Data notes and limitations</h2>
+<div data-own="data-notes"></div>
+<!-- WRITE: what this report did not assess; any count that differs between analyses, with both figures and the reason. -->
+<h3>A person must check before release</h3>
+<!-- WRITE: a list that fits this report: the headline figures; the trend statement; every estimate taken from
+another analysis against its source; the hospital capacity estimate against bed returns; every suggested action;
+that nothing identifies an individual. -->
+<ul>
+</ul>
+<div data-own="sources"></div>
+</section>
