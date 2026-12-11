@@ -20,11 +20,16 @@ the format only, never the content.
 - Required: the output format or formats. Use those already chosen for this
   project; if none have been chosen, ask (see step 2).
 - Optional:
-  - A data dictionary giving each column's type (text, integer, decimal,
-    date, date-time, true/false). If there is one, it decides the types.
+  - Mapping configs in `file_mappings/*.json` (from `data-mapping-configs`) and/or
+    a data dictionary giving each column's target `snake_case` name, type
+    (`text`, `integer`, `decimal`, `date`, `date-time`, `true/false`), and
+    `contains_pii` flag. If present, they decide the types and target names.
+  - `outputs/08_validation/validation_summary.json` (from `data-validation`):
+    check `readiness_gate` before exporting; if `CRITICAL` blocking issues remain,
+    stop and ask the user for explicit approval before exporting.
   - The programming language chosen for the project (R or Python).
   - An output folder.
-  - Companion files that belong with the data, such as boundary files.
+  - Companion files that belong with the data, such as boundary files (`*.geojson`).
 
 ## Tools and resources
 
@@ -59,10 +64,20 @@ the format only, never the content.
    and columns, and say which will be written. Skip nothing silently: a table
    that is left out is named, with the reason.
 
-4. **Fix each column's type before writing.** Take it from the data
-   dictionary if there is one, otherwise from the data. Treat identifiers,
-   codes and phone or postal numbers as text even when they look like
-   numbers, so that leading zeros and long values survive.
+4. **Fix each column's type and final column names before writing.** Take types
+   from `file_mappings/*.json` or the data dictionary if present, otherwise from
+   the data. Treat identifiers, codes, pseudonym tokens (`PER-`, `REC-`, `pii_key`),
+   and phone or postal numbers as text even when they look like numbers, so that
+   leading zeros and long values survive.
+
+   If tables come from earlier pipeline steps (`dq-date-clean`, `dq-data-clean`,
+   `deduplicate-records`, `pii-redaction`), they may contain cleaned date suffixes
+   (`<col>__clean`), raw source column names (before applying `target_column` from
+   `file_mappings/`), and technical provenance columns (`record_uid`,
+   `source_excel_rows`, `n_source_rows`, `row_id`). Confirm with the user whether
+   to export canonical `target_column` names (promoting `<col>__clean` to the
+   canonical date name and dropping internal scaffolding while keeping `pii_key`
+   if redacted) or retain the full audit columns. Record the choice in the manifest.
 
    These rules hold in every format:
    - The same rows in the same order, and the same columns with the same
@@ -126,7 +141,10 @@ the format only, never the content.
    a file that has not passed.
 
 9. **Write the manifest** and report to the user: the files written, rows
-   and columns of each, and the result of the comparison.
+   and columns of each, the data mappings applied from the upstream
+   `data-mapping-configs` skill (`file_mappings/*.json` and
+   `file_mappings/_reference_datasets.json`, if present), and the result of the
+   read-back comparison.
 
 **Do not change content.** If a value looks wrong (an impossible date, an
 unexpected label), export it as it is and mention it in the report. Fixing
@@ -145,7 +163,7 @@ say so in the report and the manifest; do not remove them unless asked.
 ## Outputs
 
 Saved in the output folder the user or project has set, otherwise in
-`outputs/08_export/`, with one subfolder per format when more than one was
+`outputs/09_export/`, with one subfolder per format when more than one was
 chosen:
 
 - The table files in each chosen format.
@@ -153,8 +171,12 @@ chosen:
 - Companion files, unchanged, if any were named.
 - `export_manifest.md`: the formats chosen and by whom; for each file, the
   source table, rows, columns, and whether the read-back comparison passed;
-  the rules used; tables not exported and why; any columns marked as personal
-  data; values noticed as suspicious but exported unchanged.
+  the data mappings applied from `file_mappings/*.json` (and reference index
+  `file_mappings/_reference_datasets.json`) produced by the upstream
+  `data-mapping-configs` skill (source → target column renames, `<col>__clean`
+  promotions, and types); the rules used; tables not exported and why; any
+  columns marked as personal data; values noticed as suspicious but exported
+  unchanged.
 - The script that produced them.
 
 The source files are never modified.

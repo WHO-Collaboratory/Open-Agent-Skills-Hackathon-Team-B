@@ -13,11 +13,16 @@ This skill **must not run** until the required upstream Domain 1 skills have com
 
 Both `scripts/run_data_clean.py` and `scripts/check_data_clean.py` enforce these gates programmatically and in Z3. If `dq-dimensions` or `dq-date-clean` has not passed yet, **stop and run the missing upstream skill(s) first**.
 
+## Pipeline vs standalone scope (avoiding duplicated steps)
+In the full Domain 1 pipeline (`data-management-pipeline`), **`dq-data-clean` owns Step 3c (non-date value cleaning) only** and delegates Steps 4–6 to their dedicated skills:
+- **Pipeline mode (default inside `data-management-pipeline`):** Set `"drop_identifying_columns": false` and `"pii_deferred_to": "pii-redaction"` in `context`, and **omit** `deduplicate_staged` and `link_key_groups`. `dq-data-clean` merges `<col>__clean` dates from `dq-date-clean` and standardises all non-date values (whitespace, placeholders, categories, typos, numerics, pair lookups) into `outputs/05_clean_data/cleaned_<sheet>.csv`, preserving identifying columns so Step 4 (`deduplicate-records`) can match on IDs/names and Step 5 (`pii-redaction`) can build the encrypted reversible vault and cross-file `PER-` link tokens. All audit logs, manifest, and report remain strictly PII-free (Z3-verified).
+- **Standalone mode (when run without `deduplicate-records` or `pii-redaction`):** Set `"drop_identifying_columns": true` and optionally include `deduplicate_staged` and `link_key_groups` to produce self-contained PII-free deduplicated tables.
+
 ## Inputs
 - Required: the raw workbook (`.xlsx`) audited by `dq-dimensions` and `dq-date-clean` (read-only; never modified).
 - Required: completed `dq-dimensions` output directory (`dq_dir`).
 - Required (if workbook has date columns): completed `dq-date-clean` output directory (`clean_dates_dir`).
-- Optional: `outputs/01_aims/aims.json` from `picot-aims`, any authoritative reference/boundary files (`*.geojson`) referenced by `dq_checks.json`, and user answers to open questions in `dq_profile.md`.
+- Optional: `outputs/01_aims/aims.json` from `picot-aims`, confirmed mapping configs in `file_mappings/*.json` from `data-mapping-configs` (for confirmed column types, PII flags, and reference datasets), any authoritative reference/boundary files (`*.geojson`) referenced by `dq_checks.json`, and user answers to open questions in `dq_profile.md`.
 
 ## Tools and resources
 - Python 3 (standard library suffices for `run_data_clean.py`; `openpyxl` is used automatically if installed).
@@ -36,7 +41,7 @@ Work through the steps in order. After each step tell the user in two or three l
 **Never modify the raw workbook or any raw input file**: all outputs are written into new files under `outputs/05_clean_data/`.
 **Never impute missing values**: blanks stay blank unless recovered from a verified duplicate copy of the exact same record during deduplication.
 **Never assume sheet names, column names, labels, or counts from another dataset**: derive every rule directly from the current dataset's `dq_checks.json`, `dq_findings.csv`, `date_cleaning_manifest.json`, and `aims.json`.
-**Never export personal data (D12)**: identifying columns (`id`, `name`, or marked `identifying`) are processed strictly in memory and stripped from every exported CSV (replaced by `record_uid`, `source_excel_rows`, and optional sequential `link_key_groups` tokens).
+**Never export personal data (D12) in logs or standalone tables**: in standalone mode (`drop_identifying_columns: true`), identifying columns (`id`, `name`, or marked `identifying`) are stripped from every exported CSV; in pipeline mode (`drop_identifying_columns: false`, `pii_deferred_to: "pii-redaction"`), identifying columns stay in `cleaned_<sheet>.csv` strictly as staging input for Step 4 (`deduplicate-records`) and Step 5 (`pii-redaction`), while all logs, manifest, report, and non-identifying columns remain 100% PII-free.
 
 1. **Verify upstream prerequisites (`dq-dimensions` and `dq-date-clean`).**
    - Confirm `dq_dir` has `dq_checks.json`, `dq_findings.csv`, `dq_profile.md`, and `dq_z3_report.json` with `"result": "PASS"` for the target raw workbook. If not, **stop and run `dq-dimensions` first**.
@@ -50,17 +55,20 @@ Work through the steps in order. After each step tell the user in two or three l
    - **D11 Validation targets**: briefing record counts, class counts, deaths, or population totals to reconcile after cleaning.
    - If any ambiguous question from `dq_profile.md` has not yet been settled by the user (e.g. an uncertain synonym or conflicting ID rule), ask before finalizing the plan.
 3. **Author `outputs/05_clean_data/data_cleaning_plan.json`** following `references/cleaning_plan_schema.md`:
-   - Set `"policy": "clean_into_new_files_only"`, `"allow_imputation": false`, `"drop_identifying_columns": true`, and link `dq_dir`, `clean_dates_dir`, and optional `aims_json`.
+   - Set `"policy": "clean_into_new_files_only"`, `"allow_imputation": false`, and link `dq_dir`, `clean_dates_dir`, and optional `aims_json`.
+   - Choose PII & deduplication mode:
+     - **Pipeline mode (when Step 4 `deduplicate-records` and Step 5 `pii-redaction` will run next):** set `"drop_identifying_columns": false` and `"pii_deferred_to": "pii-redaction"`, and **omit** `deduplicate_staged` and `link_key_groups` (avoiding duplicate deduplication and keeping raw IDs/names available for fuzzy deduplication and reversible PII vaulting).
+     - **Standalone mode:** set `"drop_identifying_columns": true`, and include `deduplicate_staged` and optional `link_key_groups`.
    - Order `actions` cleanly so value standardization completes **before** deduplication:
      1. `merge_clean_dates` (brings in Z3-verified `<col>__clean` columns from `dq-date-clean`)
      2. `trim_whitespace` and `normalize_placeholders` (where appropriate)
      3. `map_categories` and `fix_typos_to_allowed`
      4. `extract_numeric`
-     5. `normalize_id_in_memory` (for identifier columns needed in key deduplication)
+     5. `normalize_id_in_memory` (standalone mode; or omit in pipeline mode if raw ID formatting is handled by `deduplicate-records` / `pii-redaction`)
      6. `validate_pair_lookup` (post-fix check on geographic/parent pairs)
-     7. `deduplicate_staged` (exact rows → identifier key with `flag_conflicts: true` → name+place key → optional fuzzy name within blocking keys → multi-column composite blocking keys for copies missing both ID and name; always `require_non_conflicting: true` and an appropriate `min_shared_nonblank`)
-   - Add `link_key_groups` if downstream analyses need relational joins across sheets on personal-identifier columns without exposing PII.
-   - Add `validation_targets` from `aims.json` / D11 checks so the cleaned tables are reconciled automatically.
+     7. `deduplicate_staged` *(standalone mode only — omit in pipeline mode so Step 4 `deduplicate-records` owns deduplication)*
+   - Add `link_key_groups` *(standalone mode only — in pipeline mode, Step 5 `pii-redaction` creates deterministic cross-file HMAC-SHA256 `PER-` tokens across all sheets)*.
+   - Add `validation_targets` from `aims.json` / D11 checks (note: row-count targets reconcile after Step 4 `deduplicate-records` when running in pipeline mode).
    - Add `not_cleaned` entries explaining every issue intentionally left untouched (e.g. random blanks, conflicting duplicate keys, unverified caveats, cross-sheet alert lag).
    - Provide a clear, specific `reason` on **every** action.
 4. **Run the full data cleaning engine:**

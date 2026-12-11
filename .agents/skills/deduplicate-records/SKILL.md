@@ -25,13 +25,17 @@ config or from the user.
     each column, its type, whether it holds personal data, and whether the
     mapping is confirmed. Another data dictionary with the same information
     serves equally.
+  - `outputs/01_aims/aims.json` from `picot-aims`, for expected post-deduplication
+    record counts (`validation_target`) checked in step 9.
   - The programming language chosen for the project (R or Python).
   - An expected number of records after deduplication.
   - A match tolerance for name columns (default: see step 6).
 
-Values should already be standardised (consistent labels, types and date
-formats). If they are not, say so before continuing: `F` and `female` in the
-same column will hide duplicates.
+When running inside `data-management-pipeline`, the inputs come from Step 3c
+(`outputs/05_clean_data/cleaned_<sheet>.csv`, with identifying columns retained
+for deduplication and PII redaction). Values should already be standardised
+(consistent labels, types and date formats). If they are not, say so before
+continuing: `F` and `female` in the same column will hide duplicates.
 
 ## Tools and resources
 
@@ -72,8 +76,11 @@ same column will hide duplicates.
    | Comparison columns | all others |
 
    The table may carry either the `source_column` or the `target_column`
-   names; match on whichever it uses. Tell the user which columns were
-   derived for each role, by column name only.
+   names (and cleaned date columns labeled `<col>__clean` from `dq-date-clean` /
+   `dq-data-clean`); match on whichever it uses. Exclude pipeline provenance
+   columns (`record_uid`, `source_excel_rows`, `n_source_rows`, `row_id`) from
+   comparison columns—preserve them alongside the kept row for audit traceability.
+   Tell the user which columns were derived for each role, by column name only.
 
    **Always ask the user to confirm the name columns**, even when the config
    is confirmed. The config does not say which columns are names, and the
@@ -136,7 +143,9 @@ same column will hide duplicates.
 ## Outputs
 
 Saved in the project's output folder if one has been set, otherwise in
-`outputs/04_deduplication/`. One set per table:
+`outputs/06_deduplication/`. One set per record-level table (and pass through
+or list unchanged reference/aggregate tables so Step 5 `pii-redaction` receives
+the complete table set):
 
 - `{table}_deduplicated.csv`: the table without the removed rows, with
   `row_id`. Values are unchanged except blanks filled in step 8.

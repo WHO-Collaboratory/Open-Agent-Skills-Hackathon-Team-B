@@ -152,7 +152,9 @@ All sheet names, column names, allowed lists, synonyms, blocking keys, and targe
 
 - `context.policy`: must be `"clean_into_new_files_only"`.
 - `context.allow_imputation`: must be `false`.
-- `context.drop_identifying_columns`: must be `true`.
+- `context.drop_identifying_columns`:
+  - `true` in **standalone mode** (strips identifying columns from exported CSVs and proves zero PII across all CSVs and logs).
+  - `false` with `context.pii_deferred_to: "pii-redaction"` in **pipeline mode** (`data-management-pipeline` Step 3c), so Step 4 (`deduplicate-records`) can match on identifiers/names and Step 5 (`pii-redaction`) can pseudonymise and vault them. Even in pipeline mode, `data_change_log.csv`, `dedup_merge_log.csv`, `data_unresolved_log.csv`, `data_cleaning_manifest.json`, and all non-identifying CSV columns are Z3-verified to contain zero PII.
 - `context.dq_dir`: completed `dq-dimensions` output directory (`dq_z3_report.json` must say `PASS`). **Hard prerequisite.**
 - `context.clean_dates_dir`: completed `dq-date-clean` output directory (`date_clean_z3_report.json` must say `PASS`). **Required whenever the workbook contains date columns** (set `null` only if `dq_checks.json` has zero date columns).
 - `context.aims_json`: optional path to `outputs/01_aims/aims.json` from `picot-aims`.
@@ -165,7 +167,7 @@ All sheet names, column names, allowed lists, synonyms, blocking keys, and targe
 1. **Upstream Prerequisites (`PREREQ.*`)**: `dq-dimensions` passed Z3 on the same raw workbook, and (if date columns exist) `dq-date-clean` passed Z3 on the same raw workbook.
 2. **Raw Immutability (`IMM.*`)**: raw workbook SHA-256 unchanged before, after, and at verification time.
 3. **Plan & Policy Coherence (`POL.*`, `PLN.*`, solved by Z3)**:
-   - `policy == "clean_into_new_files_only"`, `allow_imputation == false`, `drop_identifying_columns == true`.
+   - `policy == "clean_into_new_files_only"`, `allow_imputation == false`, and either `drop_identifying_columns == true` (standalone) or `drop_identifying_columns == false` with `pii_deferred_to == "pii-redaction"` (pipeline).
    - Every action ID is unique with a valid kind and non-empty `reason`.
    - Every `map_categories` canonical label lies in its allowed set (when provided); every `extract_numeric` has `min <= max` (solved by Z3).
 4. **Post-Cleaning Validity & Row Conservation (`POST.*`, solved by Z3 + empirical full-table verification)**:
@@ -178,5 +180,5 @@ All sheet names, column names, allowed lists, synonyms, blocking keys, and targe
    - `data_change_log.csv`, `dedup_merge_log.csv`, `data_unresolved_log.csv`, and `data_cleaning_manifest.json` exist and match exact counts.
    - Every change-log entry cites a declared `rule_id` and non-empty `reason`.
 6. **Privacy (`PRV.*`)**:
-   - Zero identifying columns (`id`, `name`, or marked `identifying`) appear in ANY exported CSV header.
-   - Zero names or alphanumeric identifiers from the raw workbook leak into ANY exported CSV or JSON file in `outputs/05_clean_data/`.
+   - In standalone mode (`drop_identifying_columns: true`), zero identifying columns or PII values appear in ANY exported CSV, log, or manifest.
+   - In pipeline mode (`drop_identifying_columns: false`, `pii_deferred_to: "pii-redaction"`), identifying columns are preserved strictly for Steps 4–5, while zero PII leaks into any non-identifying column, audit log (`data_change_log.csv`, `dedup_merge_log.csv`, `data_unresolved_log.csv`), or `data_cleaning_manifest.json`.
