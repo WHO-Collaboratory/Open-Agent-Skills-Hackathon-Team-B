@@ -27,21 +27,12 @@ It is the primary result when confirmed cases exist.
 
 ## Inputs
 
-- De-duplicated line list: if `outputs/descriptive-epi/B2_epi_confirmed-count/linelist_deduplicated.xlsx`
-  exists, read its `linelist` sheet instead of the processed workbook's `linelist` sheet.
-  It is the same line list with duplicate records of the same person removed and names
-  dropped (`B2_epi_confirmed-count`). Say which one was used. Other sheets still come from
-  the processed workbook.
-- Required: the processed line list
-  `data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx`,
-  sheet `linelist`. Do not use the raw workbook for this estimate.
-- Columns used: `case_type`, `sex`, `age`, `date_onset`, `date_reporting`,
-  `outcome`, `date_outcome`. `id` is used only to describe duplicates.
-- Do not copy `case_name` or any other name into outputs.
-- Optional: a different line list with the same columns, or an explicit
-  extract date. If the user does not give one, the extract is the morning of
-  29 April 2026 and the last day that can enter the estimate is 28 April 2026
-  (README scenario briefing).
+- **De-duplicated / upstream line list (preferred):** When run via `B2_epi_descriptive-epi` or `full-pipeline`, read Domain 1's gated export (`outputs/12_export/`) or the orchestrator's canonical deduplicated line list alongside `schema_mapping.json`. Say which source was used and do **not** re-deduplicate already-deduplicated inputs.
+- **Standalone fallback:** Read the cleaned/processed line list (e.g., `data-scenario-B/processed/outbreak_data_processed_2026-04-29.xlsx`, sheet `linelist`, or any equivalent `.xlsx`/`.csv`). Do not use the raw workbook for this estimate.
+- Columns used (mapped via `schema_mapping.json` when available): `case_type`, `sex`, `age`, `date_onset`, `date_reporting`, `outcome`, `date_outcome`. `id` is used only to audit duplicates in standalone mode.
+- Do not copy `case_name` or any other personal identifier into outputs.
+- Optional: explicit extract/cutoff date ($T_{\text{cutoff}}$). If not given, read from `schema_mapping.json` or metadata/data dictionary (e.g., `2026-04-28` for Scenario B), or infer from the maximum event date and log it.
+- **Scope boundary:** This skill estimates descriptive crude and Nishiura delay-adjusted CFR (`cfr::cfr_static()`). For standalone reporting-delay analysis, see `b2-time-to-clinical-presentation`; for the full severity pyramid (IFR, IHR, CHR, HFR, MCAR outcome-blanking IPW adjustment, and continuous age-severity GAMs), see Domain 3 `severity-estimation`.
 
 ## Tools and resources
 
@@ -176,12 +167,7 @@ defined above, so the effect of the date exclusions is visible. When no
 confirmed cases exist, skip that comparison and say that only suspected
 cases were available.
 
-Count missing `id` values and non-missing ids that occur more than once.
-Do not drop duplicates in the primary estimate: the data dictionary defines
-one row as one validated alert. Add a sensitivity that keeps one row per
-non-missing `id` (if any row for that id died, keep a death). If that
-sensitivity changes either overall CFR by more than 10% relative to the
-primary estimate, flag it for human review.
+If reading an already-deduplicated upstream source (`outputs/12_export/` or `B2_epi_descriptive-epi`), log the upstream deduplication basis and skip the duplicate-id sensitivity (note `"already deduplicated upstream"` in `cfr_sensitivities.csv`). In standalone mode on an undeduplicated workbook, count missing `id` values and duplicate non-missing ids, keep all validated rows in the primary alert-row estimate, and add a deduplicated sensitivity keeping one row per non-missing `id` (if any row for that id died, keep a death); flag for human review if it changes overall CFR by more than 10% relative.
 
 ### 3. Estimate the two delays from the data
 
@@ -326,9 +312,7 @@ After the table, write:
 
 ## Outputs
 
-Write these files under `outputs/case-fatality/`. Do not modify the data
-files. The script writes the CSV datasets before the narrative. A run that
-produces only a report is incomplete.
+Honor any caller-supplied `--output-dir` / pipeline `write_to` path. Default standalone output folder: `outputs/20_descriptive/B2_epi_cfr_skill/`. Do not modify the data files. The script writes the CSV datasets before the narrative. A run that produces only a report is incomplete.
 
 Write CSV as UTF-8 with a header row and one estimate per row. Store ratios
 as proportions, not percentages. Leave a cell blank when that estimate was

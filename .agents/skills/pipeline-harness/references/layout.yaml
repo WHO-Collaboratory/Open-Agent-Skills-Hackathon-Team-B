@@ -176,11 +176,11 @@ stages:
     folder: 20_descriptive
     domain: 2
     skills: [B2_epi_descriptive-epi, B2_epi_case-counts, B2_epi_epi-curve, B2_epi_onset-to-outcome,
-             b2-attack-rate, b2-time-to-clinical-presentation]
+             B2_epi_cfr_skill, b2-attack-rate, b2-time-to-clinical-presentation]
     reads: [export, processed_workbook, processed_boundaries, aims]
     row_level: false
     pii: forbidden
-    legacy: ["outputs/descriptive-epi", "outputs/descriptive", "outputs/attack_rates", "outputs/epicurves", "outputs/time_to_clinical_presentation"]
+    legacy: ["outputs/descriptive-epi", "outputs/descriptive", "outputs/attack_rates", "outputs/epicurves", "outputs/time_to_clinical_presentation", "outputs/case-fatality"]
 
   # ---- Domain 3: modelling ----
   - id: delays

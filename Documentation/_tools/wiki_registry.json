@@ -3,15 +3,6 @@
   "wiki_root": "Documentation",
   "skills": [
     {
-      "folder": "B2_cfr",
-      "name": "B2_epi_cfr_skill",
-      "description": "Estimates crude and delay-adjusted case fatality ratios (CFR) from an outbreak line list, overall and stratified by age and sex, with 95% confidence intervals. Crude CFR is reported for confirmed cases and for confirmed plus suspected cases, including when only suspected cases are available. Writes every estimate to CSV. Fits onset-to-death and reporting delay from the data, and uses a cited literature value only when the data cannot support the fit. Use when the user asks for descriptive epidemiology, CFR, case fatality, severity, or deaths among confirmed or suspected cases.",
-      "scripts": [],
-      "refs": [],
-      "assets": [],
-      "kind": "project"
-    },
-    {
       "folder": "B2_epi_case-counts",
       "name": "B2_epi_case-counts",
       "description": "Schema-agnostic calculation of suspected, confirmed, and ruled-out case counts, the proportion of tested alerts/cases confirmed (positivity overall, by area, and by onset week), surveillance alert funnel metrics, and raw death counts by classification. Writes aggregate CSVs and a concise report. Use when asked for case counts, suspected versus confirmed, test confirmation proportion, or alert-funnel reconciliation.",
@@ -21,9 +12,18 @@
       "kind": "project"
     },
     {
+      "folder": "B2_epi_cfr_skill",
+      "name": "B2_epi_cfr_skill",
+      "description": "Estimates crude and delay-adjusted case fatality ratios (CFR) from an outbreak line list, overall and stratified by age and sex, with 95% confidence intervals. Crude CFR is reported for confirmed cases and for confirmed plus suspected cases, including when only suspected cases are available. Writes every estimate to CSV. Fits onset-to-death and reporting delay from the data, and uses a cited literature value only when the data cannot support the fit. Use when the user asks for descriptive epidemiology, CFR, case fatality, severity, or deaths among confirmed or suspected cases.",
+      "scripts": [],
+      "refs": [],
+      "assets": [],
+      "kind": "project"
+    },
+    {
       "folder": "B2_epi_descriptive-epi",
       "name": "B2_epi_descriptive-epi",
-      "description": "Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset: single-pass schema discovery, data-quality profiling, and deduplication; delegates to the five canonical Domain 2 skills (case counts, epidemic curve, attack rates, time to clinical presentation, onset to outcome); fills remaining lightweight descriptive summaries (demographics, geographic spread, incubation, vaccination status, contact follow-up) when supported by the data; and writes an index of aggregate CSV outputs and a decision-maker descriptive analysis. Use when asked to run descriptive epidemiology, orchestrate the descriptive skills, or produce a complete descriptive epi summary.",
+      "description": "Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset: single-pass schema discovery, data-quality profiling, and deduplication; delegates to the six canonical Domain 2 skills (case counts, epidemic curve, attack rates, time to clinical presentation, onset to outcome, case fatality ratio); fills remaining lightweight descriptive summaries (demographics, geographic spread, incubation, vaccination status, contact follow-up) when supported by the data; and writes an index of aggregate CSV outputs and a decision-maker descriptive analysis. Use when asked to run descriptive epidemiology, orchestrate the descriptive skills, or produce a complete descriptive epi summary.",
       "scripts": [],
       "refs": [],
       "assets": [],
@@ -41,7 +41,7 @@
     {
       "folder": "B2_epi_onset-to-outcome",
       "name": "B2_epi_onset-to-outcome",
-      "description": "Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases right-censored at the extract date, death and recovery as competing risks (Aalen-Johansen), bootstrap 95% intervals, right-truncation-adjusted fits, outcome-data anomaly diagnostics, and sensitivity analyses. Writes CSVs and a concise report. Use when asked for onset to outcome, onset to recovery, time to recovery, duration of illness, or the full distribution of onset to death. For case fatality ratios (CFR/IFR), use severity-estimation; for onset to clinical presentation/admission, use b2-time-to-clinical-presentation; for production modelling delay handoffs, use delay-distribution.",
+      "description": "Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases right-censored at the extract date, death and recovery as competing risks (Aalen-Johansen), bootstrap 95% intervals, right-truncation-adjusted fits, outcome-data anomaly diagnostics, and sensitivity analyses. Writes CSVs and a concise report. Use when asked for onset to outcome, onset to recovery, time to recovery, duration of illness, or the full distribution of onset to death. For crude and delay-adjusted CFR, use B2_epi_cfr_skill (or severity-estimation for IFR/HFR/blanking-adjusted severity); for onset to clinical presentation/admission, use b2-time-to-clinical-presentation; for production modelling delay handoffs, use delay-distribution.",
       "scripts": [
         "onset_to_outcome.R"
       ],

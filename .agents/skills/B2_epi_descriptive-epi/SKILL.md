@@ -3,21 +3,21 @@ name: B2_epi_descriptive-epi
 description: >-
   Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset:
   single-pass schema discovery, data-quality profiling, and deduplication;
-  delegates to the five canonical Domain 2 skills (case counts, epidemic curve,
-  attack rates, time to clinical presentation, onset to outcome); fills
-  remaining lightweight descriptive summaries (demographics, geographic spread,
-  incubation, vaccination status, contact follow-up) when supported by the
-  data; and writes an index of aggregate CSV outputs and a decision-maker
-  descriptive analysis. Use when asked to run descriptive epidemiology,
-  orchestrate the descriptive skills, or produce a complete descriptive epi
-  summary.
+  delegates to the six canonical Domain 2 skills (case counts, epidemic curve,
+  attack rates, time to clinical presentation, onset to outcome, case fatality
+  ratio); fills remaining lightweight descriptive summaries (demographics,
+  geographic spread, incubation, vaccination status, contact follow-up) when
+  supported by the data; and writes an index of aggregate CSV outputs and a
+  decision-maker descriptive analysis. Use when asked to run descriptive
+  epidemiology, orchestrate the descriptive skills, or produce a complete
+  descriptive epi summary.
 ---
 
 # Descriptive Epidemiology Orchestrator
 
 Run one shared schema-discovery, data-quality, and deduplication pass, delegate each specialized analysis to its canonical Domain 2 skill without duplicating work, run lightweight inline summaries for any remaining descriptive topics supported by the data, and synthesize one descriptive report backed strictly by aggregate CSVs.
 
-Do not replace any of the five installed Domain 2 topic skills with a shorter version—read each skill's `SKILL.md` and follow it.
+Do not replace any of the six installed Domain 2 topic skills with a shorter version—read each skill's `SKILL.md` and follow it.
 
 ## Inputs
 
@@ -41,6 +41,7 @@ Every analysis has **one** canonical owner—no topic is computed twice:
 | 3 | `b2-attack-rate` | Schema-agnostic overall, geographic, demographic, closed-cohort, and direct age-standardized attack rates; clinical & contact-serosurvey SAR; reuses `B2_epi_case-counts` area investigation completeness | `b2-attack-rate/` |
 | 4 | `b2-time-to-clinical-presentation` | **Headline timeliness** & care-pathway delays (`onset → visit`, `onset → admission`, `onset → reporting`, `onset → test`, lab turnaround `sample/reporting → test`, `admission − reporting` ordering) with truncation-controlled summaries | `b2-time-to-clinical-presentation/` |
 | 5 | `B2_epi_onset-to-outcome` | Descriptive illness duration (`onset → death` and `onset → recovery` competing risks via Aalen-Johansen + sensitivity bounds) and outcome-data anomaly checks (unit dropout, date heaping, entry=event equalities, day/month swaps) | `B2_epi_onset-to-outcome/` |
+| 6 | `B2_epi_cfr_skill` | Crude (confirmed; confirmed + suspected) and Nishiura delay-adjusted CFR (`cfr::cfr_static()`) overall and stratified by age and sex, with 95% CIs and delay-mean sensitivity | `B2_epi_cfr_skill/` |
 
 ### B. Lightweight Inline Descriptive Modules (run by orchestrator when columns exist)
 
@@ -48,16 +49,16 @@ These descriptive summaries do not have separate topic skills; run only those su
 
 | Order | Inline module | Needs | Produces (aggregates only) |
 |---|---|---|---|
-| 6 | `demographics` | `age` (or `age_band`) and/or `sex` | Age median/IQR/range; counts & `%` by age band and sex (with `Unknown` row); optional `age_sex_pyramid.png` |
-| 7 | `geography` | `geo_unit` / `geo_parent` + event date | First and latest case date per area; newly affected areas in the latest period; contacts by area if available (reuses counts/ARs from `b2-attack-rate` without recomputing) |
-| 8 | `incubation` | `first_exposure_date`/`last_exposure_date` + `onset_date` | Descriptive exposure-to-onset summary (`n`, median, IQR, range, `n` excluded) |
-| 9 | `vaccination` | `vaccination_status` / `vax_doses` / `vaccination_date` | Descriptive vaccination-status distribution among cases by age and period; population coverage **only** if an official coverage or denominator source exists (never causal VE) |
-| 10 | `contacts` | `contacts` table | Contacts per case, follow-up completion, contacts becoming cases, lost to follow-up (`n`, `%`, Wilson 95% CI), and descriptive transmission-chain sizes/generations where links exist |
+| 7 | `demographics` | `age` (or `age_band`) and/or `sex` | Age median/IQR/range; counts & `%` by age band and sex (with `Unknown` row); optional `age_sex_pyramid.png` |
+| 8 | `geography` | `geo_unit` / `geo_parent` + event date | First and latest case date per area; newly affected areas in the latest period; contacts by area if available (reuses counts/ARs from `b2-attack-rate` without recomputing) |
+| 9 | `incubation` | `first_exposure_date`/`last_exposure_date` + `onset_date` | Descriptive exposure-to-onset summary (`n`, median, IQR, range, `n` excluded) |
+| 10 | `vaccination` | `vaccination_status` / `vax_doses` / `vaccination_date` | Descriptive vaccination-status distribution among cases by age and period; population coverage **only** if an official coverage or denominator source exists (never causal VE) |
+| 11 | `contacts` | `contacts` table | Contacts per case, follow-up completion, contacts becoming cases, lost to follow-up (`n`, `%`, Wilson 95% CI), and descriptive transmission-chain sizes/generations where links exist |
 
 ### C. Explicit Domain 3 Delegation (Out of Scope for Domain 2)
 
 Do **not** compute these inside Domain 2—record them as handoffs to Domain 3:
-- Delay-adjusted / blanking-adjusted CFR, IFR, IHR, HFR, and clinical risk factors → **`severity-estimation`**
+- Full severity pyramid (IFR, IHR, CHR, HFR, MCAR outcome-blanking IPW adjustment, continuous age-severity GAMs, clinical risk factors) → **`severity-estimation`**
 - Production double-interval-censored / growth-adjusted delay PMFs (`delay-handoff.json`) for nowcasting or $R_t$ → **`delay-distribution`**
 - Real-time nowcasting → **`nowcasting`**
 - Reproduction number ($R_t$, $R_0$, growth rate) → **`rt-estimation`**
@@ -93,14 +94,14 @@ Do **not** compute these inside Domain 2—record them as handoffs to Domain 3:
    - **If reading a standalone processed dataset not yet deduplicated:** Perform **one** auditable 3-stage deduplication in memory (1: exact duplicate rows; 2: duplicate non-null `record_id` keeping the most complete / highest-classification record; 3: null-ID near-duplicates matching on `(person_key, geo_unit, onset_date, sex, age)`). Record the exact counts removed at each stage, unique persons by classification (`confirmed_unique`, `suspected_unique`, `not_a_case_unique`), and difference from any official total in `dedup_summary.csv` (aggregates only).
    - Pass this single canonical deduplicated dataset (and `schema_mapping.json`) to every downstream topic skill and inline module so **no child skill repeats deduplication** and every denominator counts unique people consistently. If `contacts` transmission-chain linkage requires raw name/key matching not present in a stripped table, log explicitly whether pseudonymised `PER-` tokens or un-deduplicated keys were used—never export names.
 
-3. **Run the 5 canonical Domain 2 topic skills in order (Orders 1–5)**
+3. **Run the 6 canonical Domain 2 topic skills in order (Orders 1–6)**
    - For each eligible skill in Table A, read `.agents/skills/<skill>/SKILL.md` and run it with:
      - the canonical deduplicated input + `schema_mapping.json`,
      - output folder `<output_root>/<skill>/` (or the harness `write_to`),
      - any upstream aggregate handoff (e.g., `B2_epi_case-counts` area metrics passed to `b2-attack-rate`; `b2-time-to-clinical-presentation` empirical lag available to `B2_epi_epi-curve`).
    - If a skill's required columns are absent, mark it `skipped` (citing `schema_gaps`) in `index.csv`; if it fails, log the error as `failed` and continue. Never invent numbers.
 
-4. **Run eligible inline descriptive modules (Orders 6–10)**
+4. **Run eligible inline descriptive modules (Orders 7–11)**
    - Run only the Table B modules whose required columns exist in `schema_mapping.json`, writing aggregate CSVs (and optional figures) under `<output_root>/B2_epi_descriptive-epi/<module>/`. Mark unavailable modules `skipped` in `index.csv` and add them to the to-do list.
 
 5. **Write the synthesis (`B2_epi_descriptive-epi/descriptive_analysis.md`) and `index.csv`**
@@ -111,7 +112,7 @@ Do **not** compute these inside Domain 2—record them as handoffs to Domain 3:
      4. Demographic profile (`demographics/`) and geographic spread (`geography/`).
      5. Population and secondary attack rates (`b2-attack-rate/`).
      6. **Timeliness and care-pathway delays** — sourced from **`b2-time-to-clinical-presentation/`** (truncation-adjusted; never quote the naive epicurve lag as headline timeliness) plus incubation if available (`incubation/`).
-     7. Illness duration and outcome-data anomalies (`B2_epi_onset-to-outcome/`), noting that formal CFR/IFR belongs to `severity-estimation`.
+     7. Illness duration, outcome-data anomalies (`B2_epi_onset-to-outcome/`), and crude & delay-adjusted CFR (`B2_epi_cfr_skill/`), noting that IFR, HFR, and MCAR-blanking-adjusted severity belong to Domain 3 `severity-estimation`.
      8. Vaccination status among cases (`vaccination/`) and contact follow-up (`contacts/`).
    - End with a **to-do & human-review list** populated directly from `schema_gaps`, `skipped`/`failed` entries, and any Domain 3 handoffs needed.
 
@@ -125,12 +126,12 @@ Under `<output_root>/B2_epi_descriptive-epi/` (default `<output_root>` = `output
 - `descriptive_analysis.md`
 - Inline module subfolders (`demographics/`, `geography/`, `incubation/`, `vaccination/`, `contacts/`) for executed inline modules
 
-And each delegated topic skill writes to `<output_root>/<skill>/` (orders 1–5).
+And each delegated topic skill writes to `<output_root>/<skill>/` (orders 1–6).
 
 ## Success criteria
 
 - `schema_mapping.json`, `data_quality.csv`, and `dedup_summary.csv` exist before topic skills run, and deduplication is executed **at most once** across the entire Domain 2 run.
-- `index.csv` has one row for every item in Tables A and B (orders 1–10) with valid status (`done`, `skipped`, or `failed`), and every `done` row points to existing non-empty CSVs with headers.
+- `index.csv` has one row for every item in Tables A and B (orders 1–11) with valid status (`done`, `skipped`, or `failed`), and every `done` row points to existing non-empty CSVs with headers.
 - Every headline confirmed-case total reconciles explicitly to `confirmed_unique` in `dedup_summary.csv` (any subsetting—e.g., cases with valid onset dates in `B2_epi_onset-to-outcome`—is stated alongside `confirmed_unique`).
 - Headline timeliness in `descriptive_analysis.md` comes from `b2-time-to-clinical-presentation` (truncation-controlled), not the naive epicurve shading lag.
 - Zero personal names, direct PII, or row-level line lists appear anywhere under `outputs/20_descriptive/`.
@@ -147,4 +148,4 @@ Record all descriptive-orchestration assumptions (with `origin`, `handling`, `im
 - [ ] **Single canonical deduplicated denominator (`origin: Data-dictated`)**: Deduplication runs once (or reuses Domain 1 export) so all skills and inline modules count identical unique persons (`handling: Sensitivity`).
 - [ ] **Denominator-driven stratification (`origin: Data-dictated`)**: Population denominators are never fabricated (no assumed 50/50 sex split when sex denominators are absent) (`handling: Limitation`).
 - [ ] **No silent proxy dates (`origin: Analyst choice`)**: Missing onset dates are never silently replaced with reporting dates without explicit labelling (`handling: Sensitivity`).
-- [ ] **Descriptive scope boundary (`origin: Operational`)**: Purely descriptive analysis; `severity-estimation` (CFR/IFR), `delay-distribution` (modelling handoffs), `nowcasting`, `rt-estimation`, and `intervention-effectiveness` are explicitly delegated to Domain 3 (`handling: Limitation`).
+- [ ] **Descriptive scope boundary (`origin: Operational`)**: Purely descriptive analysis; `severity-estimation` (IFR/IHR/HFR/blanking-adjusted severity), `delay-distribution` (modelling handoffs), `nowcasting`, `rt-estimation`, and `intervention-effectiveness` are explicitly delegated to Domain 3 (`handling: Limitation`).

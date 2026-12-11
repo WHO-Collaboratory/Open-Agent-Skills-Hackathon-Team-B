@@ -46,9 +46,9 @@ flowchart LR
 
 | Skill | Purpose | Bundled Scripts | References & Templates |
 |---|---|---|---|
-| `B2_cfr` (YAML: `B2_epi_cfr_skill`) | Estimates crude and delay-adjusted case fatality ratios (CFR) from an outbreak line list, overall and stratified by age and sex, with 95% confidence intervals. Crude CFR is repo... | — | — |
 | `B2_epi_case-counts` | Schema-agnostic calculation of suspected, confirmed, and ruled-out case counts, the proportion of tested alerts/cases confirmed (positivity overall, by area, and by onset week),... | — | — |
-| `B2_epi_descriptive-epi` | Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset: single-pass schema discovery, data-quality profiling, and deduplication; delegates to the five canoni... | — | — |
+| `B2_epi_cfr_skill` | Estimates crude and delay-adjusted case fatality ratios (CFR) from an outbreak line list, overall and stratified by age and sex, with 95% confidence intervals. Crude CFR is repo... | — | — |
+| `B2_epi_descriptive-epi` | Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset: single-pass schema discovery, data-quality profiling, and deduplication; delegates to the six canonic... | — | — |
 | `B2_epi_epi-curve` | Generate epidemiological curves (epicurves) from outbreak line-list data, preferring science-reviewed RECON and Epiverse R packages (such as incidence2, incidence, linelist, gra... | — | — |
 | `B2_epi_onset-to-outcome` | Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases right-censored at the extract date, death and recovery as competi... | `onset_to_outcome.R` | — |
 | `b2-attack-rate` | Schema-agnostic calculation of overall, stratified (geographic, demographic, or exposure-cohort), age-standardized, and secondary attack rates with 95% confidence intervals and ... | — | — |

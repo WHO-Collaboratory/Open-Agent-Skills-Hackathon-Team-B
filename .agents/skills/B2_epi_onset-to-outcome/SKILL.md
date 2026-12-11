@@ -7,8 +7,9 @@ description: >-
   right-truncation-adjusted fits, outcome-data anomaly diagnostics, and
   sensitivity analyses. Writes CSVs and a concise report. Use when asked for
   onset to outcome, onset to recovery, time to recovery, duration of illness, or
-  the full distribution of onset to death. For case fatality ratios (CFR/IFR),
-  use severity-estimation; for onset to clinical presentation/admission, use
+  the full distribution of onset to death. For crude and delay-adjusted CFR,
+  use B2_epi_cfr_skill (or severity-estimation for IFR/HFR/blanking-adjusted
+  severity); for onset to clinical presentation/admission, use
   b2-time-to-clinical-presentation; for production modelling delay handoffs, use
   delay-distribution.
 ---
@@ -18,7 +19,7 @@ description: >-
 Single canonical Domain 2 skill for **symptom onset to death and recovery** (competing risks with pending cases right-censored at the extract date) and **systematic outcome-data anomaly diagnostics** (unit recording dropout, outcome-date heaping, equal entry/event dates, day/month transpositions, and cross-ID re-registrations).
 
 **Clean boundaries:**
-- **CFR / IFR / HFR / MCAR-blanking-adjusted severity** → Domain 3 `severity-estimation` (do not turn this skill's cumulative incidence into a headline CFR or IFR).
+- **Crude & delay-adjusted CFR** → `B2_epi_cfr_skill`; **full severity pyramid (IFR / IHR / CHR / HFR / MCAR-blanking-adjusted severity)** → Domain 3 `severity-estimation` (do not turn this skill's cumulative incidence into a headline CFR or IFR).
 - **Onset to clinical presentation, hospital admission, reporting, and lab turnaround** → `b2-time-to-clinical-presentation` (do not duplicate `onset → admission` here).
 - **Production double-interval-censored / growth-adjusted delay PMFs** for downstream modelling → Domain 3 `delay-distribution`.
 
@@ -87,7 +88,7 @@ In a growing outbreak many cases have no outcome yet at the extract date. Median
    - **Primary — Aalen-Johansen (AJ) competing-risks estimates** (`delay_summary.csv`, method `"Aalen-Johansen"`): For death and recovery separately, report median, IQR, and 5th/95th percentiles with bootstrap 95% CIs (`*_ci`) and `n`, plus cumulative incidence at fixed horizons (`cumulative_incidence_*.csv`) with CIs and `n` at risk. State that quantiles are conditioned on reaching the outcome by $\tau$ (last day with $\ge$ `tau-min-risk` at risk) and that the tail beyond $\tau$ is unidentifiable.
    - **Descriptive parametric right-truncation fits** (`parametric_fits.csv`): Gamma, Log-normal, and Weibull with single-day interval censoring and right truncation at $T_{\text{cutoff}}$. Report best-AIC family (and runners-up with $\Delta\text{AIC} < 2$) with parameters, mean, median, 95th percentile, and bootstrap CIs. Note that production double-interval-censored / growth-adjusted delay PMFs for modelling should be produced via Domain 3 **`delay-distribution`**.
    - **Naive complete-case estimate**: For comparison only, explicitly labelled `"biased short"`.
-   - Qualify that AJ cumulative incidence of death at $\tau$ is a censoring-adjusted descriptive proportion within $\tau$ days—**not** a final CFR or IFR (delegate CFR/IFR/MCAR-blanking adjustment to **`severity-estimation`**).
+   - Qualify that AJ cumulative incidence of death at $\tau$ is a censoring-adjusted descriptive proportion within $\tau$ days—**not** a final CFR or IFR (delegate descriptive CFR to **`B2_epi_cfr_skill`** and IFR/MCAR-blanking-adjusted severity to **`severity-estimation`**).
 
 5. **Cross-checks and STOP rules (`crosscheck.csv`, `checks_summary.csv`)**
    - AJ median and truncation-fit median should agree within ~3 days or 30%; early-onset and complete-follow-up naive medians should sit close to AJ.

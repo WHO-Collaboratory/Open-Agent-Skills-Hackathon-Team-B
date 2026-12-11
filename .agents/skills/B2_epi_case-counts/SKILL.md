@@ -11,7 +11,7 @@ description: >-
 
 # Case Counts & Surveillance Funnel
 
-Single canonical Domain 2 skill for case classification counts, tested confirmation proportion (positivity by area and onset week), surveillance alert-funnel reconciliation, and raw death counts by classification. This establishes the shared descriptive denominator for later Domain 2 analyses. Case fatality ratio estimation belongs to Domain 3 (`severity-estimation`).
+Single canonical Domain 2 skill for case classification counts, tested confirmation proportion (positivity by area and onset week), surveillance alert-funnel reconciliation, and raw death counts by classification. This establishes the shared descriptive denominator for later Domain 2 analyses. Case fatality ratio estimation belongs to `B2_epi_cfr_skill` (and full severity pyramid / IFR to Domain 3 `severity-estimation`).
 
 ## Inputs
 
@@ -52,7 +52,7 @@ Single canonical Domain 2 skill for case classification counts, tested confirmat
    - Save area-level funnel metrics to `alerts_summary.csv` so `b2-attack-rate` can reuse them directly without recomputing surveillance completeness.
 
 4. **Count raw deaths by classification (no CFR)**
-   - Count `confirmed_deaths`, `suspected_deaths`, and `not_a_case_deaths` (where `outcome` indicates death). Do **not** estimate a case fatality ratio here—delegate CFR/IFR estimation to Domain 3 (`severity-estimation`).
+   - Count `confirmed_deaths`, `suspected_deaths`, and `not_a_case_deaths` (where `outcome` indicates death). Do **not** estimate a case fatality ratio here—delegate descriptive CFR to `B2_epi_cfr_skill` and IFR/full severity modeling to Domain 3 (`severity-estimation`).
 
 ## Outputs
 
