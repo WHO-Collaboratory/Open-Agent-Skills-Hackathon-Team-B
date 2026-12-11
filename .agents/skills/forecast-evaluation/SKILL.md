@@ -12,6 +12,22 @@ license: MIT
 Follow stages 1 to 5 in order and append each exit gate to `evaluation-analysis-log.md` in the user's project before reading the next stage.
 Read only one reference file at a time.
 
+## Session Setup & Workflow Selection (First-Invocation Intake)
+
+Before writing any scoring or visualisation code:
+1. **Check for an active session profile**: Check conversation context and `outputs/00_modeling_session.json`. If active (`"persist_for_session": true`), display a 1-line summary (language, compute, time budget, implementation style), allow per-skill overrides, and skip re-asking. Pre-fill any answers already stated in the prompt.
+2. **If unset, ask these 5 questions in one concise exchange** (never force a language or package; never install packages without consent):
+   - **Language**: Which programming language should scripts be written in? (e.g., Python, R, Julia, or other.)
+   - **Compute available**: `laptop` (<=4 cores / <=16 GB RAM), `workstation` (8–32 cores), `hpc` (cluster), or `gpu`?
+   - **Time budget**: `rapid` (<15 min), `standard` (15–60 min), or `deep` (>1 hr / publication-grade)?
+   - **Implementation style**: `from_scratch` (minimal/standard libraries), `existing_packages` (established scoring packages in your language), or `hybrid`?
+   - **Session persistence**: Save these choices to `outputs/00_modeling_session.json` for this session/project so other modelling skills inherit them automatically?
+3. **Recommend an evaluation workflow & confirm**:
+   - `from_scratch`: vectorised proper scoring kernels (exact WIS, fair/EDF CRPS, Energy Score, Variogram Score, `log1p` CRPS, Funk bias, Czado non-randomised PIT, origin-clustered block bootstrap).
+   - `existing_packages` / `hybrid`: R (`scoringutils`, `scoringRules`), Python (`scoringrules`, `properscoring`), Julia (`ScoringRules.jl` via `epiaware-packages`).
+   - Adjust bootstrap replicates (`200` for `rapid`, `1,000+` for `standard`/`deep`) and multi-scale visual panels to fit compute and time budget.
+4. **Persist & implement**: Write `outputs/00_modeling_session.json` (`schema_version`, `language`, `compute`, `cpu_cores`, `time_budget`, `implementation_style`, `preferred_packages`, `persist_for_session`, `confirmed_on`, `overrides`) if opted in, then generate relative-path, seeded evaluation scripts in the user's chosen language.
+
 ## Sequential Stages
 
 - Stage 1 (start here): [references/01-scope-and-audit.md](references/01-scope-and-audit.md)

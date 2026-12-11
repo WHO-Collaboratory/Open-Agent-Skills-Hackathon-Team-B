@@ -12,8 +12,8 @@ Read [bias-decision-tree.md](bias-decision-tree.md) when classifying censoring, 
 
 ## Entry Gate
 
-- Confirm the user's scientific question, target delay (incubation period, serial interval, onset-to-hospitalisation, or onset-to-report), and preferred language or toolchain.
-  Do not suggest tools unless asked, and load `epiaware-packages` only if the user opts into EpiAware Julia packages.
+- Run the Session Setup intake in `SKILL.md` (check `outputs/00_modeling_session.json` or ask the 5 intake questions) and confirm the user's scientific question and target delay (incubation period, serial interval, onset-to-hospitalisation, or onset-to-report).
+  Never force a language or package; recommend a tailored workflow only after the user answers the intake questions, and load `epiaware-packages` only if the user opts into Julia + EpiAware packages.
 
 ## Steps
 

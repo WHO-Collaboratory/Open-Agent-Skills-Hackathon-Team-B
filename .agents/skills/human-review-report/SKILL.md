@@ -1,148 +1,91 @@
 ---
 name: human-review-report
-description: General, method-independent human assessment of any quantitative
-  result - descriptive statistics and proportions, regression and
-  associations (risk factors, vaccine effectiveness), severity and survival,
-  transmission (Rt, growth), forecasts and projections, intervention
-  effects, decision models, data processing. Writes a separate
-  HUMAN_REVIEW.md so a person can judge whether the result is justified by
-  the data and the method, with a crude back-of-envelope cross-check showing
-  the rigorous answer is qualitatively right, a table of key assumptions and
-  analytic choices, data-fitness checks, convergence, parameter-correlation,
-  fit and model diagnostics as appropriate, red flags, a reviewer checklist
-  and a verdict. Use after any analysis whose result will inform a decision
-  or be shared, or when asked for a human review, sanity check, plausibility
-  check, QA, audit or "can we trust this".
+description: >-
+  Language-agnostic, spec-driven human assessment of any quantitative result - descriptive
+  statistics and proportions, regression and associations (risk factors, vaccine
+  effectiveness), severity and survival, transmission (Rt, growth), forecasts and
+  projections, intervention effects, decision models, data processing. Writes a separate
+  HUMAN_REVIEW.md so a person can judge whether the result is justified by the data and the
+  method, with an independent crude back-of-envelope cross-check, a table of key
+  assumptions and analytic choices, data-fitness checks, convergence, parameter-correlation,
+  fit and model diagnostics, red flags, a reviewer checklist, and a verdict, implemented in
+  the user's chosen language. Use after any analysis whose result will inform a decision or
+  be shared, or when asked for a human review, sanity check, plausibility check, QA, audit
+  or "can we trust this".
+license: MIT
 ---
 
-# Human assessment report
+# Human Assessment Report (`human-review-report`)
 
-Every result that will be used for a decision or shared gets a separate
-file, `HUMAN_REVIEW.md`, written for the person who must decide whether to
-trust it. It does not repeat the analysis. It shows why the result follows
-from the data and the method, and where it might not, in a form a reviewer
-can check in 15 minutes. It applies to any analysis and sits above method
-skills (for example `rt-estimation`): run it after them.
+Every result that will be used for a decision or shared gets a separate file, `HUMAN_REVIEW.md`, written for the person who must decide whether to trust it. It does not repeat the analysis. It shows why the result follows from the data and the method, and where it might not, in a form a reviewer can check in 15 minutes. **This skill ships zero language-locked scripts** — all crude cross-checks, diagnostics, and completeness checks are specified in `references/` and implemented in the user's chosen language (or by hand for simple arithmetic).
 
-The central part is a **crude cross-check**: an independent, simple
-calculation a reviewer can redo by hand, showing that the rigorous answer is
-qualitatively right - same direction, same side of the decision threshold,
-same order of magnitude - or explaining why it is not.
+The central part is a **crude cross-check**: an independent, simple calculation a reviewer can redo by hand, showing that the rigorous answer is qualitatively right — same direction, same side of the decision threshold, same order of magnitude — or explaining why it is not.
+
+## Session Setup & Workflow Selection (First-Invocation Intake)
+
+Before writing or running any review/diagnostic scripts:
+1. **Check for an active session profile**: Inspect conversation context and `outputs/00_modeling_session.json`. If active (`"persist_for_session": true`), display a 1-line summary (language, compute, time budget, implementation style), allow per-skill overrides, and skip re-asking. Pre-fill any answers already stated in the prompt.
+2. **If unset, ask these 5 questions in one concise exchange** (check locally installed runtimes read-only if helpful; never install anything without consent):
+   - **Language**: Which programming language should helper/verification scripts be written in? (e.g., Python, R, Julia, or other — never force a default.)
+   - **Compute available**: `laptop` (<=4 cores / <=16 GB RAM), `workstation` (8–32 cores), `hpc` (cluster), or `gpu`?
+   - **Time budget**: `rapid` (<15 min), `standard` (15–60 min), or `deep` (>1 hr / publication-grade)?
+   - **Implementation style**: `from_scratch` (minimal/standard libraries), `existing_packages` (e.g., R `posterior`, Python `arviz`/`statsmodels`, Julia `MCMCDiagnosticTools.jl`), or `hybrid`?
+   - **Session persistence**: Save these choices to `outputs/00_modeling_session.json` for this session/project so all subsequent modelling skills inherit them automatically?
+3. **Recommend a review workflow & confirm**: Select the applicable crude checks (`proportion`, `association`, `cfr`, `rt`, `projection`, `before-after`), applicable method diagnostics, and automated `HUMAN_REVIEW.md` completeness checker matching the analysis type and user stack.
+4. **Persist & implement**: Write `outputs/00_modeling_session.json` if opted in, then generate relative-path, seeded review scripts under `scripts/human_review/` (never inside `.agents/skills/`).
 
 ## Inputs
-- Required: the results to be reported (estimates with intervals, logs,
-  warnings) and the data they came from.
-- Required: the method and its settings (scripts, options, inputs and their
-  sources, analytic choices).
-- Optional: posterior or bootstrap draws, covariance matrix, observed vs
-  predicted values, residuals, validation results, the uncertainty register
-  and sensitivity analyses (`uncertainty-analysis` skill).
+- Required: the results to be reported (estimates with intervals, logs, warnings) and the data they came from.
+- Required: the method and its settings (scripts, options, inputs and their sources, analytic choices).
+- Optional: posterior or bootstrap draws, covariance matrix, observed vs predicted values, residuals, validation results, `outputs/modeling_assumptions.csv`, and `uncertainty_register.md` (`uncertainty-analysis`).
 
-## Tools and resources
-- `templates/HUMAN_REVIEW_template.md`: the structure of the review file
-  (9 sections). Copy it and fill every section.
-- `references/crude_checks.md`: crude cross-checks by analysis type
-  (descriptive, proportions, associations, severity, transmission,
-  forecasts, interventions, VE, decision models, data processing), each
-  with its argument, its bias and what counts as agreement. **Start here.**
-- `references/diagnostics.md`: which diagnostics apply to which method -
-  convergence (MCMC, optimisation, simulation), identifiability and
-  parameter correlation, regression diagnostics (residuals, influence,
-  collinearity, separation, proportional hazards), prediction models
-  (calibration, discrimination), forecasts (scoring), descriptive outputs
-  (reconciliation) - with thresholds and what to do when they fail.
-- `scripts/` (base R only):
-  - `crude_checks.R`, each subcommand with `--compare` / `--compare-value`
-    to state agreement with the model:
-    - `proportion`: raw or weighted proportion overall and by stratum;
-      an adjusted or standardised estimate must lie in the stratum range
-    - `association`: crude 2x2 and Mantel-Haenszel OR/RR; direction, size,
-      and how much stratification moves it
-    - `projection`: naive envelope (flat vs continued growth) for a
-      projection
-    - `rt`: week-on-week growth → R bracket [1 + r·Tg, exp(r·Tg)]
-    - `cfr`: naive, resolved, upper-bound and mature-cohort CFR
-    - `before-after`: growth before vs after an intervention with lag
-  - `diagnostics.R`: R-hat and ESS from chains, correlation of draws or
-    covariance, condition number, failed Hessian, predictive coverage and
-    runs; `diagnostic_flags.txt`
-  - `check_review.R`: checks the finished file is complete
-  - `tests/run_tests.R`
+## Reference Specifications & Templates
+- [templates/HUMAN_REVIEW_template.md](templates/HUMAN_REVIEW_template.md): the 9-section structure of `HUMAN_REVIEW.md`. Copy and fill every section.
+- [references/crude_checks.md](references/crude_checks.md): crude cross-checks by analysis type, with argument, bias, and agreement criteria. **Start here.**
+- [references/diagnostics.md](references/diagnostics.md): method-applicable diagnostics, thresholds, and remediation rules.
+- [references/algorithms-and-schemas.md](references/algorithms-and-schemas.md): exact language-neutral formulas and CSV schemas for all 6 crude checks, Vehtari split $\hat{R}$, FFT/Geyer bulk ESS, covariance/identifiability checks, predictive check flags, and the `HUMAN_REVIEW.md` automated completeness gate.
 
 ## Instructions
-1. **Language.** R by default; the crude checks are simple arithmetic that
-   can be done in any language or by hand (formulas in `references/`).
-2. **Question and headline result** exactly as they will be reported:
-   value, interval, units, the population and date they refer to.
-3. **Data fitness**: records used and excluded (and why), completeness,
-   duplicates, missing values and how handled, changes in definitions or
-   data collection, whether there are enough data for the method. Say which
-   results the data can and cannot support.
-4. **Crude cross-check** (`references/crude_checks.md`):
-   - pick the check(s) for the analysis type; several if the result has
-     several parts (for example an association and a projection)
-   - use simpler data handling than the analysis (raw counts, a 2x2 table,
-     weekly totals), so a shared error is less likely
-   - exclude data the analysis treats specially (incomplete recent data) or
-     explain the bias this causes
-   - run `crude_checks.R` where a subcommand fits; otherwise do the
-     arithmetic in a small table with the numbers used
-   - write the argument in words, then the numbers, then the agreement. If
-     they disagree, find the reason before going on; if none is found, the
-     result is not supported.
-5. **Key assumptions and analytic choices**: one row each with value,
-   source, alternatives, effect if wrong, and whether it was tested (link
-   the uncertainty register if one exists). Separate choices made by the
-   analyst (definitions, exclusions, covariates, windows, priors, cut-offs)
-   from those dictated by the data.
-6. **Diagnostics** (`references/diagnostics.md`): only those that apply to
-   the method, with thresholds; name those that do not apply and why. Use
-   `diagnostics.R` for draws, covariance matrices and predictive checks.
-7. **Uncertainty and sensitivity**: what the intervals include and do not;
-   results of sensitivity, bias and structural analyses; whether the
-   conclusion changes.
-8. **Red flags and open questions**: anything that could make the result
-   wrong. If none, list the checks that found none.
-9. **Verdict**: JUSTIFIED, PARTLY JUSTIFIED (which parts, under which
-   conditions) or NOT JUSTIFIED, with the reason and what would change it.
-   Be strict: a result whose crude check disagrees without explanation, or
-   whose fit failed its diagnostics, is not justified.
-10. **Check the file**: `Rscript scripts/check_review.R --review
-    <path>/HUMAN_REVIEW.md`; fix what it reports.
+1. **Complete Session Setup** (inherit `outputs/00_modeling_session.json` or ask the 5 intake questions) and confirm the workflow.
+2. **Question and headline result**: state exact value, interval, units, population, and date.
+3. **Data fitness**: records used/excluded (and why), completeness, duplicates, missing values, definition/surveillance shifts, and whether sample size supports the method.
+4. **Crude cross-check** ([references/crude_checks.md](references/crude_checks.md), [references/algorithms-and-schemas.md](references/algorithms-and-schemas.md) §1):
+   - Use simpler data handling than the analysis (raw counts, 2×2 table, weekly totals) so a shared error is less likely.
+   - Exclude incomplete recent data or explain its bias.
+   - Generate and run the matching crude check(s) in the user's chosen language (saving `review/crude_*.csv`) or compute transparently in a small table.
+   - Write the argument in words, then the numbers, then agreement. If they disagree without explanation, the result is not supported.
+5. **Key assumptions and analytic choices**: populate Section 4 from `outputs/modeling_assumptions.csv` and `uncertainty_register.md`, explicitly separating analyst choices from data-dictated constraints.
+6. **Diagnostics** ([references/diagnostics.md](references/diagnostics.md), [references/algorithms-and-schemas.md](references/algorithms-and-schemas.md) §2): run only those applicable to the method, with thresholds; explicitly name inapplicable diagnostics and why.
+7. **Uncertainty and sensitivity**: what the intervals include and exclude; sensitivity, bias, and structural results; whether conclusions change.
+8. **Red flags and open questions**: surface all `Requires-Human-Review` items and anything that could invalidate the result (or list checks that found none).
+9. **Verdict**: `JUSTIFIED`, `PARTLY JUSTIFIED` (specifying conditions), or `NOT JUSTIFIED`, with clear rationale. Be strict: an unexplained crude-check disagreement or failed diagnostic is `NOT JUSTIFIED`.
+10. **Verify completeness**: run the `HUMAN_REVIEW.md` completeness gate ([references/algorithms-and-schemas.md](references/algorithms-and-schemas.md) §3) in the user's chosen language and fix everything it flags.
 
 ## Outputs
-Save in the analysis output folder (never in the skill folder):
-- `HUMAN_REVIEW.md` following the template.
+Save in the analysis output folder (never inside `.agents/skills/`):
+- `HUMAN_REVIEW.md` following the 9-section template.
 - `review/crude_*.csv` and `review/diagnostics/*` referenced from it.
 
-## Success criteria
-- `check_review.R` passes.
-- The crude check uses numbers a reviewer can recompute from the data and
-  states agreement or explains disagreement.
-- Every input or choice that moves the headline result appears in the
-  assumptions table with a source or a sensitivity result.
-- Diagnostics appropriate to the method are reported with thresholds;
-  non-applicable ones are named with the reason.
-- The verdict follows from the sections above it.
+## Success Criteria
+- The `HUMAN_REVIEW.md` automated completeness gate ([references/algorithms-and-schemas.md](references/algorithms-and-schemas.md) §3) passes with 0 failures.
+- The crude check uses hand-recomputable numbers from the data and explicitly states agreement or explains disagreement.
+- Every input or choice that moves the headline result appears in the assumptions table with a source or sensitivity result.
+- Method-applicable diagnostics are reported with thresholds; inapplicable ones are named with reasons.
+- The verdict follows logically from Sections 1–8.
 
 ## Pairing with Automated Audit & Modelling Skills
-- Pairs cleanly with **`modeling-audit`** (non-overlapping QA roles): run `modeling-audit` for automated static code/leakage/hardcoding/PII gates (`M1–M12`), then run `human-review-report` for substantive human judgment, independent crude back-of-envelope cross-checks (`scripts/crude_checks.R`), and the final `JUSTIFIED / PARTLY JUSTIFIED / NOT JUSTIFIED` verdict.
+- Pairs cleanly with **`modeling-audit`** (non-overlapping QA roles): run `modeling-audit` for automated static code/leakage/hardcoding/PII gates (`M1–M12`), then run `human-review-report` for substantive human judgment, independent crude back-of-envelope cross-checks, and the final `JUSTIFIED / PARTLY JUSTIFIED / NOT JUSTIFIED` verdict.
 - Consumes `outputs/modeling_assumptions.csv` (from `nowcasting`, `rt-estimation`, `severity-estimation`, `intervention-effectiveness`, `forecasting`) and `uncertainty_register.md` (from `uncertainty-analysis`) directly into Section 4 of `HUMAN_REVIEW.md`.
 
 ## Assumptions Checklist
 Every `HUMAN_REVIEW.md` MUST verify and document:
-- [ ] **Independent crude cross-check (`origin: Analyst choice`)**: Hand-recomputable sanity check computed with simpler data handling (`scripts/crude_checks.R`); direction of bias and explicit agreement/disagreement stated (`handling: Bias-Analysis`).
+- [ ] **Independent crude cross-check (`origin: Analyst choice`)**: Hand-recomputable sanity check computed with simpler data handling; direction of bias and explicit agreement/disagreement stated (`handling: Bias-Analysis`).
 - [ ] **Analyst choices vs data constraints (`origin: Analyst choice`)**: Discretionary choices (windows, cutoffs, exclusions, priors) explicitly separated from data-dictated constraints in Section 4 (`handling: Sensitivity`).
 - [ ] **Method-applicable diagnostics (`origin: Data-dictated`)**: Convergence ($\hat{R} < 1.01$, bulk/tail $\text{ESS} \ge 400$, 0 divergences), identifiability ($|r| < 0.8$, condition number $< 1000$), and PPC checks verified; inapplicable diagnostics explicitly named with reasons (`handling: Sensitivity`).
 - [ ] **Upstream register completeness (`origin: Data-dictated`)**: All `Requires-Human-Review` items from `outputs/modeling_assumptions.csv` and `uncertainty_register.md` surfaced in Section 7 (`handling: Limitation`).
 - [ ] **Shared-agent blind-spot disclosure (`origin: Analyst choice`)**: Explicitly state that `HUMAN_REVIEW.md` supports rather than replaces independent subject-matter human review (`handling: Limitation`).
 
-## Limitations and human review
-- A crude check that agrees does not prove the result right: both can share
-  a data error (for example a change in testing or a biased sample). It
-  shows the analysis is not doing something unexpected with the data.
-- Diagnostics show that a fit converged and fits the data, not that the
-  model or design is right (confounding, selection).
-- The review is written by the agent that did the analysis and may share
-  its blind spots. It supports, and does not replace, review by a person
-  who knows the subject and the data.
+## Limitations and Human Review
+- A crude check that agrees does not prove the result right: both can share a data error (such as a testing shift or biased sample). It shows the analysis is not doing something unexpected with the data.
+- Diagnostics show that a fit converged and fits the data, not that the model or design is free of confounding or selection bias.
+- The review is written by the agent that ran the analysis and may share its blind spots; it supports and never replaces independent subject-matter human review.

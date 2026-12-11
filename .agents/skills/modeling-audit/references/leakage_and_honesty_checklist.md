@@ -8,9 +8,9 @@ Reference guide for auditing epidemiological and statistical modeling workflows 
 
 | Leakage Pattern | Why It Cheats | Clean Zero-Leakage Pattern |
 |---|---|---|
-| Warm-starting hindcast `optim(par_map, ...)` from full-data MAP | Gives the hindcast optimizer the future answer's basin of attraction | Start hindcast optimization from neutral `par_init` |
-| Passing full-horizon `v_eff_base` (observed vaccines after `T_hc`) into hindcast | Peeks at actual future vaccine deliveries between `T_hc + 1` and `T_CUTOFF` | Build `v_daily_hc` from `vacc[date <= cutoff_date]` and project future supply from pre-`T_hc` average |
-| Computing `inv_rate_w`, `base_w`, or `ve_prior` across all dates up to `T_CUTOFF` | Leaks future surveillance rates and future vaccine-effectiveness data into earlier hindcasts | Slice `alerts[date <= cutoff_date]`, `val_obs[1:min(14, T_hc), ]`, and `co[date_reporting <= cutoff_date]` inside `run_hindcast()` |
+| Warm-starting hindcast optimizer from full-data MAP (e.g., R `optim(par_map, ...)`, Python `minimize(..., x0=par_map)`, Julia `optimize(..., par_map)`) | Gives the hindcast optimizer the future answer's basin of attraction | Start hindcast optimization from neutral `par_init` |
+| Passing full-horizon future covariates/vaccinations (`v_eff_base` past `T_hc`) into hindcast | Peeks at actual future vaccine deliveries between `T_hc + 1` and `T_cutoff` | Slice `vacc[date <= cutoff_date]` and project future supply strictly from pre-`T_hc` average |
+| Computing `inv_rate_w`, `base_w`, or `ve_prior` across all dates up to `T_cutoff` | Leaks future surveillance rates and future vaccine-effectiveness data into earlier hindcasts | Slice `alerts[date <= cutoff_date]`, baseline rows `<= min(14, T_hc)`, and `linelist[date_reporting <= cutoff_date]` inside the hindcast function |
 | Including `age_idx` dates past `T_hc` | Trains age susceptibility on held-out observations | Enforce `age_idx <= T_hc` strictly |
 
 ---

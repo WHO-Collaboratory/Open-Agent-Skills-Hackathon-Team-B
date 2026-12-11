@@ -262,14 +262,12 @@
     {
       "folder": "forecasting",
       "name": "forecasting",
-      "description": "Single source of truth for calibrated multi-week outbreak forecasting and conditional scenario projections from processed surveillance data in any tabular or container format (CSV, TSV, Parquet, Feather, JSON, Excel, SQLite, DuckDB, RDS, Stata/SPSS, ZIP, or mixed-format folders). Adapts model tier to data capabilities and task scope (Tier 0 Renewal -> Tier 1A Spatial -> Tier 1B Dynamic-Age -> Tier 2 Modular WxA SEIRV), separates 1-14d operational forecasts from 15-28d conditional scenarios, validates historical bed occupancy, and consumes optional upstream handoffs from nowcasting, rt-estimation, severity-estimation, and intervention-effectiveness without duplicating them. Use when asked to forecast an outbreak, project future cases, hospitalisations, bed demand or deaths, or evaluate surge capacity. Do not use for standalone Rt (use rt-estimation), nowcasting (use nowcasting), severity (use severity-estimation), or causal VE (use intervention-effectiveness).",
-      "scripts": [
-        "check_forecast.R",
-        "load_surveillance_data.R",
-        "run_forecast.R"
-      ],
+      "description": "Language-agnostic, spec-driven single source of truth for calibrated multi-week outbreak forecasting and conditional scenario projections from processed surveillance data in any tabular or container format. Adapts model tier to data capabilities and task scope (Tier 0 Renewal -> Tier 1A Spatial -> Tier 1B Dynamic-Age -> Tier 2 Modular WxA SEIRV), separates 1-14d operational forecasts from 15-28d conditional scenarios, validates historical bed occupancy, and consumes optional upstream handoffs from nowcasting, rt-estimation, severity-estimation, and intervention-effectiveness without duplicating them, implemented in the user's chosen language. Use when asked to forecast an outbreak, project future cases, hospitalisations, bed demand or deaths, or evaluate surge capacity. Do not use for standalone Rt (use rt-estimation), nowcasting (use nowcasting), severity (use severity-estimation), or causal VE (use intervention-effectiveness).",
+      "scripts": [],
       "refs": [
-        "implementation_blueprint.md"
+        "data-ingestion-spec.md",
+        "implementation_blueprint.md",
+        "verification-gates.md"
       ],
       "assets": [
         "report_template.md"
@@ -279,15 +277,10 @@
     {
       "folder": "human-review-report",
       "name": "human-review-report",
-      "description": "General, method-independent human assessment of any quantitative result - descriptive statistics and proportions, regression and associations (risk factors, vaccine effectiveness), severity and survival, transmission (Rt, growth), forecasts and projections, intervention effects, decision models, data processing. Writes a separate HUMAN_REVIEW.md so a person can judge whether the result is justified by the data and the method, with a crude back-of-envelope cross-check showing the rigorous answer is qualitatively right, a table of key assumptions and analytic choices, data-fitness checks, convergence, parameter-correlation, fit and model diagnostics as appropriate, red flags, a reviewer checklist and a verdict. Use after any analysis whose result will inform a decision or be shared, or when asked for a human review, sanity check, plausibility check, QA, audit or \"can we trust this\".",
-      "scripts": [
-        "check_review.R",
-        "crude_checks.R",
-        "diagnostics.R",
-        "review_lib.R",
-        "tests"
-      ],
+      "description": "Language-agnostic, spec-driven human assessment of any quantitative result - descriptive statistics and proportions, regression and associations (risk factors, vaccine effectiveness), severity and survival, transmission (Rt, growth), forecasts and projections, intervention effects, decision models, data processing. Writes a separate HUMAN_REVIEW.md so a person can judge whether the result is justified by the data and the method, with an independent crude back-of-envelope cross-check, a table of key assumptions and analytic choices, data-fitness checks, convergence, parameter-correlation, fit and model diagnostics, red flags, a reviewer checklist, and a verdict, implemented in the user's chosen language. Use after any analysis whose result will inform a decision or be shared, or when asked for a human review, sanity check, plausibility check, QA, audit or \"can we trust this\".",
+      "scripts": [],
       "refs": [
+        "algorithms-and-schemas.md",
         "crude_checks.md",
         "diagnostics.md"
       ],
@@ -297,13 +290,12 @@
     {
       "folder": "intervention-effectiveness",
       "name": "intervention-effectiveness",
-      "description": "Single source of truth for evaluating whether an outbreak vaccination campaign or non-pharmaceutical/policy intervention (NPI) is working. Separates individual protection (Track A: TND against illness, Hospitalized TND against severe disease, exact Mantel-Haenszel cross-check, contact/register cohort, Farrington screening, serosurvey VE, conditional severity given illness, days 0-6 negative-control check) from population transmission impact (Track A M6/M7 and Track B NPIs: interrupted time series, before/after Rc, staggered difference-in-differences, mobility mediation) by consuming upstream rt-estimation draws rather than recomputing Rt inline. Use when asked to evaluate vaccine effectiveness, campaign impact, or NPI/intervention effectiveness.",
-      "scripts": [
-        "check_intervention.R"
-      ],
+      "description": "Language-agnostic, spec-driven single source of truth for evaluating whether an outbreak vaccination campaign or non-pharmaceutical/policy intervention (NPI) is working, implemented in the user's chosen language. Separates individual protection (Track A: TND against illness, Hospitalized TND against severe disease, exact Mantel-Haenszel cross-check, contact/register cohort, Farrington screening, serosurvey VE, conditional severity given illness, days 0-6 negative-control check) from population transmission impact (Track A M6/M7 and Track B NPIs: interrupted time series, before/after Rc, staggered difference-in-differences, mobility mediation) by consuming upstream rt-estimation draws rather than recomputing Rt inline. Use when asked to evaluate vaccine effectiveness, campaign impact, or NPI/intervention effectiveness.",
+      "scripts": [],
       "refs": [
         "npi_methods.md",
-        "parameters.md"
+        "parameters.md",
+        "verification-gates.md"
       ],
       "assets": [],
       "kind": "project"
@@ -311,11 +303,10 @@
     {
       "folder": "modeling-audit",
       "name": "modeling-audit",
-      "description": "Automated 12-gate code, artifact, and report integrity auditor (M1-M12) for epidemiological modeling pipelines (nowcasting, rt-estimation, severity-estimation, intervention-effectiveness, forecasting, or generic). Checks data capability honesty, unified 12-column assumptions register, static anti-data-leakage, anti-cheating, convergence, calibration sharpness honesty, naive-baseline skill, parsimony, sensitivity transparency, prose-to-artifact traceability, and zero PII leakage. Pairs with human-review-report (which provides independent crude back-of-envelope cross-checks and the final human decision verdict). Use when auditing or certifying a modeling workflow.",
-      "scripts": [
-        "audit_modeling.mjs"
-      ],
+      "description": "Language-agnostic, spec-driven 12-gate code, artifact, and report integrity auditor (M1-M12) for epidemiological modeling pipelines (nowcasting, rt-estimation, severity-estimation, intervention-effectiveness, forecasting, or generic) written in Python, R, Julia, or Stan. Checks data capability honesty, unified 12-column assumptions register, multi-language static anti-data-leakage, anti-cheating, convergence, calibration sharpness honesty, naive-baseline skill, parsimony, sensitivity transparency, prose-to-artifact traceability, and zero PII leakage. Pairs with human-review-report (which provides independent crude back-of-envelope cross-checks and the final human decision verdict). Use when auditing or certifying a modeling workflow.",
+      "scripts": [],
       "refs": [
+        "audit-gates-spec.md",
         "leakage_and_honesty_checklist.md"
       ],
       "assets": [
@@ -326,22 +317,20 @@
     {
       "folder": "nowcasting",
       "name": "nowcasting",
-      "description": "Single source of truth for real-time epidemiological nowcasting from right-truncated reporting triangles (correcting reporting delays, pending lab tests, and MCAR date blanking) in any tabular or container format (CSV, TSV, Parquet, Feather, JSON, Excel, SQLite, DuckDB, RDS, Stata/SPSS, ZIP, or mixed-format folders). Unifies the method-neutral 5-stage canonical-fixture protocol (N1-N3) with a tested dual-framework R engine (Penalized NB-GAM + Empirical Mack Chain-Ladder + un-truncated alerts cross-check + zero-leakage retrospective validation) exporting full correlated posterior draws for rt-estimation and forecasting. Use when estimating completed counts from incomplete recent surveillance reports. Do not use for standalone delay fitting, Rt estimation (use rt-estimation), or standalone forecast scoring (use forecast-evaluation).",
-      "scripts": [
-        "check_nowcast.R",
-        "load_surveillance_data.R",
-        "run_nowcast.R"
-      ],
+      "description": "Language-agnostic, spec-driven single source of truth for real-time epidemiological nowcasting from right-truncated reporting triangles (correcting reporting delays, pending lab tests, and MCAR date blanking) in any tabular or container format. Unifies the method-neutral 5-stage canonical-fixture protocol (N1-N3) with a dual-framework operational blueprint (Penalized NB-GAM + Empirical Mack Chain-Ladder + un-truncated alerts cross-check + zero-leakage retrospective validation) implemented in the user's chosen language, exporting full correlated posterior draws for rt-estimation and forecasting. Use when estimating completed counts from incomplete recent surveillance reports. Do not use for standalone delay fitting, Rt estimation (use rt-estimation), or standalone forecast scoring (use forecast-evaluation).",
+      "scripts": [],
       "refs": [
         "01-scope-and-audit.md",
         "02-specification-and-scaling.md",
         "03-verify-canonical.md",
         "04-fit-and-diagnose.md",
         "05-report-and-handoff.md",
+        "data-ingestion-spec.md",
         "handoff-contracts.md",
         "implementation_blueprint.md",
         "nowcasting-checklist.md",
-        "nowcasting-pitfalls.md"
+        "nowcasting-pitfalls.md",
+        "verification-gates.md"
       ],
       "assets": [
         "fixtures",
@@ -378,17 +367,8 @@
     {
       "folder": "rt-estimation",
       "name": "rt-estimation",
-      "description": "Single source of truth for reproduction number estimation (R0, time-varying instantaneous Rt, case reproduction number Rc, growth rate, and doubling time) from outbreak case data or correlated nowcast draws, with full delay and overdispersion uncertainty. Unifies the 5-stage Gostic et al. (2020) canonical-fixture protocol with tested R (Cori/EpiEstim, Wallinga-Teunis, growth rate, Richardson-Lucy deconvolution, and EpiNow2 / Matern-3/2 GP-Renewal Laplace) and Python reference implementations. Use when asked for Rt, R0, R, reproduction number, transmissibility, growth rate, or doubling time. Do not duplicate Rt inside nowcasting, forecasting, or intervention-effectiveness skills.",
-      "scripts": [
-        "check_ascertainment.R",
-        "estimate_rt.R",
-        "fit_delay.R",
-        "gp_renewal.R",
-        "python",
-        "rt_lib.R",
-        "tests",
-        "validate.R"
-      ],
+      "description": "Language-agnostic, spec-driven single source of truth for reproduction number estimation (R0, time-varying instantaneous Rt, case reproduction number Rc, growth rate, and doubling time) from outbreak case data or correlated nowcast draws, with full delay and overdispersion uncertainty. Unifies the 5-stage Gostic et al. (2020) canonical-fixture protocol (R1-R4) with complete language-neutral specifications for Cori/EpiEstim, Wallinga-Teunis, growth rate, Richardson-Lucy deconvolution, ascertainment audits, and generative GP-Renewal (HMC or Matern-3/2 KL Laplace), implemented in the user's chosen language. Use when asked for Rt, R0, R, reproduction number, transmissibility, growth rate, or doubling time. Do not duplicate Rt inside nowcasting, forecasting, or intervention-effectiveness skills.",
+      "scripts": [],
       "refs": [
         "01-scope-and-audit.md",
         "02-specification.md",
@@ -411,14 +391,12 @@
     {
       "folder": "severity-estimation",
       "name": "severity-estimation",
-      "description": "Single source of truth for clinical severity estimation from processed outbreak surveillance data in any tabular or container format (CSV, TSV, Parquet, Feather, JSON, Excel, SQLite, DuckDB, RDS, Stata/SPSS, ZIP, or mixed-format folders). Estimates the full severity pyramid (CFR, IFR, CHR, IHR, HFR, non-hospitalized CFR), right-truncation-adjusted clinical progression delays and LOS, IPW Aalen-Johansen competing risks, U-shaped age severity GAMs, multivariable clinical risk factors, and death reconciliation, adjusting for right-truncation and MCAR outcome blanking. Use when asked for severity estimates, CFR, IFR, hospitalization rates, hospital mortality, length of stay, or clinical risk factors. Do not use for multi-week forecasting (use forecasting), Rt (use rt-estimation), or causal vaccine effectiveness (use intervention-effectiveness).",
-      "scripts": [
-        "check_severity.R",
-        "load_surveillance_data.R",
-        "run_severity.R"
-      ],
+      "description": "Language-agnostic, spec-driven single source of truth for clinical severity estimation from processed outbreak surveillance data in any tabular or container format. Estimates the full severity pyramid (CFR, IFR, CHR, IHR, HFR, non-hospitalized CFR), right-truncation-adjusted clinical progression delays and LOS, IPW Aalen-Johansen competing risks, U-shaped age severity GAMs, multivariable clinical risk factors, and death reconciliation, adjusting for right-truncation and MCAR outcome blanking, implemented in the user's chosen language. Use when asked for severity estimates, CFR, IFR, hospitalization rates, hospital mortality, length of stay, or clinical risk factors. Do not use for multi-week forecasting (use forecasting), Rt (use rt-estimation), or causal vaccine effectiveness (use intervention-effectiveness).",
+      "scripts": [],
       "refs": [
-        "implementation_blueprint.md"
+        "data-ingestion-spec.md",
+        "implementation_blueprint.md",
+        "verification-gates.md"
       ],
       "assets": [
         "report_template.md"
@@ -480,27 +458,21 @@
     {
       "folder": "transmission-modelling",
       "name": "transmission-modelling",
-      "description": "Orchestrates end-to-end Domain 3 outbreak modelling by chaining the consolidated, non-overlapping canonical skills: delay-distribution, nowcasting, rt-estimation, severity-estimation, intervention-effectiveness, forecasting, forecast-evaluation, uncertainty-analysis, modeling-audit, and human-review-report (plus optional epiaware-packages for Julia). Use when asked for an integrated modelling pipeline from surveillance data. Do not use for a single standalone task (call the specific canonical skill directly).",
+      "description": "Language-agnostic, spec-driven orchestrator for end-to-end Domain 3 outbreak modelling. Runs a first-invocation intake (language, compute, time budget, from-scratch vs existing packages, session persistence) to configure a tailored workflow and chains the canonical non-overlapping skills: delay-distribution, nowcasting, rt-estimation, severity-estimation, intervention-effectiveness, forecasting, forecast-evaluation, uncertainty-analysis, modeling-audit, and human-review-report (plus optional epiaware-packages for Julia). Use when asked for an integrated modelling pipeline from surveillance data. Do not use for a single standalone task (call the specific canonical skill directly).",
       "scripts": [],
-      "refs": [],
+      "refs": [
+        "modeling-session-intake.md"
+      ],
       "assets": [],
       "kind": "project"
     },
     {
       "folder": "uncertainty-analysis",
       "name": "uncertainty-analysis",
-      "description": "General, method-independent handling of uncertainty for any quantitative analysis - descriptive statistics and proportions, regression and association (risk factors, vaccine effectiveness), survival and severity, transmission (Rt, growth), forecasts and projections, intervention and scenario models, decision and cost-effectiveness models, surveys. Builds an uncertainty register; propagates parameter-input, statistical-fitting and missing-data uncertainty jointly into every output (Monte Carlo, Latin hypercube, posterior or bootstrap draws, Rubin's rules, correlations kept); and examines what the intervals do not contain - structural uncertainty from model choice, assumptions, confounding and misclassification - with sensitivity, scenario, multi-model and quantitative bias analyses. Use with or after any analysis skill, when a result needs an uncertainty interval, when inputs come from the literature or a previous fit, or when asked for sensitivity analysis, scenarios, model comparison, bias analysis or \"how sure are we\".",
-      "scripts": [
-        "bias_analysis.R",
-        "combine_models.R",
-        "examples",
-        "params_from_ci.R",
-        "pool_imputations.R",
-        "sensitivity.R",
-        "tests",
-        "uncert_lib.R"
-      ],
+      "description": "Language-agnostic, spec-driven handling of uncertainty for any quantitative analysis - descriptive statistics and proportions, regression and association (risk factors, vaccine effectiveness), survival and severity, transmission (Rt, growth), forecasts and projections, intervention and scenario models, decision and cost-effectiveness models, surveys. Builds an uncertainty register; propagates parameter-input, statistical-fitting and missing-data uncertainty jointly into every output (Monte Carlo, Latin hypercube, Iman-Conover correlations, posterior or bootstrap draws, Rubin/Barnard-Rubin pooling); and examines structural uncertainty with sensitivity, scenario, multi-model and quantitative bias analyses, implemented in the user's chosen language. Use with or after any analysis skill, when a result needs an uncertainty interval, when inputs come from the literature or a previous fit, or when asked for sensitivity analysis, scenarios, model comparison, bias analysis or \"how sure are we\".",
+      "scripts": [],
       "refs": [
+        "algorithms-and-schemas.md",
         "analysis_types.md",
         "propagation.md",
         "reporting.md",

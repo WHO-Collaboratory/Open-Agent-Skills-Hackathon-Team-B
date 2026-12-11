@@ -4,9 +4,9 @@
 
 | Information available | Representation |
 |---|---|
-| Posterior or bootstrap draws from a fit | Resample rows jointly (`--joint draws.csv`). Never resample columns separately. |
+| Posterior or bootstrap draws from a fit | Resample rows jointly (from draws CSV). Never resample columns separately. |
 | Estimate + covariance matrix (MLE) | Multivariate normal on the fitting scale (e.g. log mean, log SD); transform each draw back |
-| Estimate + 95% interval (literature) | Fit a distribution to the three numbers (`params_from_ci.R`) |
+| Estimate + 95% interval (literature) | Fit a distribution to the three numbers (`references/algorithms-and-schemas.md` §1) |
 | Only a range from experts | Uniform or triangular/PERT over the range; say it is a judgement |
 | Several studies disagree | Mixture over studies, or a meta-analytic random-effects distribution; or treat as scenarios |
 | Nothing | Do not invent a narrow distribution: wide range + sensitivity, or a scenario |
@@ -76,7 +76,7 @@ skewed estimators. Do not bootstrap individuals from clustered data.
   the outcome given covariates; state the assumption.
 - Multiple imputation: m imputed datasets (m ≥ 100 × fraction of missing
   information is a good rule), analyse each, pool with Rubin's rules
-  (`pool_imputations.R`): Q̄ = mean estimate, T = W + (1 + 1/m)·B where W is
+  (`references/algorithms-and-schemas.md` §5): Q̄ = mean estimate, T = W + (1 + 1/m)·B where W is
   the mean within-imputation variance and B the between-imputation variance.
 - In simulation-based analyses, impute within each draw instead.
 - Sensitivity: missing-not-at-random scenarios (delta adjustment: shift
@@ -96,7 +96,7 @@ denominators, thresholds, or strongly skewed quantities.
 ## 3. How many draws
 
 Monte Carlo standard error of a quantile q_p ≈ √(p(1−p)/N) / f(q_p).
-`sensitivity.R analyse` reports it for the 97.5% quantile (`mc_se_q975`).
+Report it for the 97.5% quantile (`mc_se_q975`, `references/algorithms-and-schemas.md` §2).
 Rule of thumb: ≥ 1000 draws for reporting 95% intervals, ≥ 4000 if tail
 probabilities near 0.025 or 0.975 matter for a decision; 100-200 while
 exploring.

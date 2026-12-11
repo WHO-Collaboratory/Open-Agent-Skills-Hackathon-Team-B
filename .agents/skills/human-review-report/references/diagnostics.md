@@ -92,7 +92,8 @@ others do not apply (for example "closed-form posterior, no MCMC").
 - Reproducibility: rerun with another seed; results should differ only in
   the Monte Carlo error.
 
-## Bundled implementation
-`scripts/diagnostics.R` computes R-hat, bulk ESS, correlation matrices and
-flags, condition number and failed Hessian checks from a covariance matrix,
-and predictive-interval coverage with run lengths.
+## Language-neutral specification
+See `references/algorithms-and-schemas.md` §2 for exact formulas and schemas to
+compute rank-normalised split R-hat, FFT/Geyer bulk ESS, correlation matrices
+and flags, condition number and failed Hessian checks from a covariance matrix,
+and predictive-interval coverage with run lengths in the user's chosen language.

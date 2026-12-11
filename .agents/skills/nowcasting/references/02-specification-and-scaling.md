@@ -2,9 +2,8 @@
 
 ## Entry Gate
 
-Verify that `nowcast-analysis-log.md` contains a completed Stage 1 audit.
-Ask the user which language, tool, and modelling paradigm they want to use before writing model code.
-If the user chooses EpiAware Julia packages to implement this model, load the `epiaware-packages` skill (or see [epiaware-packages](https://github.com/EpiAware/skills/tree/main/skills/epiaware-packages)).
+Verify that `nowcast-analysis-log.md` contains a completed Stage 1 audit and that the Session Setup intake in `SKILL.md` (`outputs/00_modeling_session.json` or the 5 intake questions) has confirmed the user's language, compute, time budget, and scratch-vs-packages choice before writing model code.
+If the user chooses Julia + EpiAware packages to implement this model, load the `epiaware-packages` skill (or see [epiaware-packages](https://github.com/EpiAware/skills/tree/main/skills/epiaware-packages)).
 
 ## Steps
 

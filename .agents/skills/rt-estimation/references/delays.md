@@ -14,7 +14,7 @@
 
        P(daily delay = d) = ∫_0^1 [F(d + 1 − u) − F(d − u)] du
 
-   (bundled `pc_pmf`, approximated on a 20-point grid of u).
+   (see `pc_pmf` in `references/porting.md`, approximated on a 20-point grid of u).
 2. **Exposure windows.** When infection is only known to lie in [L, U]
    (first and last contact, but not after onset), assume it is uniform there:
 
@@ -42,18 +42,20 @@
   Rt or nowcasts.
 - Report: n, mean, SD, median, 95th percentile, 95% intervals of mean and SD
   (from the inverse Hessian, by drawing parameters from a multivariate normal).
-- Check stability over time: `fit_delay.R` fits the best family per week of
-  the primary event with truncation correction and prints the means.
-  `estimate_rt.R` compares the reporting delay in the last 14 days with the
-  14 days before and warns if their intervals do not overlap; then rerun
-  with `--rep-days 14` as a sensitivity analysis.
+- Check stability over time: fit the best family per ISO week (`n >= 30`) of
+  the primary event with truncation correction and inspect weekly means.
+  Compare the reporting delay in the last 14 days with the 14 days before
+  (`>= 30` cases per half) and warn if their 95% intervals do not overlap;
+  then rerun using the recent 14-day delay window as a sensitivity analysis.
 - **Which records to use for the reporting delay:** every record that
   enters the case series, including weighted suspected cases. Truncation is
   by report date, so dropping the most recently reported records (often the
   untested suspects) makes the delay look shorter and the nowcast too small.
-- Bundled: `scripts/fit_delay.R`. R alternatives: `primarycensored`,
-  `epidist`, `EpiNow2::estimate_delay`, `coarseDataTools` (incubation),
-  `EpiEstim::coarse2estim`. Python: `scipy.optimize` with the likelihoods above.
+- Implementations: delegate standalone delay fitting to `delay-distribution`,
+  implement from scratch per `references/porting.md`, or use language packages
+  (R: `primarycensored`, `epidist`, `EpiNow2::estimate_delay`, `coarseDataTools`;
+  Python: `scipy.optimize` / `pymc`; Julia: `CensoredDistributions.jl` via
+  `epiaware-packages`).
 
 ## Serial interval as GI
 
@@ -61,14 +63,14 @@
   larger variance and can be negative with pre-symptomatic transmission.
 - **Negative serial intervals** (infectee onset before infector onset)
   happen with pre-symptomatic transmission. Dropping them biases the mean
-  up. Fit a normal distribution instead (`fit_delay.R --allow-negative yes`)
-  and derive the GI (`estimate_rt.R --gi-from-si yes`):
+  up. Fit a normal distribution instead (signed-SI mode in `references/porting.md`)
+  and derive the GI via `gi_from_si`:
 
       mean_GI = mean_SI,   var_GI = var_SI − 2 var_incubation
 
   This assumes the two incubation periods are independent of each other and
   of infectiousness. If var_SI − 2 var_inc is very small or negative, the
-  assumption fails (the script floors the GI CV at 0.15 and warns): then
+  assumption fails (floor the GI CV at 0.15 and emit a warning): then
   prefer a GI from the literature and say so.
 - Contact tracing finds pairs forwards (index case → contacts they
   infected), so conditioning on the infector's onset (right truncation at
@@ -84,7 +86,7 @@
 
 Expected completeness of onset day t at extract date T:
 
-    F_t = P(onset-to-report delay ≤ T − t)        (bundled pc_cdf)
+    F_t = P(onset-to-report delay ≤ T − t)        (pc_cdf in references/porting.md)
 
 Draw the not-yet-reported cases N_t − O_t ~ NegBin(size = O_t, prob = F_t)
 (the number of failures before O_t successes), for each draw of the delay

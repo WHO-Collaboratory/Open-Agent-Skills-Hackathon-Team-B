@@ -1,140 +1,93 @@
 # Implementation Blueprint: Clinical Severity Estimation (`severity-estimation`)
 
-This document records the exact statistical equations, coding patterns, and numerical/methodological traps discovered and solved when building the severity pipeline.
+Language-agnostic mathematical specification, numerical safeguards, and cross-language implementation guide for estimating the full clinical severity pyramid. Pair with [data-ingestion-spec.md](data-ingestion-spec.md) and [verification-gates.md](verification-gates.md).
 
 ---
 
-## 0. Format-Agnostic Data Ingestion & Cross-Format Traps
+## 1. Blanking Audit (MCAR Check) & Hospitalization Definition
 
-Never assume inputs arrive as an `.xlsx` workbook or with fixed filenames. `scripts/load_surveillance_data.R` discovers tables across `.csv`, `.csv.gz`, `.tsv`, `.parquet`, `.feather`, `.json`, `.ndjson`, `.xlsx`/`.xls`, `.sqlite`/`.db`, `.duckdb`, `.rds`/`.rdata`, `.dta`/`.sav`/`.sas7bdat`, and `.zip` archives using filename synonyms and column-signature fallback.
-
-### Cross-Format Traps Solved
-1. **Empty string `""` vs `NA` in CSV/TSV/JSON/SQLite**: Excel readers return `NA` for blank cells, whereas CSV/SQLite/Stata readers often return `""`. Without converting `""`/`"null"` to `NA_character_`, `!is.na(hospital)` falsely marks every patient as hospitalized and union-find deduplication fails. `normalize_table()` converts blank strings to `NA_character_` before any analysis.
-2. **SQLite `0/1` integer booleans**: SQLite stores logical columns like `contacts$was_case` as `0`/`1` integers (and CSV/JSON may store `"TRUE"`/`"FALSE"`). `parse_logical_safe()` standardizes all boolean variants to R logicals.
-3. **Parquet/Feather fallback chain**: Tries R `arrow` → R/CLI `duckdb` → Python `pyarrow`/`polars`/`pandas`/`duckdb` bridge, failing loudly with an actionable install hint if none exist.
-
----
-
-## 1. Fast Staged Deduplication & Blanking Audit
-
-### Deduplication Performance Pattern
-Line lists with partial duplicate records can have 50,000+ rows. Running `lapply(.SD, first_non_na)` across all groups in `data.table` is slow (~45–60s). Split singletons from multi-row clusters after union-find:
-
-```r
-ll_raw[, grp := vapply(seq_len(n_raw), find_root, integer(1))]
-ll_raw[, grp_n := .N, by = grp]
-co <- rbindlist(list(
-  ll_raw[grp_n == 1L, ..keep_cols],
-  ll_raw[grp_n > 1L, lapply(.SD, first_non_na), by = grp, .SDcols = keep_cols][, ..keep_cols]
-))
-```
-This collapses only multi-row clusters (~1,000–2,000 groups) and runs in **< 2 seconds**.
-
-### Blanking Audit (MCAR Check)
 Two independent missingness mechanisms operate on `outcome` and `date_outcome`:
-1. **Pending outcomes** (right-truncation): recent cases whose outcome has not yet occurred by $T_{\text{end}}$ (both `outcome` and `date_outcome` are `NA`).
-2. **Random field blanking**: resolved cases where `date_outcome` is recorded, yet `outcome` is randomly blanked (`NA`), or vice versa.
+1. **Pending outcomes (right-truncation)**: recent cases whose outcome has not yet occurred by $T_{\text{end}}$ (both `outcome` and `date_outcome` are missing).
+2. **Random field blanking**: resolved cases where `date_outcome` is recorded yet `outcome` is randomly blanked, or vice versa.
 
-Estimate the empirical outcome-blanking probability directly from resolved confirmed cases:
+Estimate empirical blanking rates directly from confirmed cases:
 $$p_{\text{blank,out}} = \frac{\#\{\text{confirmed}: \text{date\_outcome} \neq \text{NA} \land \text{outcome} = \text{NA}\}}{\#\{\text{confirmed}: \text{date\_outcome} \neq \text{NA}\}}$$
+$$p_{\text{blank,dt}} = \frac{\#\{\text{confirmed}: \text{outcome} \neq \text{NA} \land \text{date\_outcome} = \text{NA}\}}{\#\{\text{confirmed}: \text{outcome} \neq \text{NA}\}}$$
 
-Similarly check `hospital` vs `date_admission`: `date_admission` often has substantial random blanking (~10–25%), whereas `hospital` has ~0% blanking. **Always define hospitalization via `!is.na(hospital)`** for CHR and HFR, and reserve `date_admission` solely for delay intervals (`Onset → Admission`, `Admission → Death`, `Admission → Recovery`).
+- **Hospitalization rule**: `date_admission` often has 10–25% random blanking whereas `hospital` has ~0% blanking. **Always define hospitalization via `!is_na(hospital)`** for CHR and HFR, and reserve `date_admission` solely for clinical delay intervals.
 
 ---
 
-## 2. Right-Truncated Delay Distributions (Safe MLE Optimization)
+## 2. Right-Truncated Interval-Censored Clinical Delays (Safe MLE)
 
-For each clinical interval $d_i = t_{\text{event},i} - t_{\text{start},i} \ge 0$ observed before cut-off $T_{\text{end}}$, the maximum observable delay is $u_i = T_{\text{end}} - t_{\text{start},i} + 0.5$. The right-truncated log-likelihood for parametric family $f(\cdot; \theta)$ with CDF $F(\cdot; \theta)$ is:
-$$\ell(\theta) = \sum_{i=1}^{n} \Big[ \log f(d_i + 0.5; \theta) - \log F(u_i; \theta) \Big]$$
-(using the $+0.5$ day continuity correction for integer-day dates so $d_i = 0$ is valid for Gamma, Weibull, and Lognormal).
+For each of the 5 clinical intervals (`Onset -> Admission`, `Onset -> Recovery`, `Onset -> Death`, `Admission -> Recovery`, `Admission -> Death`; or the 2 onset-to-outcome intervals when `date_admission` is absent), filter to $d_i = t_{\text{event},i} - t_{\text{start},i} \ge 0$ and maximum observable delay $u_i = T_{\text{end}} - t_{\text{start},i} \ge d_i$ (minimum `n >= 10`).
 
-### Trap Solved: Singular Finite-Difference BFGS Hessian
-Calling `optim(..., method = "BFGS", hessian = TRUE)` directly on truncated log-likelihoods frequently produces a singular or non-positive-definite Hessian, crashing covariance inversion (`solve(H)`).
-**Fix**:
-1. Warm-start on unconstrained log-parameters (`log(shape), log(rate)` for Gamma; `log(shape), log(scale)` for Weibull; `meanlog, log(sdlog)` for Lognormal) with **`Nelder-Mead`**.
-2. Polish with **`BFGS`**.
-3. Compute the Hessian at the optimum via **`numDeriv::hessian()`** and wrap `solve(H)` in a safe fallback (`MASS::ginv` or ridge jitter) so CIs and bootstrap draws never crash.
+Use the **interval-censored discrete right-truncated log-likelihood**:
+$$\ell(\theta) = \sum_{i=1}^{n} \left[\log \max\!\big(F(d_i + 0.5; \theta) - F(\max(0, d_i - 0.5); \theta),\; 10^{-12}\big) - \log \max\!\big(F(u_i + 0.5; \theta),\; 10^{-12}\big)\right]$$
+
+Fit all 3 families (`AIC = 2 * nll + 4`, penalty `1e12` outside bounds):
+- **Gamma**: unconstrained $(\log\text{shape}, \log\text{scale})$; bounds $\text{shape} \in [0.05, 200]$, $\text{scale} \in [0.01, 200]$; init $(\log 3, \log(\bar d / 3 + 0.5))$. (Export `rate = 1 / scale` in `severity_handoff.json`.)
+- **Weibull**: unconstrained $(\log\text{shape}, \log\text{scale})$; bounds $\text{shape} \in [0.1, 50]$, $\text{scale} \in [0.1, 200]$; init $(\log 3, \log(\bar d / 3 + 0.5))$.
+- **Lognormal**: unconstrained $(\text{meanlog}, \log\text{sdlog})$; bounds $|\text{meanlog}| \le 6$, $\text{sdlog} \in [0.05, 5]$; init $(\log(\bar d + 0.5), \log 0.5)$.
+
+**Optimization & Hessian safeguard**: Warm-start with Nelder–Mead (`maxit = 1000`), polish with BFGS (`maxit = 400`), compute Hessian via high-accuracy numerical differentiation / autodiff, invert iff all symmetric eigenvalues $> 10^{-6}$, and draw 500 MVN parameter samples for mean 95% CIs (fallback $\hat\mu \pm 1.96\,\hat\sigma/\sqrt{n}$).
 
 ---
 
 ## 3. Delay + Blanking-Adjusted Primary Estimators & Joint Bootstrap
 
-### Primary Estimators
 For confirmed cases with recorded onset date $t_i \le T_{\text{end}}$:
-- **Case Hospitalization Ratio (CHR)**:
-  $$\widehat{\text{CHR}} = \frac{H_{\text{obs}}}{\sum_{i} F_{\text{OA}}(T_{\text{end}} - t_i + 0.5)}$$
-  (No blanking divisor needed because `hospital` has 0% blanking.)
-- **Case Fatality Ratio (CFR)**:
-  $$\widehat{\text{CFR}} = \frac{D_{\text{obs}} / (1 - \hat{p}_{\text{blank,out}})}{\sum_{i} F_{\text{OD}}(T_{\text{end}} - t_i + 0.5)}$$
-- **Hospital Fatality Ratio (HFR)** and **Non-Hospitalized CFR**:
-  Apply the identical delay + blanking formula separately to the admitted subset (`!is.na(hospital)`) and the non-admitted subset (`is.na(hospital)`). Cross-check HFR using the `Admission → Death` Weibull CDF over admitted cases with known `date_admission`.
+$$\widehat{\text{CHR}} = \frac{H_{\text{obs}}}{\sum_i F_{\text{OA}}(T_{\text{end}} - t_i + 0.5)}, \qquad \widehat{\text{CFR}} = \frac{D_{\text{obs}} / (1 - \hat p_{\text{blank,out}})}{\sum_i F_{\text{OD}}(T_{\text{end}} - t_i + 0.5)}$$
 
-### Trap Solved: Under-Coverage from Ignoring Delay & Blanking Variance
-A naive binomial Wald CI around $\widehat{\text{CFR}}$ ignores uncertainty in both $\hat{\theta}_{\text{OD}}$ (from the truncated delay MLE) and $\hat{p}_{\text{blank,out}}$.
-**Fix**: Run a **1,000-draw joint parametric bootstrap**:
-1. Draw $\theta^{(b)} \sim \mathcal{N}(\hat{\theta}, \widehat{\Sigma}_{\text{MLE}})$ via `MASS::mvrnorm` and recompute effective denominator $N_{\text{eff}}^{(b)} = \sum_i F_{\text{OD}}(T_{\text{end}} - t_i + 0.5; \theta^{(b)})$.
-2. Draw $p_{\text{blank}}^{(b)} \sim \text{Binomial}(n_{\text{dt}}, \hat{p}_{\text{blank,out}}) / n_{\text{dt}}$.
-3. Draw $D^{(b)} \sim \text{Binomial}\big(\text{round}(N_{\text{eff}}^{(b)}), \min(\widehat{\text{CFR}}(1 - p_{\text{blank}}^{(b)}), 0.99)\big)$ and compute $\text{CFR}^{(b)} = \frac{D^{(b)} / (1 - p_{\text{blank}}^{(b)})}{N_{\text{eff}}^{(b)}}$.
-4. Take the 2.5th and 97.5th percentiles of $\{\text{CFR}^{(b)}\}$.
+Apply the identical delay + blanking formula separately to admitted (`!is_na(hospital)`) and non-admitted (`is_na(hospital)`) confirmed cases for **HFR** and **Non-Hospitalized CFR** (cross-checking HFR with Weibull `Admission -> Death`, and CFR with Weibull, Lognormal, and complete cohorts $\ge 20\text{ d}$ and $\ge 16\text{ d}$).
+
+### 1,000-Draw Joint Parametric Bootstrap
+- **Primary CFR (`B = 1000`)**:
+  1. Draw $\theta_{\text{OD}}^{(b)} \sim \mathcal{N}(\hat\theta_{\text{OD}}, \widehat\Sigma_{\text{OD}})$ and compute $N_{\text{eff}}^{(b)} = \sum_i F_{\text{OD}}(T_{\text{end}} - t_i + 0.5; \theta_{\text{OD}}^{(b)})$.
+  2. Draw blanking rate from Jeffreys Beta: $p_{\text{blank}}^{(b)} \sim \operatorname{Beta}(n_{\text{blank,out}} + 0.5,\; \max(1, n_{\text{with\_dt\_out}} - n_{\text{blank,out}}) + 0.5)$.
+  3. Draw $D^{(b)} \sim \operatorname{Poisson}(D_{\text{obs}})$ and set $\text{CFR}^{(b)} = \frac{D^{(b)} / (1 - p_{\text{blank}}^{(b)})}{N_{\text{eff}}^{(b)}}$.
+- **Primary CHR (`B = 1000`)**: Jeffreys Beta draws $\operatorname{Beta}(H_{\text{obs}} + 0.5,\; \max(1, N_{\text{eff,OA}} - H_{\text{obs}}) + 0.5)$.
+- Take 2.5th and 97.5th percentiles for 95% CIs.
 
 ---
 
-## 4. Non-Parametric Cross-Validation: IPW Aalen-Johansen Competing Risks
+## 4. Non-Parametric Cross-Validation: IPW Aalen–Johansen Competing Risks
 
-### Trap Solved: Including Blank-Outcome Resolved Cases as Censored
-In `survival::survfit(Surv(time, status) ~ 1)` with competing risks (`0 = censored`, `1 = died`, `2 = recovered`), resolved cases whose `outcome` was randomly blanked (`!is.na(date_outcome) & is.na(outcome)`) are **not** censored—their outcome happened, it was just erased. Treating them as censored at $T_{\text{end}}$ artificially inflates the risk set and biases CFR downward.
-**Fix**:
-1. **Exclude** blank-outcome resolved cases from the competing-risks dataset.
-2. Assign inverse probability weights:
-   - Known resolved cases (`died` or `recovered`): $w_i = \frac{1}{1 - \hat{p}_{\text{blank,out}}}$
-   - Truly pending cases (`is.na(date_outcome) & is.na(outcome)`), right-censored at $T_{\text{end}} - t_i + 0.5$: $w_i = 1.0$.
-3. Extract `pstate[, "died"]` at the tail (e.g., max follow-up day) with Greenwood/robust 95% CIs. This should closely match the parametric delay+blanking-adjusted CFR (within $\le 1$ percentage point).
-
----
-
-## 5. IFR / IHR Propagation & Sensitivity Grid
-
-Given ascertainment $\rho = P(\text{confirmed case} \mid \text{infected})$ (from a companion SEIRV posterior or serosurvey-anchored prior):
-$$\text{IFR} = \frac{\rho \cdot \text{CFR}}{c_{\text{fatal}}}, \qquad \text{IHR} = \rho \cdot \text{CHR}$$
-where $c_{\text{fatal}} \in (0, 1]$ is the probability that an outbreak death is ascertained as a confirmed case (default $c_{\text{fatal}} = 1.0$, with sensitivity at $0.9$ and $0.8$).
-
-### Trap Solved: Confusing Bound Direction on $\rho$
-In `serosurvey` linked to `contacts`, contacts are actively traced—so the ascertainment rate among seropositive contacts $\rho_{\text{sero}} = \frac{P(\text{was\_case})}{p_{\text{RG}}}$ (where $p_{\text{RG}} = \frac{p_{\text{pos}} + Sp - 1}{Se + Sp - 1}$) is an **upper bound** on community-wide ascertainment $\rho$. Consequently, $\rho_{\text{sero}} \times \text{CFR}$ is an **upper bound** on IFR (assuming $c_{\text{fatal}} = 1$), while lower community ascertainment yields lower IFR. Always publish the full 2D grid across $\rho \in [0.15, \rho_{\text{sero}}]$ and $c_{\text{fatal}} \in \{1.0, 0.9, 0.8\}$.
+Code confirmed cases with onset dates as `0 = truly pending (censored)`, `1 = recovered`, `2 = died`, `-1 = resolved with blank outcome (date_outcome present, outcome missing)`.
+1. **Exclude** both `status == -1` AND resolved cases missing `date_outcome` (`status >= 0 && (status == 0 || !is_na(date_outcome))`).
+2. Set follow-up time `t_ev = max(0.5, T_end - date_onset)` if censored, else `max(0.5, date_outcome - date_onset)`.
+3. Assign double-blanking inverse probability weights:
+   - Known resolved (`status in {1, 2}`): $w_i = \frac{1}{(1 - \hat p_{\text{blank,out}})(1 - \hat p_{\text{blank,dt}})}$.
+   - Truly pending (`status == 0`): $w_i = 1.0$.
+4. Compute weighted Aalen–Johansen cumulative incidence functions for death and recovery with robust/Greenwood 95% CIs. Tail death CIF must agree with primary parametric CFR within `<= 1.0 pp`.
 
 ---
 
-## 6. Continuous Age-Severity Curves & Multivariable Risk Factors
+## 5. IFR / IHR Propagation, Serosurvey Bound & 2D Sensitivity Grid
 
-- **Continuous U-shaped age curves**: Fit `mgcv::gam()` with thin-plate splines `s(age, k = 10)` and `method = "REML"`:
-  - For CHR: `hospitalized ~ s(age, k = 10)` with `offset = log(pmax(f_oa, 0.01))` or subsetting to complete onset-to-admission follow-up / weighting.
-  - For CFR: `died ~ s(age, k = 10)` using `weights = ifelse(died == 1, 1 / (1 - p_blank_out), 1)` and `offset = log(pmax(f_od, 0.01))` so right-truncation and blanking are respected across age.
-- **Multivariable risk factors**: Fit logistic regressions for CHR and CFR (and Poisson/log-binomial or logistic for HFR across hospital tiers) adjusting for `age_group + sex + health_zone + onset_period`.
-- **Clean Domain Boundary (No Embedded VE):** Causal vaccine effectiveness (including Hospitalized TND VE) is strictly delegated to `intervention-effectiveness`. Do NOT embed TND VE or crude VE inside `severity-estimation`.
-- **No Invented Serosurvey Assay Se/Sp:** Apply Rogan-Gladen contact-prevalence adjustment ONLY when `--sero-se` and `--sero-sp` are explicitly supplied via CLI.
-- **Machine-Readable Handoff:** Export `outputs/severity_handoff.json` (overall & age-stratified CHR/CFR + Gamma delay parameters) for `forecasting --severity-file`.
+- **Serosurvey ascertainment ceiling**: Link `serosurvey` to `contacts` on `(contact_name == to, named_by == from)`. Apply Rogan–Gladen $p_{\text{RG}} = (p_{\text{pos}} + \text{Sp} - 1) / (\text{Se} + \text{Sp} - 1)$ and $\rho_{\text{sero,contacts}} = \text{mean}(\text{was\_case}) / p_{\text{RG}}$ **only** when explicit `sero_se` and `sero_sp` in $(0, 1]$ with $\text{Se} + \text{Sp} > 1$ are supplied (zero invented defaults). Because contacts are actively traced, $\rho_{\text{sero,contacts}}$ is an **upper bound** on community-wide ascertainment $\rho$.
+- **Ascertainment prior**: Use upstream `forecasting` `parameter_estimates.csv` (`ascertainment (rho)` row) if provided; otherwise default logit-normal prior centered at `rho_med = 0.35`, `[0.20, 0.50]` (`Serosurvey-anchored prior`).
+- **2,000-draw MC propagation**: Draw $\rho^{(b)} = \operatorname{logit}^{-1}\!\big(\mathcal{N}(\operatorname{logit}(\rho_{\text{med}}),\; [(\operatorname{logit}(\rho_{\text{hi}}) - \operatorname{logit}(\rho_{\text{lo}}))/(2\cdot 1.96)]^2)\big)$, multiply by resampled $\text{CFR}^{(b)}$ and $\text{CHR}^{(b)}$ for IFR and IHR 95% CrIs.
+- **2D sensitivity grid (10 rows)**: Cross 5 ascertainment levels `{0.20, 0.25, 0.30, rho_med, rho_sero_contacts_or_0.50}` × 2 death-capture rates `{1.0, city_inv_rate}`, scaling by $\rho / c_{\text{fatal}}$.
 
 ---
 
-## 7. Trap Solved: `data.table` Grouping & Row Recycling in Death Reconciliation
+## 6. Continuous Age-Severity Splines, Risk Factors & Death Reconciliation
 
-When summarizing confirmed deaths by hospitalization status in `data.table`:
-```r
-# WRONG: !is.na(hospital) has length .N inside j, causing row recycling!
-conf[outcome == "died", .(group = ifelse(!is.na(hospital), "Hospitalized", "Not hospitalized"), deaths = .N), by = .(h = !is.na(hospital))]
-
-# RIGHT: use scalar .BY$h so exactly 2 rows are emitted
-conf[outcome == "died", .(group = ifelse(.BY$h, "Hospitalized", "Not hospitalized"), deaths = .N), by = .(h = !is.na(hospital))]
-```
-Always assert that the `Confirmed deaths by hospitalization status` section has **exact row count = 2** and sums to total confirmed deaths.
+- **Continuous U-shaped age curves** (penalized thin-plate / B-spline GAM, `k = 8`, REML):
+  - **CHR**: `hospitalized ~ s(age, k = 8)` (binomial logit) on confirmed cases with `date_onset <= T_end - 4` (complete onset-to-admission follow-up).
+  - **CFR**: `died ~ s(age, k = 8) + offset(log(max(1e-4, f_od * (1 - p_blank_out))))` (Poisson log) on all confirmed cases with onset date.
+  - Benchmark both against linear-age GLMs (`hosp ~ age` binomial; `died ~ age + offset(...)` Poisson) and record `delta_aic_chr` (`< -10`) and `delta_aic_cfr` (`< -2`).
+- **Multivariable risk factors**: Adjust for `age_group` (ref `"15-64"`), `sex` (ref `"f"`), `health_zone` (ref first zone), and continuous `week_num = (date_onset - min(date_onset)) / 7` — binomial GLM (OR) for CHR, Poisson GLM with `offset(log(max(1e-4, f_od)))` (RR) for CFR. When a referral hospital is detected, run Poisson GLM on hospitalized cases comparing `"Other local hospital"` (ref), `"<ref_ward> (local)"`, and `"<ref_ward> (referred)"`.
+- **Clean domain boundary**: Never embed TND VE or crude VE inside `severity-estimation` — delegate all causal VE to `intervention-effectiveness`.
+- **Death reconciliation invariant**: Separate `"All deduplicated deaths by case_type"`, `"Confirmed deaths by hospitalization status"` (exact 2 rows when `has_hospital`, summing to `deaths_confirmed`), and `"Confirmed deaths by health zone"` so `"Not a case"` background deaths are never mixed into outbreak CFR.
 
 ---
 
-## 8. Calibrated-vs-Naive Severity Benchmarks (`severity_benchmarks.csv`)
+## 7. Cross-Language Implementation & Package Ecosystem Map
 
-Every severity run exports `outputs/severity_benchmarks.csv` quantifying exact bias reduction against naive baselines:
-1. **CFR vs Naive All-Confirmed & Naive Resolved-Only** (right-truncation + blanking + recovery-vs-death speed bias).
-2. **CHR vs Naive `date_admission` CHR** (blanked admission dates + right-truncation).
-3. **HFR vs Naive All-Admitted HFR** (pending hospital outcomes + blanking).
-4. **RT-Adjusted Onset→Death vs Naive Sample Mean** (right-truncation compression bias).
-5. **Staged 7-Key Dedup vs Naive Exact `unique()` Dedup** (partial-blanking duplicates).
-6. **U-Shaped Age GAM vs Naive Linear-Age GLM** (`delta_AIC` for both CHR and CFR).
+| Language | `from_scratch` (minimal deps) | `existing_packages` / `hybrid` |
+|---|---|---|
+| **Python** | `numpy` + `scipy` (interval-censored MLE, bootstrap, weighted Aalen–Johansen, penalized B-spline IRLS) | `scipy.optimize`, `statsmodels` (GLM/GLMGam), `pygam`, `lifelines` (Aalen–Johansen) |
+| **R** | Base R (`optim`, `glm`, custom AJ competing-risks accumulator) | `mgcv::gam`, `survival::survfit`, `numDeriv`, `data.table` |
+| **Julia** | `Distributions.jl` + `Optim.jl` + `LinearAlgebra` | `Survival.jl`, `GLM.jl`, `Optim.jl`, `ForwardDiff.jl` |

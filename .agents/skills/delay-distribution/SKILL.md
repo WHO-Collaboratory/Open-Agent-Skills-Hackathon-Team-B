@@ -9,6 +9,22 @@ This skill guides tool- and method-neutral delay estimation grounded in Charniga
 Every stage writes auditable outputs to `delay-analysis-log.md` in the user's project directory.
 Follow the five stages in strict order and read only the current stage file plus the reference files its triggers request.
 
+## Session Setup & Workflow Selection (First-Invocation Intake)
+
+Before writing any delay-estimation code:
+1. **Check for an active session profile**: Check conversation context and `outputs/00_modeling_session.json`. If active (`"persist_for_session": true`), display a 1-line summary (language, compute, time budget, implementation style), allow per-skill overrides, and skip re-asking. Pre-fill any answers already stated in the prompt.
+2. **If unset, ask these 5 questions in one concise exchange** (never force a language, package, or algorithm; never install packages without consent):
+   - **Language**: Which programming language should scripts be written in? (e.g., Python, R, Julia, Stan/CmdStan, or other.)
+   - **Compute available**: `laptop` (<=4 cores / <=16 GB RAM), `workstation` (8–32 cores), `hpc` (cluster), or `gpu`?
+   - **Time budget**: `rapid` (<15 min), `standard` (15–60 min), or `deep` (>1 hr / publication-grade)?
+   - **Implementation style**: `from_scratch` (minimal/standard libraries), `existing_packages` (established packages in your language), or `hybrid`?
+   - **Session persistence**: Save these choices to `outputs/00_modeling_session.json` for this session/project so other modelling skills inherit them automatically?
+3. **Recommend a delay workflow & confirm**:
+   - `rapid` / `laptop` / `from_scratch`: unique-tuple aggregated double-interval-censored + right-truncated/right-censored MLE (Gamma, LogNormal, Weibull; Normal for signed SI) with Hessian MVN draws.
+   - `standard` + `existing_packages`/`hybrid`: R (`primarycensored`, `epidist`), Python (`scipy.optimize`, `pymc`/`numpyro`), Julia (`CensoredDistributions.jl` + `DistributionsInference.jl` via `epiaware-packages`).
+   - `deep` + `workstation`/`hpc`/`gpu`: full Bayesian HMC/NUTS with hierarchical partial pooling across strata and posterior predictive checks.
+4. **Persist & implement**: Write `outputs/00_modeling_session.json` (`schema_version`, `language`, `compute`, `cpu_cores`, `time_budget`, `implementation_style`, `preferred_packages`, `persist_for_session`, `confirmed_on`, `overrides`) if opted in, then generate relative-path, seeded scripts in the user's chosen language.
+
 ## Sequential Stages
 
 1. Start here to define the estimand, audit linelist data, and classify biases: [references/01-scope-and-audit.md](references/01-scope-and-audit.md).

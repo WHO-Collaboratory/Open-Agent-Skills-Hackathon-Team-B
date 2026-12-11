@@ -6,7 +6,7 @@
 - **Preventing the Reporting-Delay Decline Fallacy:** Raw confirmed onset counts over the last 7 days total **{{RAW_7D}}**, creating a false appearance of epidemic decline due to onset-to-reporting delays (median **{{MEDIAN_DELAY}}d**, 95th percentile **{{P95_DELAY}}d**), pending laboratory tests, and date blanking (`f_blank = {{F_BLANK}}`).
 - **Real-Time Nowcast:** The primary **Penalized NB-GAM** estimates **{{NB_GAM_7D}}** confirmed cases over the last 7 days (cross-checked by the independent **Empirical Mack Chain-Ladder**: **{{CL_7D}}**, difference **{{CROSS_DIFF_PCT}}%**; un-truncated alerts Spearman correlation **{{ALERTS_SPEARMAN}}**).
 - **Retrospective Skill (Zero-Leakage):** As of {{RETRO_CUTOFF}}, NB-GAM achieved **WIS = {{RETRO_WIS}}** vs **Naive Raw Onset WIS = {{RAW_WIS}}** (`relWIS = {{REL_WIS}}`, **95% PI coverage = {{RETRO_COV95}}%**).
-- **Downstream Handoff:** **{{N_DRAWS}}** correlated joint posterior draws exported to `outputs/nowcast_draws.csv` for **`rt-estimation`** (`--nowcast-draws`) and **`forecasting`** (`--nowcast-file`).
+- **Downstream Handoff:** **{{N_DRAWS}}** correlated joint posterior draws exported to `outputs/nowcast_draws.csv` for **`rt-estimation`** and `outputs/daily_nowcast.csv` for **`forecasting`**.
 
 ## Key Figures
 - ![Nowcasted Epi Curve & Daily Completeness](figures/fig1_nowcast_epi_curve_and_completeness.png)

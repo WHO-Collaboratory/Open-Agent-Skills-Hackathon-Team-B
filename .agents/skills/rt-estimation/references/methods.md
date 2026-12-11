@@ -60,11 +60,12 @@ Imported cases: count them in Λ (they infect) but not in the numerator.
 - **Overdispersion.** Daily counts vary more than Poisson (clustering,
   reporting batches, weekday effects). Estimate φ_t = mean Pearson residual²
   of I_k around R̂_k Λ_k over the last 3 windows (floor 1) and use the
-  quasi-likelihood posterior Gamma(a + ΣI/φ, rate 1/b + ΣΛ/φ). In validation
-  this raised 95% coverage from 0.56 to 0.86 (bundled default; turn off with
-  `--overdispersion none` only to show its effect).
-- Packages: R `EpiEstim::estimate_R` (method "uncertain_si" or "si_from_sample"),
-  bundled `rt_cori()`. Python `epyestim`, or a few lines of numpy/scipy.
+  quasi-likelihood posterior Gamma(a + ΣI/φ, rate 1/b + ΣΛ/φ). In simulation
+  recovery this raised 95% coverage from 0.56 to 0.86 (enable by default;
+  disable only for sensitivity comparison).
+- Packages / implementations: R `EpiEstim::estimate_R` (method "uncertain_si"
+  or "si_from_sample"); Python `epyestim` or numpy/scipy; Julia `epiaware-packages`;
+  or from-scratch per `references/porting.md` (`rt_cori`).
 - Window: 7 days is usual; Rt by onset date refers to infections about one
   mean incubation period earlier.
 
@@ -99,9 +100,10 @@ fitted onsets is < 1), then apply Cori to x with the GI.
   only guessed.
 - Uncertainty: incubation parameter draws, nowcast draws, Cori posterior
   with overdispersion. In validation 95% coverage was 0.93.
-- Packages: R `EpiNow2` (does this properly inside a model), `incidental`;
-  bundled `deconvolve_rl()`. Gostic et al. 2020 warn against simply shifting
-  onsets back by the mean incubation period.
+- Packages / implementations: R `EpiNow2` (does this properly inside a model),
+  `incidental`; or from-scratch Richardson-Lucy per `references/porting.md`
+  (`deconvolve_rl`). Gostic et al. 2020 warn against simply shifting onsets
+  back by the mean incubation period.
 
 ## 3. Wallinga and Teunis 2004 (case reproduction number)
 
@@ -121,10 +123,10 @@ when c_t < 0.8 (or < 0.9 for decisions).
 - Uncertainty: multinomial allocation per draw, offspring noise
   Gamma(mean R, variance φR/n), plus GI and nowcast draws. Its estimate for
   day t depends on cases up to t + max GI: it is reliable only when those
-  later cases are mostly reported (bundled flag uses
-  Σ_s w_s · completeness(t + s)). In validation 95% coverage was 0.89.
-- Packages: R `EpiEstim::wallinga_teunis`, `R0::est.R0.TD`; bundled
-  `rt_wallinga_teunis()`.
+  later cases are mostly reported (reliability flag uses
+  Σ_s w_s · completeness(t + s) >= 0.80). In validation 95% coverage was 0.89.
+- Packages / implementations: R `EpiEstim::wallinga_teunis`, `R0::est.R0.TD`;
+  or from-scratch per `references/porting.md` (`rt_wallinga_teunis`).
 
 ## 4. Exponential growth rate (Wallinga and Lipsitch 2007)
 
@@ -146,11 +148,11 @@ Doubling time = ln 2 / r.
   formula depends on the whole GI, not just the mean).
 - Do not use: near a peak or after an intervention within the window (check
   log-linearity: curvature, residual pattern, dispersion); with very sparse
-  counts; when ascertainment changes in the window. The bundled script
-  flags windows with a significant quadratic term (p < 0.05) and windows
-  where the Cori Rt varies by more than 15%; even so, coverage in validation
-  was only about 0.77, so use it as a cross-check, not as the primary method.
-- **By report date** (bundled `growth_report`): fit the growth rate to cases
+  counts; when ascertainment changes in the window. Flag windows with a
+  significant quadratic term (p < 0.05) and windows where the Cori Rt varies by
+  more than 15%; even so, coverage in validation was only about 0.77, so use
+  it as a cross-check, not as the primary method.
+- **By report date** (`growth_report`): fit the growth rate to cases
   by report date with day-of-week effects. With a constant reporting delay,
   r is the same as for onsets, so this cross-check needs no nowcast. Dates
   are shifted back by the mean reporting delay. A gap between it and the
@@ -158,8 +160,8 @@ Doubling time = ln 2 / r.
   reporting.
 - Uncertainty: sampling distribution of r (with overdispersion), times GI
   parameter draws, times nowcast draws.
-- Packages: R `R0::est.R0.EG`, `incidence2` + `i2extras::fit_curve`,
-  bundled `rt_growth()`. Python `statsmodels` GLM.
+- Packages / implementations: R `R0::est.R0.EG`, `incidence2` + `i2extras::fit_curve`;
+  Python `statsmodels` GLM; or from-scratch per `references/porting.md` (`rt_growth`).
 
 ## 5. Branching process / offspring distribution
 
@@ -221,19 +223,19 @@ case in group j (contact matrix × susceptibility × infectiousness × duration)
 - Needs: contact or mobility matrix, group sizes, relative susceptibility.
 - Packages: R `socialmixr`, base `eigen()`.
 
-## Validation of the bundled scripts
+## Reference Simulation-Recovery Benchmarks
 
-`scripts/validate.R` simulates overdispersed outbreaks, tracks who infected
-whom, truncates the data at an extract date, and runs the skill as an agent
-would (serial interval from forward contact tracing, `--gi-from-si` when
-intervals are negative, nowcast). Six scenarios, 3 replicates each, 95%
-coverage of the estimates flagged reliable, against the realised Rt of the
-simulated epidemic:
+Simulating overdispersed outbreaks with known who-infected-whom trees,
+truncating data at an extract date, and running the specification in
+`references/porting.md` (serial interval from forward contact tracing,
+SI-to-GI conversion when intervals are negative, nowcasting) across six
+scenarios (3 replicates each) yields the following 95% coverage benchmarks
+for estimates flagged reliable against the realised Rt:
 
 | Scenario | Renewal (onset) | Renewal (infection) | Wallinga-Teunis | Growth rate | Expected warning fired |
 |---|---|---|---|---|---|
 | Baseline (R 1.8 → 0.8 → 1.25) | 0.93 | 0.96 | 0.94 | 0.92–0.95 | — |
-| Baseline, Python version | 0.92 | — | 0.92 | 0.90 | — |
+| Baseline (cross-language check) | 0.92 | — | 0.92 | 0.90 | — |
 | Reporting delay rises 4 → 9 days | 0.88 | 0.90 | 0.92 | 0.86–1.00 | yes, 3/3 |
 | Detection halves mid-outbreak | 0.79 | 0.86 | 0.76 | 0.78–0.85 | yes, 3/3 |
 | Many imported cases (R 0.9) | 0.92 | 0.96 | 1.00 | switched off | — |
@@ -247,8 +249,9 @@ Against the Rt used to generate the epidemic (which also contains daily
 chance variation no method can see), renewal coverage is 0.5–0.9 and bias
 −0.04 to +0.09. Without the overdispersion adjustment, baseline coverage fell
 to 0.48–0.65. Delay means were recovered (true mean inside the interval in
-33 of 36 fits). `scripts/tests/run_tests.R` holds 30 edge-case tests; all
-pass. Rerun both after changing any script.
+33 of 36 fits). Implement the edge-case invariants and simulation-recovery
+checks in `references/porting.md` whenever building or modifying an
+implementation.
 
 ## Further reading
 - Cori A, et al. Am J Epidemiol 2013;178:1505–12.

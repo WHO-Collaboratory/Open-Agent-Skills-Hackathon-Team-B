@@ -9,11 +9,11 @@ they are wrong".
 
 | Method | Question | Cost | Notes |
 |---|---|---|---|
-| One-way / tornado | How much does the output move when one input goes from its 2.5% to 97.5% quantile? | 2k + 1 runs | Ignores interactions; easy to read. `sensitivity.R` adds the rows by default |
+| One-way / tornado | How much does the output move when one input goes from its 2.5% to 97.5% quantile? | 2k + 1 runs | Ignores interactions; easy to read. Append one-way rows to `design.csv` by default (`references/algorithms-and-schemas.md` §2) |
 | Threshold | How far must an input move for the conclusion to change (e.g. R crosses 1)? | root finding | Best for decisions: compare the threshold with the plausible range |
 | Scenario | What happens under each of a few coherent sets of assumptions? | few runs | For assumptions with no probability (future behaviour, policy) |
 | Multi-way / grid | Joint effect of 2-3 inputs | grid | Heat map; shows interactions |
-| LHS + PRCC | Which inputs drive the output, over their whole joint range? | N ≈ 500-2000 | Monotone relationships; `sensitivity.R` |
+| LHS + PRCC | Which inputs drive the output, over their whole joint range? | N ≈ 500-2000 | Monotone relationships (`references/algorithms-and-schemas.md` §2) |
 | Variance shares (first-order Sobol) | What fraction of output variance does each input explain? | same sample (binned, approximate) or Saltelli N(k+2) | Interactions = 1 − Σ first-order shares |
 | Morris screening | Which of many inputs can be fixed? | r(k+1) runs | For models with > 20 inputs |
 
@@ -36,7 +36,7 @@ running alternatives:
    constant vs time-varying ascertainment; Cori vs Wallinga-Teunis).
 2. Run each alternative on the same data, producing draws of the same
    outputs on the same dates.
-3. Compare (`combine_models.R`): medians, interval overlap, conclusion
+3. Compare (`references/algorithms-and-schemas.md` §3): medians, interval overlap, conclusion
    relative to a threshold.
 4. Report:
    - all agree → main model, plus one sentence that alternatives X, Y give
@@ -60,14 +60,14 @@ the components.
 
 Random-error intervals assume no systematic error. For observational
 associations add:
-- **Unmeasured confounding**: E-value (`bias_analysis.R evalue`): the
+- **Unmeasured confounding**: E-value (`references/algorithms-and-schemas.md` §4.1): the
   minimum strength of association, on the risk-ratio scale, that an
   unmeasured confounder would need with both exposure and outcome to
   explain the estimate away. Compare it with the strongest measured
   confounders. Negative control outcomes (an outcome the exposure cannot
   affect) detect residual confounding empirically.
-- **Misclassification** of exposure or outcome (`bias_analysis.R
-  misclass`): draw sensitivity and specificity from distributions informed
+- **Misclassification** of exposure or outcome (`references/algorithms-and-schemas.md`
+  §4.2): draw sensitivity and specificity from distributions informed
   by validation data, correct the 2x2 table, add random error, and report
   the bias-adjusted interval next to the conventional one. Differential
   misclassification (different accuracy in cases and non-cases) can bias

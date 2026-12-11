@@ -2,22 +2,22 @@
 
 ## Sources and how to handle them
 
-| Source | Handled by | In the bundled scripts |
+| Source | Handled by | Required handling |
 |---|---|---|
-| Poisson noise in cases | posterior (Cori), sampling distribution (growth), multinomial allocation (Wallinga-Teunis) | yes |
-| Overdispersion (clustering, reporting batches, weekdays) | quasi-likelihood φ in Cori and Wallinga-Teunis, quasi-Poisson in growth | yes (default; `--overdispersion none` turns it off) |
-| GI or SI parameters | draw parameters from their fitted distribution (MVN on the fitting scale) or from literature mean and SD with standard errors | yes |
-| Choice of GI distribution | rerun with the second-best family or a literature GI; report if Rt changes | manual: rerun with `--gi` |
-| Reporting delay parameters | parameter draws | yes |
-| Nowcast of unreported cases | negative binomial draws | yes |
-| Case status (suspected, positivity) | each row counted with probability = weight | yes (`--weight-col`) |
-| Missing onset dates | imputed per draw | yes |
-| Imported cases | counted in infectiousness, not as offspring | yes (`--imported-col`) |
-| Changes in ascertainment, testing, case definition | not in the intervals: run `check_ascertainment.R` and report its flags | checked, not propagated |
-| Reporting delay changing over time | stability warning; rerun with recent delay; growth by report date as a nowcast-free check | checked |
-| Incubation parameters (Rt by infection date) | parameter draws | yes |
-| Method choice | run more than one method | yes |
-| Structural model assumptions (homogeneous mixing, constant R in window) | sensitivity analysis (window length, strata) | manual: `--window` |
+| Poisson noise in cases | posterior (Cori), sampling distribution (growth), multinomial allocation (Wallinga-Teunis) | Propagate |
+| Overdispersion (clustering, reporting batches, weekdays) | quasi-likelihood φ in Cori and Wallinga-Teunis, quasi-Poisson in growth, NB2 in GP-Renewal | Propagate (default; disable only for sensitivity) |
+| GI or SI parameters | draw parameters from their fitted distribution (MVN on the fitting scale) or from literature mean and SD with standard errors | Propagate |
+| Choice of GI distribution | rerun with the second-best family or a literature GI; report if Rt changes | Sensitivity |
+| Reporting delay parameters | parameter draws | Propagate |
+| Nowcast of unreported cases | correlated upstream `nowcast_draws.csv` (preferred) or standalone negative binomial draws | Propagate |
+| Case status (suspected, positivity) | each row counted with probability = weight | Propagate |
+| Missing onset dates | imputed per draw | Propagate |
+| Imported cases | counted in infectiousness, not as offspring | Propagate |
+| Changes in ascertainment, testing, case definition | not in the intervals: run the ascertainment stability audit (`references/porting.md`) and report its flags | Bias-Analysis (checked, not propagated) |
+| Reporting delay changing over time | stability warning; rerun with recent 14-day delay; growth by report date as a nowcast-free check | Sensitivity |
+| Incubation parameters (Rt by infection date) | parameter draws | Propagate |
+| Method choice | run at least two independent methods | Sensitivity |
+| Structural model assumptions (homogeneous mixing, constant R in window) | sensitivity analysis (window length, strata) | Sensitivity |
 
 ## Propagation recipe (language neutral)
 
@@ -35,7 +35,7 @@ report quantiles 2.5, 25, 50, 75, 97.5 % of R[,t] and P(R[,t] > 1)
 Draw once per method per k (not the posterior mean) so the intervals combine
 data and parameter uncertainty.
 
-## Ascertainment checks (`check_ascertainment.R`)
+## Ascertainment checks (see `references/porting.md` Section 4)
 
 Flags, per week of onset (or test) and over the last 4 complete weeks:
 - number tested changes by more than ×1.5 week on week, or in the last week
@@ -55,9 +55,10 @@ times to tell them apart.
 
 ## Checking the method itself
 
-`scripts/validate.R` simulates outbreaks with known Rt and reports the 95%
-coverage and bias of each method (results in `methods.md`). Run it after
-changing any script; coverage of the renewal methods should stay ≥ 0.85.
+Implement the 6-scenario simulation-recovery suite and edge-case invariants in
+`references/porting.md` (reference benchmarks in `references/methods.md`) when
+verifying a custom implementation; reliable renewal 95% coverage should stay
+≥ 0.85.
 
 ## What to report
 

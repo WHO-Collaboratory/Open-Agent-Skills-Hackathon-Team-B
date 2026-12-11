@@ -13,8 +13,8 @@ proportions by group)
 - Survey weights: design-based intervals; effective sample size.
 - Denominators: population estimates, who was tested; changes over time.
 - Classification: case definition, test sensitivity/specificity
-  (Rogan-Gladen correction for prevalence; `bias_analysis.R misclass` for
-  2x2 comparisons).
+  (Rogan-Gladen correction for prevalence; probabilistic 2x2 misclassification
+  bias analysis in `references/algorithms-and-schemas.md` §4.2).
 - Missing data and duplicates: how many, how handled, effect of
   alternatives.
 - Reporting delay: recent counts incomplete (nowcast or exclude).
@@ -94,8 +94,8 @@ difference-in-differences, model-based counterfactuals)
 
 ## Decision and economic models
 (cost-effectiveness, budget impact, vaccine allocation, stockpiles)
-- Probabilistic sensitivity analysis (PSA) over all parameters with
-  `sensitivity.R`; cost-effectiveness acceptability curves.
+- Probabilistic sensitivity analysis (PSA) over all parameters per
+  `references/algorithms-and-schemas.md` §2; cost-effectiveness acceptability curves.
 - Structural: model type, time horizon, discount rates, perspective.
 - Value of information: which parameter is worth more research.
 - Thresholds: willingness to pay; report the parameter values that change
