@@ -1,2 +1,0 @@
-n_regions,has_age,has_sex,has_health_zone,has_hospital,has_date_admission,has_vacc,has_alerts,has_contacts,has_serosurvey,has_facilities,has_case_type,model_tier_selected,parsimony_rationale
-30,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,Full Clinical Severity Suite,"Adaptive severity suite based on available columns (age=TRUE, hosp=TRUE, vacc=TRUE, regions=30)."
