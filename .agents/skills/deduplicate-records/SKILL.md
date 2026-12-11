@@ -137,7 +137,11 @@ continuing: `F` and `female` in the same column will hide duplicates.
    removed, if no comparison columns could be agreed, or if the result
    differs from an expected record count by more than 1%.
 
-10. **Write the outputs and report**, then state plainly what was removed
+10. **Log decisions and caveats to the handover document and wiki.**
+    - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording deduplication **decisions** (confirmed identifier/name/comparison column roles, fuzzy-match tolerance, table classifications, and any stop/override resolutions from step 9) and **caveats** (rows removed per tier, cells filled, count of ambiguous/conflicting rows left in `{table}_duplicates_review.csv` for human review, and any discrepancy vs expected record counts).
+    - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `deduplicate-records` counts, key **Decisions**, **Caveats**, and link to `outputs/06_deduplication/deduplication_report.md` (refer to rows by `row_id` counts only — never print names or identifiers). If absent, skip and say so.
+
+11. **Write the outputs and report**, then state plainly what was removed
     and what was left for review.
 
 ## Outputs

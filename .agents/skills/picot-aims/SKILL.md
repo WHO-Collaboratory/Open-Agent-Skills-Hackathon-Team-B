@@ -73,7 +73,10 @@ unless the briefing contradicts itself.
      a real reason, or editing the script. After three failed runs, stop and
      report the broken rules.
    - Exit 2: `aims.json` is malformed; fix the format and run again.
-7. **Report.** Give the user the aims in a short list (id, type, one line
+7. **Log decisions and caveats to the handover document and wiki.**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (creating the folder if needed) and ensure `outputs/00_pipeline/pipeline_summary.md` (the handover report) carries forward this step's **decisions** (confirmed aims, scope boundaries, out-of-scope reasons, and `validation_target` figures) and **caveats** (briefing ambiguities, assumptions not checkable by Z3, and items requiring human sign-off).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `picot-aims` Z3 status, key **Decisions**, **Caveats**, and link to `outputs/01_aims/formalized_aim.md`. If `Documentation/Wiki-Guide.md` is absent, skip and say so.
+8. **Report.** Give the user the aims in a short list (id, type, one line
    each), the number of requirements, the Z3 result, and the files written.
    Do not write `formalized_aim.md` by hand: it is generated from the
    checked `aims.json` so the two cannot differ.

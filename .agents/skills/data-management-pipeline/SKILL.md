@@ -73,7 +73,7 @@ Every step writes to its own numbered folder (never overwriting raw data or an e
    - Enforce hard upstream prerequisites (`dq-dimensions` Z3 PASS before `dq-date-flags`; `dq-date-flags` Z3 PASS before `dq-date-clean`; `dq-date-clean` Z3 PASS before `dq-data-clean`).
    - Pass each step the exact inputs listed in the table above (using pipeline mode for `dq-data-clean`, staging copies into `outputs/07_pii_redacted/` for `pii-redaction`, passing `file_mappings/` + `aims.json` + GeoJSONs into `data-validation` and `export-data`).
    - Let the step skill's own questions and stops reach the user. Never answer ambiguity or policy questions on the user's behalf.
-   - When the step ends, verify that the outputs its skill promises exist, then append a structured entry to `outputs/00_pipeline/transformation_log.md`: step number & skill, status (`done`, `skipped`, or `stopped`), inputs & outputs, user decisions made, rows/cells affected, unresolved items, and links to the step's detailed report/logs.
+   - When the step ends, verify that the outputs its skill promises exist, then confirm that a structured, PII-free entry was appended to `outputs/00_pipeline/transformation_log.md` (and that the step's wiki log entry was added to `Documentation/Wiki-Guide.md` if present): step number & skill, status (`done`, `skipped`, or `stopped`), inputs & outputs, **Decisions** (user choices, policy settings, mappings, overrides), **Caveats** (residual limitations, unresolved items, assumptions, warnings), rows/cells affected, and links to the step's detailed report/logs.
 
 6. **Mandatory human confirmation gates** (in addition to any stop a step skill raises):
    - **After Step 2 (`data-mapping-configs`):** confirm all column mappings (`snake_case` names, PII flags, reference datasets) and verify zero `needs_review` columns remain before cleaning starts.
@@ -85,15 +85,16 @@ Every step writes to its own numbered folder (never overwriting raw data or an e
    - If a required skill folder is not installed, stop and ask the user whether to skip or halt; never improvise a missing skill.
    - If a step fails (e.g., Z3 check FAIL, `pii-redaction verify` FAIL, or `export-data` read-back mismatch), stop immediately, report what blocked it, and record the stop in `transformation_log.md`.
 
-8. **Finalise Step 9 (`transformation_log.md`) and close with the handover report (`pipeline_summary.md`).**
-   - Verify `outputs/00_pipeline/transformation_log.md` has one complete, PII-free entry for every step (0 through 8) plus a consolidated list of all user decisions and links to every step's audit log.
-   - Write `outputs/00_pipeline/pipeline_summary.md` (the closing handover report) and present a concise summary to the user:
-     - table of all steps with their status and Z3 / readiness-gate outcome;
-     - **data mappings from the upstream `data-mapping-configs` skill (Step 2):** list every confirmed mapping config in `file_mappings/<dataset>.json` (noting source → normalised lowercase `snake_case` target column renames, types, confirmed PII flags, and recorded ambiguity decisions) plus the consolidated reference dataset index (`file_mappings/_reference_datasets.json`, separating workspace reference files from recommended code lists/aliases);
-     - what changed (cell edits, duplicate merges, blanks recovered, PII columns pseudonymised), taken strictly from step manifests/reports;
-     - unresolved items left for human adjudication;
-     - paths to the exported files (`outputs/09_export/`), the data mappings (`file_mappings/`), the PII vault & key reminder (if Step 5 ran), and `outputs/00_pipeline/transformation_log.md`.
-   - If `Documentation/Wiki-Guide.md` or `Documentation/Project/Decision-Log.md` exists, remind the user (or update per each skill's `wiki-rules.md` if confirmed) to record major pipeline decisions without personal data.
+8. **Finalise Step 9 (`transformation_log.md`), write the handover report (`pipeline_summary.md`), and update `Documentation/Wiki-Guide.md`.**
+   - Verify `outputs/00_pipeline/transformation_log.md` has one complete, PII-free entry for every step (0 through 8) containing that step's **Decisions** and **Caveats**, plus links to every step's audit log.
+   - Write `outputs/00_pipeline/pipeline_summary.md` (the closing handover report) and present a concise summary to the user with explicit sections for:
+     - **Pipeline status:** table of all steps (0–9) with their status and Z3 / `readiness_gate` outcome;
+     - **Data mappings from the upstream `data-mapping-configs` skill (Step 2):** list every confirmed mapping config in `file_mappings/<dataset>.json` (noting source → normalised lowercase `snake_case` target column renames, types, confirmed PII flags, and recorded ambiguity decisions) plus the consolidated reference dataset index (`file_mappings/_reference_datasets.json`, separating workspace reference files from recommended code lists/aliases);
+     - **Key decisions:** consolidated list of every user decision, policy choice, mapping resolution, and override made across Steps 0–8 (drawn from `transformation_log.md` and per-step logs);
+     - **Caveats and unresolved items:** consolidated list of every residual limitation, data-quality caveat (random blanking, cleared/unverified heap-day dates, fragile name-based joins, occupancy uncertainty, quasi-identifier re-identification risk, CSV/Excel format caveats), and unresolved review item left for human adjudication;
+     - **What changed:** cell edits, duplicate merges, blanks recovered, and PII columns pseudonymised, taken strictly from step manifests/reports;
+     - **Handover artifacts:** paths to the exported files (`outputs/09_export/`), the data mappings (`file_mappings/`), the PII vault & key reminder (if Step 5 ran), and `outputs/00_pipeline/transformation_log.md`.
+   - **Update `Documentation/Wiki-Guide.md`:** if `Documentation/Wiki-Guide.md` exists, insert a concise, PII-free closing subsection (newest first) under `## Data management pipeline & handover log` summarising the run timestamp, step statuses, applied data mappings (`file_mappings/`), key **Decisions**, key **Caveats**, and relative links to `outputs/00_pipeline/pipeline_summary.md` and `outputs/00_pipeline/transformation_log.md` (never paste names, tokens, record IDs, or vault keys). Also remind the user to add major team-level decisions to `Documentation/Project/Decision-Log.md`.
 
 **Personal data.** Never print names, record identifiers, or raw PII values in the chat, `settings.json`, `transformation_log.md`, or `pipeline_summary.md`.
 
@@ -105,14 +106,14 @@ In `outputs/00_pipeline/`:
 
 - `settings.json`: confirmed pipeline settings.
 - `transformation_log.md`: Step 9 deliverable — chronological, PII-free transformation and decision record covering every step (0–8) with counts, user decisions, and links to step reports.
-- `pipeline_summary.md`: closing executive handover report, including step statuses, applied data mappings (`file_mappings/*.json` and `_reference_datasets.json` from `data-mapping-configs`), change counts, unresolved items, and final output paths.
+- `pipeline_summary.md`: closing executive handover report, including step statuses, applied data mappings (`file_mappings/*.json` and `_reference_datasets.json` from `data-mapping-configs`), consolidated **Key decisions**, consolidated **Caveats and unresolved items**, change counts, and final output paths.
 
 Each step also writes its own outputs into its dedicated folder (`outputs/01_aims/` through `outputs/09_export/`, plus `extracted_files/` and `file_mappings/`).
 
 ## Success criteria
 
 - `settings.json` exists and was confirmed by the user before Step 0 ran.
-- Every step (0–8) has a status in `transformation_log.md` (`done`, `skipped` with reason, or `stopped` with reason), with all hard Z3 prerequisites (`picot-aims`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, `dq-data-clean`) verified as `PASS`.
+- Every step (0–8) has a status, **Decisions**, and **Caveats** recorded in `transformation_log.md` (`done`, `skipped` with reason, or `stopped` with reason), carried into `pipeline_summary.md`, and logged in `Documentation/Wiki-Guide.md` (if present), with all hard Z3 prerequisites (`picot-aims`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, `dq-data-clean`) verified as `PASS`.
 - Step 2 (`file_mappings/`) was confirmed before cleaning; Step 3c did not duplicate Step 4 deduplication or prematurely strip PII needed by Steps 4–5; Step 5 did not mutate earlier folders; and Step 7 (`readiness_gate`) was reviewed before Step 8 export.
 - Raw data SHA-256 checksums are unchanged from start to finish.
 - Zero personal data appears in `transformation_log.md`, `pipeline_summary.md`, or chat output.

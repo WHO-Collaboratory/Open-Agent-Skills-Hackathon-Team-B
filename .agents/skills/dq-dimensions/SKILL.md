@@ -75,7 +75,10 @@ while exploring: refer to rows by Excel row number.
      reasons, resolve contradicting rules, rerun step 5, then step 6. Never
      pass it by adding a not-applicable reason that is not true, or by editing
      the scripts. After three failed runs, stop and report the broken rules.
-7. **Report.** Tell the user: number of checks, problems present, the five
+7. **Log decisions and caveats to the handover document and wiki.**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording profiling **decisions** (column kinds, allowed-value sources, synonym choices, `not_applicable` reasons) and **caveats** (top quality issues, open questions from `dq_profile.md` awaiting human settlement, and candidate duplicates/random blanking limits).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `dq-dimensions` Z3 status, check/problem counts, key **Decisions**, **Caveats**, and link to `outputs/02_quality/dq_profile.md` (never quote names or IDs). If absent, skip and say so.
+8. **Report.** Tell the user: number of checks, problems present, the five
    most serious problems (rule, count, percentage), and the questions to
    settle before cleaning. Do not write `dq_profile.md` by hand: it is
    generated from the checked files.

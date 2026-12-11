@@ -140,11 +140,10 @@ the format only, never the content.
    differs, correct the export and repeat this step. Do not report success on
    a file that has not passed.
 
-9. **Write the manifest** and report to the user: the files written, rows
-   and columns of each, the data mappings applied from the upstream
-   `data-mapping-configs` skill (`file_mappings/*.json` and
-   `file_mappings/_reference_datasets.json`, if present), and the result of the
-   read-back comparison.
+9. **Write the manifest, log decisions and caveats to the handover document and wiki, and report to the user.**
+   - Write `export_manifest.md` listing the files written, rows and columns of each, the data mappings applied from the upstream `data-mapping-configs` skill (`file_mappings/*.json` and `file_mappings/_reference_datasets.json`, if present), and the result of the read-back comparison.
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording export **decisions** (formats chosen, target column naming / `<col>__clean` promotion / provenance-column choice, tables excluded, companion files copied, and any approved `readiness_gate` overrides) and **caveats** (CSV lack of type metadata, Excel reinterpretation risk, suspicious values exported unchanged, and personal-data notices).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `export-data` read-back verification status, formats exported, key **Decisions**, **Caveats**, and link to `outputs/09_export/export_manifest.md` (never print names or identifiers). If absent, skip and say so.
 
 **Do not change content.** If a value looks wrong (an impossible date, an
 unexpected label), export it as it is and mention it in the report. Fixing

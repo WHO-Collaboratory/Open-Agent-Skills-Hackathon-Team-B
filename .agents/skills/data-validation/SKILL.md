@@ -154,6 +154,9 @@ Every logged entry MUST specify **finding category**, **severity tier**, and **g
 3. **Structured exit status & optional reference diffing**:
    - Support `--fail-on-critical` (non-zero exit when `CRITICAL` issues exist; exit `0` otherwise).
    - When `reference_dataset` is supplied, execute a structured schema/row-count/issue comparison section (`reference_diff` in JSON and report) without ever depending on it for standalone validation.
+4. **Log decisions and caveats to the handover document and wiki**:
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` (and carry forward into the handover report `outputs/00_pipeline/pipeline_summary.md`) recording validation **decisions** (`readiness_gate` verdict, configured thresholds such as `id_semantics`/`fuzzy_threshold`/`stale_outcome_days`, and any approved exceptions) and **caveats** (summary of `CRITICAL`/`HIGH`/`WARNING` findings, unmatched cross-table token or name links, occupancy uncertainty bounds, spatial caveats, and items requiring human review before export).
+   - If `Documentation/Wiki-Guide.md` exists, add a concise, PII-free subsection (newest first) under `## Data management pipeline & handover log` with the UTC timestamp, `data-validation` `readiness_gate` status, severity counts, key **Decisions**, **Caveats**, and link to `data_quality_report.md` (zero raw PII or unsalted tokens). If absent, skip and say so.
 
 ## Outputs
 

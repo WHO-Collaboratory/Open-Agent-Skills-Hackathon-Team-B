@@ -84,8 +84,9 @@ Turn extracted CSV files into validated, human-confirmed per-dataset column mapp
      ```
    - Use `--strict` to verify zero columns remain in `needs_review` once the user has resolved all ambiguities. Fix any errors before reporting back.
 
-7. **Update the project wiki.**
-   - If `Documentation/Wiki-Guide.md` exists, follow [references/wiki-rules.md](references/wiki-rules.md) to add a concise run entry at the top of `## Data mapping log` (counts, dataset names, column names, decisions, and open items only — never personal data).
+7. **Update the handover document and the project wiki (decisions and caveats).**
+   - Append a concise, PII-free entry to `outputs/00_pipeline/transformation_log.md` and ensure the handover report (`outputs/00_pipeline/pipeline_summary.md`) records all confirmed data mappings (`file_mappings/<dataset>.json`), the reference dataset index (`file_mappings/_reference_datasets.json`), user ambiguity **decisions**, and **caveats** (any remaining `needs_review` items, missing recommended reference tables/code lists, and fragile name-based join warnings).
+   - If `Documentation/Wiki-Guide.md` exists, follow [references/wiki-rules.md](references/wiki-rules.md) to add a concise run entry at the top of `## Data mapping log` including explicit **Decisions** and **Caveats** bullets (counts, dataset names, column names, and schema decisions only — never personal data).
    - If important cross-dataset naming or reference-data decisions were made, offer to record them in `Documentation/Project/Decision-Log.md`.
 
 8. **Report to the user**, concisely:
