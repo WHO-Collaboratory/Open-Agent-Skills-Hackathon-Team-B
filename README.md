@@ -46,6 +46,9 @@ the workspace root.
 data-scenario-A/
   raw/                     Raw datasets and areas.geojson
   processed/               Cleaned datasets and areas.geojson
+  ground_truth/            Ground truth for Scenario A (see "Ground truth")
+data-scenario-B/
+  ground_truth/            Ground truth for Scenario B
 runs/                      Test runs of your skills
 ```
 
@@ -118,6 +121,35 @@ evolves. Each domain carries a distinct part of that work:
 | **2. Descriptive epidemiology** | Describe the outbreak by time, place and person, and evaluate how well the surveillance system is performing, including the timeliness and completeness of case detection and reporting. |
 | **3. Infectious disease modelling** | Estimate the level of transmission and severity of the disease, project the expected trajectory over the coming weeks, and assess whether the intervention is working. |
 | **4. Reporting and visualisation** | Communicate the findings in one or more formats that support decision-makers. |
+
+## Ground truth
+
+This branch adds the ground truth of both scenarios, to compare your results
+with once your pipeline has run. Scenario A is kentrovirus disease in Ante
+District (extract of 2027-01-09) and Scenario B is pandemic influenza
+A(H5N12) in Kirmi City (extract of 2026-04-29). Each
+`data-scenario-<X>/ground_truth/` folder holds:
+
+- `outbreak_data_ground_truth_<date>.xlsx`: the data in the same sheets and
+  columns as the processed workbook, so the same code reads it. The line list
+  has one row per record, with no duplicates and no blanks, and further
+  columns with the truth about each record: `true_case`, `final_case_type`,
+  `final_outcome`, `final_date_outcome` and `infector_name` (and
+  `quarantined_at_onset` in Scenario A). The serosurvey sheet adds each
+  participant's true status (`infected`, `notified`). The added columns are
+  described at the end of the data dictionary sheet.
+- `answers_and_truth_tables_<date>.xlsx`: the `answers` sheet lists each
+  output a complete analysis would produce, with the true value where the
+  output is a number. `all_truth_values` holds every value in the ground
+  truth, including the parameters the simulation was run with. The other
+  sheets are the daily truth series and the truth by area, age and week;
+  the `about` sheet lists them.
+- `areas.geojson` (and `health_zones.geojson` in Scenario B): the same
+  boundaries as in `raw/` and `processed/`.
+
+The line list is as it stood at the extract date; the `final_` columns show
+what each record became afterwards. The data are synthetic: the pathogens,
+places and people are fictional.
 
 ## Develop and test your skill
 
