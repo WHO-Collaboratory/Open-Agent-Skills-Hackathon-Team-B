@@ -3,25 +3,27 @@
 
 Usage:
 
-    python3 build_report.py --indicators indicators.json --body report.html \
-        --out sitrep.html [--geo areas.geojson] [--summary-out summary.md] [--root FOLDER] \
-        [--title "..."] [--place "..."] [--report-number N] [--issue-date YYYY-MM-DD] \
-        [--issuer "..."] [--status draft|reviewed] [--workdir WORK]
-    python3 build_report.py --indicators indicators.json --list-parts
+    python3 build_report.py --workdir WORK --body report.html --out sitrep.html \\
+        [--summary-out summary.md] [--root FOLDER] [--geo boundaries.geojson] \\
+        [--title "..."] [--report-number N] [--issue-date YYYY-MM-DD] [--issuer "..."] \\
+        [--status draft|reviewed]
+    python3 build_report.py --workdir WORK --list-parts
 
 You write the report: --body is an HTML fragment of <section> elements, composed freely.
 This script only does what cannot be typed:
 
-  - <div data-own="NAME"></div> becomes a chart or table this skill draws from the indicators
-    file (--list-parts names them);
-  - {{C2}} becomes that figure from the indicators file, with its definition behind it;
+  - <div data-own="NAME"></div> becomes a chart or table drawn from this skill's own
+    indicators (WORK/indicators/indicators.json, written by epi_indicators.py for whatever
+    data the mapping described). --list-parts says which parts this dataset supports;
+  - {{counts.cases}} becomes that figure from the indicators file;
   - <img src="file">, <table data-csv="file">, <div data-chart=... data-csv="file"> take the
     file into the page (embed.py), so that a figure or table made by any other analysis can
     be shown; data-source="file" cites a file;
   - the section menu, the header, the list of sources and the tabs for the other products.
 
-It never opens the workbook, reads no clock and makes no network calls. The page it writes
-loads nothing from outside. The same inputs give the same file.
+Nothing here knows the names of sheets, columns, areas or interventions: they come from the
+indicators file. It reads no clock and makes no network calls. The page it writes loads
+nothing from outside. The same inputs give the same file.
 """
 import argparse
 import datetime as dt
@@ -37,10 +39,9 @@ sys.dont_write_bytecode = True  # leave no __pycache__ in the skill folder
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import embed  # noqa: E402
 
-KNOWN_SCHEMAS = {"0.1"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-SMALL_POPULATION = 10000
+DEFINITIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "references", "indicator-definitions.json")
 esc = html.escape
 
 
@@ -51,8 +52,8 @@ def half_up(x, places=0):
     return Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP)
 
 
-def fmt(value, kind):
-    """One place where numbers become text. Percentages: one decimal under 10, whole above."""
+def fmt(value, kind="int"):
+    """Numbers drawn by this script. Percentages: one decimal under 10, whole above."""
     if value is None:
         return "n/a"
     if kind == "int":
@@ -61,13 +62,22 @@ def fmt(value, kind):
         return f"{half_up(value, 1)}%" if abs(value) < 10 else f"{int(half_up(value))}%"
     if kind == "dec1":
         return f"{half_up(value, 1)}"
-    if kind == "dec2":
-        return f"{half_up(value, 2)}"
     return str(value)
 
 
+def fnum(v):
+    """A placeholder's value as text, the same way in every tab: whole numbers with separators, others to one decimal."""
+    if isinstance(v, bool) or v is None:
+        return str(v)
+    if isinstance(v, int):
+        return f"{v:,}"
+    if isinstance(v, float):
+        return f"{v:,.0f}" if abs(v) >= 100 else f"{v:,.1f}".rstrip("0").rstrip(".")
+    return str(v)
+
+
 def d(s):
-    return dt.date.fromisoformat(s)
+    return dt.date.fromisoformat(str(s)[:10])
 
 
 def long_date(s):
@@ -80,78 +90,92 @@ def short_date(s):
     return f"{x.day} {MONTHS[x.month - 1][:3]}"
 
 
-def date_range(p):
-    a, b = d(p["from"]), d(p["to"])
+def date_range(pair):
+    a, b = d(pair[0]), d(pair[1])
     if (a.year, a.month) == (b.year, b.month):
         return f"{a.day} to {b.day} {MONTHS[b.month - 1]} {b.year}"
     if a.year == b.year:
         return f"{a.day} {MONTHS[a.month - 1]} to {b.day} {MONTHS[b.month - 1]} {b.year}"
-    return f"{long_date(p['from'])} to {long_date(p['to'])}"
+    return f"{long_date(pair[0])} to {long_date(pair[1])}"
 
 
 def join_words(items):
-    items = list(items)
+    items = [str(x) for x in items]
     if not items:
         return "none"
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
-# ---------------------------------------------------------------- references
+def trend_words(change):
+    if change is None:
+        return "not compared (too few in the previous period)"
+    if abs(change) < 0.5:
+        return "no change"
+    return ("up " if change > 0 else "down ") + fmt(abs(change), "pct")
+
+
+# ---------------------------------------------------------------- placeholders
 
 class Refs:
-    """Resolve a reference such as C2.previous or ward:NAME.confirmed to display text."""
+    """Resolve a placeholder to display text.
 
-    TABLES = {"ward": ("by_ward", "ward"), "zone": ("by_zone", "health_zone"), "age": ("by_age_group", "age_group"),
-              "sex": ("by_sex", "sex"), "hospital": ("hospitals", "group")}
+    A placeholder is a dotted path into the indicators file: counts.cases, severity.deaths,
+    headline.cases.period (headline rows are addressed by their id), delays.onset_to_report.median.
+    Also: cut_off, period, previous_period; date:PATH for a date in words; area:NAME.KEY for one
+    area's row; and two endings, PATH.trend (direction and size of a headline row's change) and
+    PATH.days (the value with its unit).
+    """
+
+    QUARTILES = {"median": 0, "q25": 1, "q75": 2, "n": 3}
 
     def __init__(self, data):
         self.data = data
         self.meta = data["meta"]
-        self.ind = data["indicators"]
-        self.tables = {k: {row[key]: row for row in data[name]} for k, (name, key) in self.TABLES.items()}
+        self.ctx = dict(data)
+        self.ctx["headline"] = {h["id"]: h for h in data.get("headline") or []}
+        self.areas = {r["area2"]: r for r in data.get("areas") or []}
 
-    @staticmethod
-    def col_kind(col):
-        return "pct" if col.endswith("_pct") else "int"
+    def value(self, path, root=None):
+        cur = self.ctx if root is None else root
+        for part in path.split("."):
+            if isinstance(cur, dict) and part in cur:
+                cur = cur[part]
+            elif isinstance(cur, list) and part in self.QUARTILES and len(cur) == 4:
+                cur = cur[self.QUARTILES[part]]
+            elif isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+                cur = cur[int(part)]
+            else:
+                raise KeyError(path)
+        return cur
 
     def text(self, ref):
+        ref = ref.strip()
         if ref == "cut_off":
-            return long_date(self.meta["cut_off"])
+            return long_date(self.meta["cutoff"])
         if ref == "period":
             return date_range(self.meta["period"])
         if ref == "previous_period":
-            return date_range(self.meta["previous_period"])
-        if ref.startswith("param:"):
-            key = ref[6:]
-            return fmt(self.meta["parameters"][key], self.col_kind(key))
-        if ref.startswith("meta:"):
-            return fmt(self.meta[ref[5:]], "int")
-        if ":" in ref:
-            table, rest = ref.split(":", 1)
-            name, col = rest.rsplit(".", 1)
-            return fmt(self.tables[table][name][col], self.col_kind(col))
-        parts = ref.split(".")
-        e = self.ind[parts[0]]
-        if len(parts) == 1:
-            return fmt(e["value"], e["format"])
-        if parts[1] == "change":
-            return fmt(abs(e["change_pct"]), "pct")
-        if parts[1] == "days":  # the value with its unit, so that 1 reads "1 day"
-            t = fmt(e["value"], e["format"])
-            return t + (" day" if t == "1" else " days")
-        if parts[1] == "trend":  # direction and size together, so the direction is never typed by hand
-            c = e["change_pct"]
-            return "no change" if abs(c) < 0.5 else ("up " if c > 0 else "down ") + fmt(abs(c), "pct")
-        node = e
-        for p in parts[1:]:
-            node = node[p]
-        if isinstance(node, list):
-            return join_words(node)
-        if isinstance(node, str):
-            return node
-        if parts[-1] in ("numerator", "denominator", "period_value"):
-            return fmt(node, "int")
-        return fmt(node, e["format"])
+            return date_range(self.meta["previous"])
+        if ref.startswith("date:"):
+            return long_date(self.value(ref[5:]))
+        root = None
+        if ref.startswith("area:"):
+            name, _, ref = ref[5:].rpartition(".")
+            root = self.areas[name]
+        if ref.endswith(".trend"):
+            row = self.value(ref[:-6], root)
+            return trend_words(row["change_pct"] if isinstance(row, dict) else row)
+        if ref.endswith(".days"):
+            v = self.value(ref[:-5], root)
+            return fnum(v) + (" day" if v == 1 else " days")
+        v = self.value(ref, root)
+        if v is None:
+            raise KeyError(f"{ref} has no value in this dataset")
+        if isinstance(v, list):
+            return join_words(v)
+        if isinstance(v, dict):
+            raise KeyError(f"{ref} is a group of figures, not one figure")
+        return fnum(v)
 
     def plain(self, ref):
         try:
@@ -163,8 +187,6 @@ class Refs:
     def span(self, ref):
         return f'<span data-ref="{esc(ref)}">{esc(self.plain(ref))}</span>'
 
-
-# ---------------------------------------------------------------- placeholders
 
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 
@@ -198,19 +220,20 @@ def bar_chart(stacks, tips, xticks, *, band_from=None, band_text="", marks=(), c
     step, top = nice_axis(max(sum(v for _, v in s) for s in stacks))
     o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">']
     if band_from is not None and band_from < count:
-        bx = ml + band_from * slot
+        bx = ml + max(band_from, 0) * slot
         o.append(f'<rect class="band" x="{n(bx)}" y="{mt}" width="{n(ml + pw - bx)}" height="{ph}"/>')
-        o.append(f'<text x="{W - mr}" y="{mt - 12}" text-anchor="end">{esc(band_text)}</text>')
+        o.append(f'<text x="{W - mr}" y="{mt - 21}" text-anchor="end">{esc(band_text)}</text>')
     ticks = int(round(top / step))
     for i in range(ticks + 1):
         v = i * step
         y = base - ph * v / top
         o.append(f'<line class="{"base" if i == 0 else "grid"}" x1="{ml}" x2="{W - mr}" y1="{n(y)}" y2="{n(y)}"/>')
-        o.append(f'<text class="tick" x="{ml - 7}" y="{n(y + 4)}" text-anchor="end">{fmt(v, "int")}</text>')
+        o.append(f'<text class="tick" x="{ml - 7}" y="{n(y + 4)}" text-anchor="end">{fmt(v, "int") if step >= 1 else fnum(float(v))}</text>')
     for pos, text in marks:
         x = ml + pos * slot
         o.append(f'<line class="mark" x1="{n(x)}" x2="{n(x)}" y1="{mt - 6}" y2="{base}"/>')
-        o.append(f'<text x="{n(x + 5)}" y="{mt - 12}">{esc(text)}</text>')
+        left = x > ml + pw * 0.6  # near the right edge the label goes to the left of its line, clear of the band's label above
+        o.append(f'<text x="{n(x - 5 if left else x + 5)}" y="{mt - 8}"{" text-anchor=end" if left else ""}>{esc(text)}</text>')
     for i, stack in enumerate(stacks):
         x = ml + i * slot + (slot - bw) / 2
         live = [(c, v) for c, v in stack if v > 0]
@@ -237,33 +260,10 @@ def bar_chart(stacks, tips, xticks, *, band_from=None, band_text="", marks=(), c
     return "".join(o)
 
 
-def day_tip(row, pairs, note=None):
-    x = d(row["date"])
-    lines = [f"{DAYS[x.weekday()]} {long_date(row['date'])}"] + [f"{lab}: {fmt(row[k], 'int')}" for lab, k in pairs]
-    if note:
-        lines.append(note)
-    return "\n".join(lines)
-
-
-def week_tip(row, pairs, note=None):
-    end = (d(row["week_start"]) + dt.timedelta(days=row["days_in_extract"] - 1)).isoformat()
-    head = f"Week {row['iso_week']}: {date_range({'from': row['week_start'], 'to': end})}"
-    lines = [head] + [f"{lab}: {fmt(row[k], 'int')}" for lab, k in pairs]
-    if row["partial_week"]:
-        lines.append(f"Part week: {row['days_in_extract']} days of data")
-    if note:
-        lines.append(note)
-    return "\n".join(lines)
-
-
-# ---------------------------------------------------------------- map
-
-MEASURES = [  # key, column, kind, label for the control, unit for the scale
-    ("rate", "rate_per_100k", "int", "Confirmed cases per 100,000, cumulative", "per 100,000"),
-    ("period", "confirmed_period", "int", "Confirmed cases reported this period", "cases"),
-    ("coverage", "coverage_pct", "pct", "Vaccine coverage", "of population"),
-    ("investigation", "investigation_rate_pct", "pct", "Alerts investigated", "of alerts"),
-]
+def thin(ticks, keep=12):
+    """At most `keep` tick labels, evenly spaced."""
+    ticks = list(ticks)
+    return ticks[::max(1, math.ceil(len(ticks) / keep))]
 
 
 def classify(values, k=5):
@@ -291,12 +291,13 @@ def ring_centroid(ring):
     return cx / (3 * a), cy / (3 * a), abs(a) / 2
 
 
-def build_map(geo, refs):
-    wards = refs.tables["ward"]
-    feats = sorted(geo["features"], key=lambda f: f["properties"]["ward"])
-    missing = [f["properties"]["ward"] for f in feats if f["properties"]["ward"] not in wards]
-    if missing or len(feats) != len(wards):
-        sys.exit(f"Ward boundaries and the indicators file do not list the same wards: {missing or 'different counts'}")
+def build_map(geo, field, rows, measures, tip_for, label):
+    """A map of the areas, one path per boundary feature, with a class per measure for the colour scale."""
+    feats = sorted(geo["features"], key=lambda f: str(f["properties"].get(field)))
+    names = [str(f["properties"].get(field)) for f in feats]
+    missing = [x for x in names if x not in rows]
+    if missing or len(set(names)) != len(rows):
+        raise ValueError(f"the boundaries and the data do not list the same areas ({', '.join(missing[:5]) or 'different counts'})")
 
     def polys(f):
         g = f["geometry"]
@@ -312,72 +313,37 @@ def build_map(geo, refs):
     def proj(p):
         return (p[0] - minx) * s + pad, (maxy - p[1]) * s + pad
 
-    names = [f["properties"]["ward"] for f in feats]
     cls, scales = {}, []
-    for key, col, kind, title, unit in MEASURES:
-        classes, spans = classify([wards[w][col] for w in names])
-        cls[key] = dict(zip(names, classes))
+    for key, col, kind, title in measures:
+        classes, spans = classify([rows[w][col] for w in names], k=min(5, len(set(rows[w][col] for w in names))) or 1)
+        top = max(spans) or 1
+        shade = {c: round(4 * c / top) if top else 0 for c in spans}  # spread the classes over the five colours
+        cls[key] = {w: shade[c] for w, c in zip(names, classes)}
         items = "".join(
-            f'<span><i style="background:var(--seq-{c})"></i>{fmt(lo, kind) if lo == hi else fmt(lo, kind).rstrip("%") + " to " + fmt(hi, kind)}</span>'
+            f'<span><i style="background:var(--seq-{shade[c]})"></i>{fmt(lo, kind) if lo == hi else fmt(lo, kind).rstrip("%") + " to " + fmt(hi, kind)}</span>'
             for c, (lo, hi) in sorted(spans.items()))
         scales.append(f'<div class="legend scale" data-m="{key}"><span>{esc(title)}:</span>{items}</div>')
 
     paths, labels = [], []
-    for f in feats:
-        w = f["properties"]["ward"]
-        row = wards[w]
+    for f, w in zip(feats, names):
         dpath, best = [], None
         for poly in polys(f):
             for ring in poly:
-                pr = [proj(p) for p in ring]
-                dpath.append("M" + "L".join(f"{n(x)},{n(y)}" for x, y in pr) + "Z")
+                dpath.append("M" + "L".join(f"{n(x)},{n(y)}" for x, y in (proj(p) for p in ring)) + "Z")
             outer = [proj(p) for p in poly[0]]
             cx, cy, area = ring_centroid(outer)
             xs, ys = [p[0] for p in outer], [p[1] for p in outer]
             if best is None or area > best[2]:
                 best = (cx, cy, area, max(xs) - min(xs), max(ys) - min(ys))
-        attrs = " ".join(f'data-{key}="{cls[key][w]}"' for key, *_ in MEASURES)
-        tip = "\n".join([
-            f"{w}, {row['health_zone']} zone",
-            f"Population: {fmt(row['population'], 'int')}",
-            f"Confirmed cases: {fmt(row['confirmed'], 'int')}",
-            f"Per 100,000: {fmt(row['rate_per_100k'], 'int')}",
-            f"Reported this period: {fmt(row['confirmed_period'], 'int')}",
-            f"Vaccine coverage: {fmt(row['coverage_pct'], 'pct')}",
-            f"Alerts investigated: {fmt(row['investigation_rate_pct'], 'pct')}",
-        ])
-        paths.append(f'<path data-ward="{esc(w)}" {attrs} tabindex="0" role="button" aria-label="{esc(w)}" d="{"".join(dpath)}"><title>{esc(tip)}</title></path>')
+        attrs = " ".join(f'data-{key}="{cls[key][w]}"' for key, *_ in measures)
+        paths.append(f'<path data-ward="{esc(w)}" {attrs} tabindex="0" role="button" aria-label="{esc(w)}" d="{"".join(dpath)}"><title>{esc(tip_for(w))}</title></path>')
         if best[3] > len(w) * 6.1 + 6 and best[4] > 15:
             labels.append(f'<text x="{n(best[0])}" y="{n(best[1] + 3)}" {attrs}>{esc(w)}</text>')
-    svg = (f'<svg viewBox="0 0 {n(W)} {n(H)}" role="group" aria-label="Map of wards"><g>{"".join(paths)}</g><g>{"".join(labels)}</g></svg>')
+    svg = f'<svg viewBox="0 0 {n(W)} {n(H)}" role="group" aria-label="{esc(label)}"><g>{"".join(paths)}</g><g>{"".join(labels)}</g></svg>'
     return svg, "".join(scales)
 
 
 # ---------------------------------------------------------------- page parts
-
-def definition(refs, iid, label=None):
-    e = refs.ind[iid]
-    body = [f"<p>{esc(e['definition'])}</p>"] + [f"<p>{esc(c)}</p>" for c in e["caveats"]]
-    if "numerator" in e and "denominator" in e:
-        body.append(f"<p>{refs.span(iid + '.numerator')} of {refs.span(iid + '.denominator')}.</p>")
-    return f'<details class="def"><summary>{esc(label or e["name"])}</summary><div>{"".join(body)}</div></details>'
-
-
-def change_cell(refs, iid):
-    e = refs.ind[iid]
-    if "change_pct" not in e:
-        return "n/a"
-    c = e["change_pct"]
-    if abs(c) < 0.5:
-        return "&#9644; no change"
-    arrow, word = ("&#9650;", "up") if c > 0 else ("&#9660;", "down")
-    return f'{arrow} {word} {refs.span(iid + ".change")}'
-
-
-HEADLINE_ROWS = [("Alerts raised", "V1", "V1p"), ("Validated alerts", "V4c", "V4"), ("Confirmed cases", "C1", "C2"),
-                 ("Suspected, awaiting test", "C3", None), ("Hospital admissions", "S3", "S4"), ("Deaths", "S1", "S2"),
-                 ("Vaccine doses given", "X1", "X2"), ("Contacts listed", "T1", None)]
-
 
 def simple_table(head, rows, numeric_from=1):
     th = "".join(f'<th{" class=n" if i >= numeric_from else ""}>{esc(h)}</th>' for i, h in enumerate(head))
@@ -389,250 +355,445 @@ def table_view(summary, table):
     return f'<details class="tv"><summary>{esc(summary)}</summary>{table}</details>'
 
 
-class Own:
-    """What this skill draws from its own indicators file.
+def change_cell(row):
+    c = row.get("change_pct")
+    if c is None:
+        return "" if row.get("period") is None else "n/a"
+    if abs(c) < 0.5:
+        return "&#9644; no change"
+    arrow, word = ("&#9650;", "up") if c > 0 else ("&#9660;", "down")
+    return f'{arrow} {word} {fmt(abs(c), "pct")}'
 
-    The writer places a part in the report with <div data-own="NAME"></div>. Nothing is placed
-    unless the writer asks for it, and each part can be placed once. A part whose data is not in
-    the indicators file is left out with a note, and the build says so.
+
+class Unavailable(Exception):
+    """A part this dataset cannot support. The message says what is missing."""
+
+
+class Own:
+    """What this skill draws from its own indicators file, for whatever data the mapping described.
+
+    The writer places a part with <div data-own="NAME"></div>. Nothing is placed unless the
+    writer asks for it, and each part can be placed once. A part needs certain data: where the
+    dataset does not have it, the part is not offered (--list-parts says why) and, if asked for,
+    is left out with a note.
     """
 
     PARTS = {
-        "headline": "table of headline figures: cumulative, this period, previous period, change; each indicator opens its definition",
-        "epicurve": "epidemic curve of confirmed and suspected cases, switchable between onset and reporting date and between daily and weekly; incomplete days shaded; with the numbers as a table",
-        "alerts-curve": "validated alerts per day (not affected by reporting delay), with the numbers as a table",
-        "place": "ward map (colour by rate, cases this period, vaccine coverage or alerts investigated) beside the sortable ward table; needs --geo for the map",
-        "zone-table": "table by health zone: population, confirmed, rate, this period, deaths, alerts investigated, coverage",
-        "age": "confirmed cases per 100,000 by age group as bars, and the age-group table",
-        "severity-table": "deaths and hospital admissions: cumulative, this period, previous period",
-        "hospital-capacity": "estimated patients in hospital against outbreak beds, by hospital group",
-        "surveillance": "alert-to-confirmed-case funnel, tests and positivity by week, and the wards under the investigation target",
-        "vaccination-table": "doses and coverage by health zone, beside the case rate",
-        "contacts-table": "contacts by status in the register",
-        "data-notes": "source file, de-duplication, completeness of key fields, and which days are incomplete",
+        "headline": "table of headline figures: cumulative, this period, previous period, change; an indicator opens its definition",
+        "epicurve": 'epidemic curve of cases and of records awaiting a test, by each date the data has (onset, reporting), daily and weekly; incomplete days shaded; with the numbers as a table. Add data-marks="YYYY-MM-DD=label; ..." for dated events such as the start of an intervention',
+        "alerts-curve": 'validated alerts per day, with the numbers as a table (takes data-marks too)',
+        "place": "map of the areas (if boundaries were mapped), coloured by a measure the reader chooses, beside a sortable table of the areas",
+        "area-groups": "table by the larger area level (only when the data has two area levels)",
+        "age": "cases by age group, as rates where the population by age is known, with the table",
+        "severity-table": "deaths and hospital admissions: cumulative, this period, previous period; and both fatality ratios with their denominators",
+        "hospital-capacity": "estimated patients in hospital against beds, by hospital or by hospital type",
+        "surveillance": "from alert to case as a funnel, tests and positivity by week, and areas investigating fewer than 90% of alerts",
+        "vaccination-table": "doses and coverage by area, beside the case rate",
+        "contacts-table": "contacts listed, under follow-up, lost to follow-up and became cases",
+        "serosurvey-table": "serosurvey: tested, positive, and positive but never notified as a case",
+        "data-notes": "source files, de-duplication, completeness of key fields, and which days are incomplete",
     }
 
-    def __init__(self, data, geo, refs, place):
-        self.data, self.geo, self.refs, self.place_name = data, geo, refs, place
-        self.m, self.daily, self.weekly = data["meta"], data["series"]["daily"], data["series"]["weekly"]
-        self.dates = [r["date"] for r in self.daily]
-        self.mondays = [(i, short_date(x)) for i, x in enumerate(self.dates) if d(x).weekday() == 0]
-        vacc = self.m.get("vaccination_start")
-        self.vacc_day = [(self.dates.index(vacc) + 0.5, "Vaccination starts")] if vacc in self.dates else []
-        self.wk_starts = [w["week_start"] for w in self.weekly]
-        self.vacc_wk = []
-        for i, ws in enumerate(self.wk_starts):
-            delta = (d(vacc) - d(ws)).days if vacc else -1
-            if 0 <= delta < 7:
-                self.vacc_wk = [(i + (delta + 0.5) / 7, "Vaccination starts")]
+    def __init__(self, data, geo, refs, defs):
+        self.I, self.geo, self.refs, self.defs = data, geo, refs, defs
+        self.m = m = data["meta"]
+        self.days = data.get("days") or []
+        self.N = len(self.days)
+        ser = data.get("series") or {}
+        self.tot = {k: [sum(v[w][i] for w in v) for i in range(self.N)] for k, v in ser.items()}
+        self.areas = data.get("areas") or []
+        labels = m.get("labels") or {}
+        self.l2 = labels.get("area2") or "Area"
+        self.l1 = labels.get("area1") or "Area group"
+        self.groups = sorted({str(r.get("area1")) for r in self.areas if r.get("area1") is not None})
+        self.multi = len(self.groups) > 1
+        self.case = (m.get("case_label") or "confirmed").capitalize()
+        self.P = int(m.get("period_days") or 7)
+        self.mondays = [(i, short_date(x)) for i, x in enumerate(self.days) if d(x).weekday() == 0]
+        self.weeks = self._weeks()
 
-    def render(self, name):
-        return getattr(self, name.replace("-", "_"))()
+    # ------------------------------------------------------------ helpers
 
-    def headline(self):
+    def _weeks(self):
+        """Weeks starting on Monday, as (start date, first day index, last day index + 1, days in the extract)."""
+        out, i = [], 0
+        while i < self.N:
+            day = d(self.days[i])
+            start = day - dt.timedelta(days=day.weekday())
+            j = i
+            while j < self.N and d(self.days[j]) - start < dt.timedelta(days=7):
+                j += 1
+            out.append((start.isoformat(), i, j, j - i))
+            i = j
+        return out
+
+    def _weekly(self, key):
+        return [sum(self.tot[key][a:b]) for _, a, b, _ in self.weeks]
+
+    def _marks(self, attrs, weekly=False):
+        """Dated events to mark on a time chart: given by the writer, plus the first day of vaccination if the data has one."""
+        events = []
+        for part in (attrs.get("data-marks") or "").split(";"):
+            if "=" in part:
+                when, _, text = part.partition("=")
+                events.append((when.strip(), text.strip()))
+        vac = (self.I.get("vaccination") or {}).get("start")
+        if vac and not any(w == vac for w, _ in events):
+            events.append((vac, "Vaccination starts"))
+        out = []
+        for when, text in events:
+            try:
+                day = d(when)
+            except ValueError:
+                sys.exit(f'data-marks: "{when}" is not a date. Write YYYY-MM-DD=label.')
+            if self.days and d(self.days[0]) <= day <= d(self.days[-1]):
+                idx = (day - d(self.days[0])).days
+                if weekly:
+                    for wi, (_, a, b, _) in enumerate(self.weeks):
+                        if a <= idx < b:
+                            out.append((wi + (idx - a + 0.5) / 7, text))
+                else:
+                    out.append((idx + 0.5, text))
+        return out
+
+    def _def(self, hid, label):
+        e = self.defs.get(hid)
+        if not e:
+            return esc(label)
+        text = lambda t: esc(t.replace("{case_label}", (self.m.get("case_label") or "confirmed")))  # noqa: E731
+        body = f"<p>{text(e['definition'])}</p>" + "".join(f"<p>{text(c)}</p>" for c in e.get("caveats", []))
+        return f'<details class="def"><summary>{esc(label)}</summary><div>{body}</div></details>'
+
+    def available(self, name):
+        """None if the part can be drawn, else the reason it cannot."""
+        I, tot = self.I, self.tot
+        need = {
+            "headline": (bool(I.get("headline")), "no headline indicators"),
+            "epicurve": ("cases_onset" in tot or "cases_report" in tot, "no onset or reporting dates"),
+            "alerts-curve": ("validated" in tot or "alerts" in tot, "no alerts table"),
+            "place": (len(self.areas) > 1, "fewer than two areas"),
+            "area-groups": (self.multi, "the data has one area level"),
+            "age": (any(r.get("age_sex") for r in self.areas), "no age recorded"),
+            "severity-table": (any(h["id"] in ("deaths", "admissions") for h in I.get("headline") or []), "no outcomes or admissions recorded"),
+            "hospital-capacity": (bool(I.get("hospitals")), "no table of hospitals with beds, or no outcome dates"),
+            "surveillance": ("alerts" in tot or "cases_test" in tot, "no alerts table and no test dates"),
+            "vaccination-table": (bool(I.get("vaccination")), "no vaccination data"),
+            "contacts-table": (bool(I.get("contacts")), "no contacts table"),
+            "serosurvey-table": (bool(I.get("serosurvey")), "no serosurvey table"),
+            "data-notes": (True, ""),
+        }[name]
+        return None if need[0] else need[1]
+
+    def render(self, name, attrs):
+        why = self.available(name)
+        if why:
+            raise Unavailable(why)
+        return getattr(self, name.replace("-", "_"))(attrs)
+
+    # ------------------------------------------------------------ parts
+
+    def headline(self, attrs):
         refs = self.refs
         out = ['<div class="scroll"><table class="headline"><thead><tr><th>Indicator</th><th class="n">Cumulative</th><th class="n">This period</th><th class="n">Previous period</th><th>Change</th></tr></thead><tbody>']
-        for label, cum, per in HEADLINE_ROWS:
-            if cum not in refs.ind:
-                continue
-            defs = definition(refs, cum, label)
-            if per and per in refs.ind:
-                out.append(f'<tr><td>{defs}</td><td class="n">{refs.span(cum)}</td><td class="n">{refs.span(per)}</td><td class="n">{refs.span(per + ".previous")}</td><td class="chg">{change_cell(refs, per)}</td></tr>')
-            else:
-                out.append(f'<tr><td>{defs}</td><td class="n">{refs.span(cum)}</td><td class="n"></td><td class="n"></td><td></td></tr>')
+        for h in self.I["headline"]:
+            hid = h["id"]
+            cells = [refs.span(f"headline.{hid}.{k}") if h.get(k) is not None else "" for k in ("cumulative", "period", "previous")]
+            out.append(f'<tr><td>{self._def(hid, h["label"])}</td><td class="n">{cells[0]}</td><td class="n">{cells[1]}</td><td class="n">{cells[2]}</td><td class="chg">{change_cell(h)}</td></tr>')
         out.append("</tbody></table></div>")
-        out.append(f'<p class="note">This period: {refs.span("period")}. Previous period: {refs.span("previous_period")}. Select an indicator to see its definition.</p>')
+        out.append(f'<p class="note">This period: {refs.span("period")}. Previous period: {refs.span("previous_period")}.'
+                   + (" Select an indicator to see its definition." if self.defs else "") + "</p>")
         return "".join(out)
 
-    def epicurve(self):
-        m, daily, weekly, refs = self.m, self.daily, self.weekly, self.refs
-        where = f"{esc(self.place_name)}, to" if self.place_name else "Data to"
-        onset_band = next((i for i, r in enumerate(daily) if r["onset_provisional"]), None)
-        rep_band = next((i for i, r in enumerate(daily) if r["reporting_provisional"]), None)
-        onset_band_w = next((i for i, r in enumerate(weekly) if r["onset_provisional"]), None)
-        rep_band_w = next((i for i, r in enumerate(weekly) if r["reporting_provisional"]), None)
-        onset_txt, rep_txt = "Shaded: incomplete, reports still arriving", "Shaded: incomplete, tests still pending"
-        op = [("Confirmed", "confirmed_by_onset"), ("Awaiting test", "suspected_by_onset")]
-        rp = [("Confirmed", "confirmed_by_reporting"), ("Awaiting test", "suspected_by_reporting")]
-        wk_ticks = [(i, short_date(w)) for i, w in enumerate(self.wk_starts)]
-
-        def stacks(rows, a, b):
-            return [[("confirmed", r[a]), ("awaiting", r[b])] for r in rows]
-
-        views = [
-            ("onset", "daily", "Confirmed and suspected cases by date of symptom onset, per day",
-             bar_chart(stacks(daily, "confirmed_by_onset", "suspected_by_onset"),
-                       [day_tip(r, op, "Incomplete: reports still arriving" if r["onset_provisional"] else None) for r in daily],
-                       self.mondays, band_from=onset_band, band_text=onset_txt, marks=self.vacc_day, label="Epidemic curve by onset date, daily")),
-            ("onset", "weekly", "Confirmed and suspected cases by date of symptom onset, per week",
-             bar_chart(stacks(weekly, "confirmed_by_onset", "suspected_by_onset"),
-                       [week_tip(r, op, "Incomplete: reports still arriving" if r["onset_provisional"] else None) for r in weekly],
-                       wk_ticks, band_from=onset_band_w, band_text=onset_txt, marks=self.vacc_wk, cap_labels=True, label="Epidemic curve by onset date, weekly")),
-            ("reporting", "daily", "Confirmed and suspected cases by date of reporting, per day",
-             bar_chart(stacks(daily, "confirmed_by_reporting", "suspected_by_reporting"),
-                       [day_tip(r, rp, "Incomplete: tests still pending" if r["reporting_provisional"] else None) for r in daily],
-                       self.mondays, band_from=rep_band, band_text=rep_txt, marks=self.vacc_day, label="Epidemic curve by reporting date, daily")),
-            ("reporting", "weekly", "Confirmed and suspected cases by date of reporting, per week",
-             bar_chart(stacks(weekly, "confirmed_by_reporting", "suspected_by_reporting"),
-                       [week_tip(r, rp, "Incomplete: tests still pending" if r["reporting_provisional"] else None) for r in weekly],
-                       wk_ticks, band_from=rep_band_w, band_text=rep_txt, marks=self.vacc_wk, cap_labels=True, label="Epidemic curve by reporting date, weekly")),
-        ]
-        o = ['<div class="curve viz" id="curve" data-basis="onset" data-grain="daily">',
-             '<div class="controls js-only">'
-             '<fieldset><legend>Date</legend><span class="seg">'
-             '<label><input type="radio" name="basis" value="onset" data-target="curve" data-attr="basis" checked>Onset</label>'
-             '<label><input type="radio" name="basis" value="reporting" data-target="curve" data-attr="basis">Reporting</label></span></fieldset>'
-             '<fieldset><legend>Show</legend><span class="seg">'
-             '<label><input type="radio" name="grain" value="daily" data-target="curve" data-attr="grain" checked>Daily</label>'
-             '<label><input type="radio" name="grain" value="weekly" data-target="curve" data-attr="grain">Weekly</label></span></fieldset></div>']
-        for basis, grain, title, svg in views:
-            o.append(f'<figure data-b="{basis}" data-g="{grain}"><figcaption>{esc(title)}</figcaption>'
-                     f'<div class="sub">{where} {refs.span("cut_off")}. Weeks start on Monday.</div><div class="plot">{svg}</div></figure>')
-        o.append('<div class="legend"><span><i class="k-confirmed"></i>Confirmed</span><span><i class="k-awaiting"></i>Suspected, awaiting test</span>'
-                 '<span><i class="k-band"></i>Incomplete period</span></div>')
-        o.append(f'<p class="caveat">Counts for the shaded days are incomplete and will rise. By onset date, cases from {esc(long_date(m["onset_provisional_from"]))} '
-                 'onwards have not all been reported yet. By reporting date, the last days still include cases awaiting a test. Neither shows a decline.</p>')
-        o.append(table_view("Show the numbers: cases per day", simple_table(
-            ["Date", "Confirmed, by onset", "Awaiting test, by onset", "Confirmed, by reporting", "Awaiting test, by reporting"],
-            [[esc(long_date(r["date"])), fmt(r["confirmed_by_onset"], "int"), fmt(r["suspected_by_onset"], "int"), fmt(r["confirmed_by_reporting"], "int"), fmt(r["suspected_by_reporting"], "int")] for r in daily])))
+    def epicurve(self, attrs):
+        m, tot, N = self.m, self.tot, self.N
+        place = m.get("place")
+        where = f"{esc(place)}, to" if place else "Data to"
+        inc, pend = int(m.get("incomplete_days") or 0), int(m.get("pending_test_days") or 0)
+        bases = []
+        if "cases_onset" in tot:
+            bases.append(("onset", "date of symptom onset", "cases_onset", "susp_onset", inc, "Shaded: incomplete, reports still arriving", "Incomplete: reports still arriving"))
+        if "cases_report" in tot:
+            bases.append(("reporting", "date of reporting", "cases_report", "susp_report", pend, "Shaded: incomplete, tests still pending", "Incomplete: tests still pending"))
+        awaiting = any(b[3] in tot and sum(tot[b[3]]) for b in bases)
+        wk_ticks = thin([(i, short_date(w[0])) for i, w in enumerate(self.weeks)])
+        day_ticks = thin(self.mondays)
+        o = [f'<div class="curve viz" id="curve" data-basis="{bases[0][0]}" data-grain="daily">', '<div class="controls js-only">']
+        if len(bases) > 1:
+            o.append('<fieldset><legend>Date</legend><span class="seg">' + "".join(
+                f'<label><input type="radio" name="basis" value="{b[0]}" data-target="curve" data-attr="basis"{" checked" if i == 0 else ""}>{b[0].capitalize()}</label>'
+                for i, b in enumerate(bases)) + "</span></fieldset>")
+        o.append('<fieldset><legend>Show</legend><span class="seg">'
+                 '<label><input type="radio" name="grain" value="daily" data-target="curve" data-attr="grain" checked>Daily</label>'
+                 '<label><input type="radio" name="grain" value="weekly" data-target="curve" data-attr="grain">Weekly</label></span></fieldset></div>')
+        for key, words, ck, sk, window, band_text, tip_note in bases:
+            cases, susp = tot[ck], tot.get(sk) or [0] * N
+            band = N - window if window else None
+            tips = []
+            for i, day in enumerate(self.days):
+                x = d(day)
+                lines = [f"{DAYS[x.weekday()]} {long_date(day)}", f"{self.case}: {fmt(cases[i])}"] + ([f"Awaiting test: {fmt(susp[i])}"] if awaiting else [])
+                tips.append("\n".join(lines + ([tip_note] if band is not None and i >= band else [])))
+            svg = bar_chart([[("confirmed", cases[i]), ("awaiting", susp[i])] for i in range(N)], tips, day_ticks, band_from=band, band_text=band_text,
+                            marks=self._marks(attrs), label=f"Epidemic curve by {words}, daily")
+            title = f"{self.case} cases" + (" and records awaiting a test" if awaiting else "") + f" by {words}"
+            sub = f'<div class="sub">{where} {self.refs.span("cut_off")}. Weeks start on Monday.</div>'
+            o.append(f'<figure data-b="{key}" data-g="daily" data-incomplete="{window}"><figcaption>{esc(title)}, per day</figcaption>{sub}<div class="plot">{svg}</div></figure>')
+            wc, ws = self._weekly(ck), (self._weekly(sk) if sk in tot else [0] * len(self.weeks))
+            wband = next((i for i, (_, a, b, _) in enumerate(self.weeks) if band is not None and b > band), None)
+            wtips = []
+            for i, (start, a, b, nd) in enumerate(self.weeks):
+                lines = [f"Week of {date_range([self.days[a], self.days[b - 1]])}", f"{self.case}: {fmt(wc[i])}"] + ([f"Awaiting test: {fmt(ws[i])}"] if awaiting else [])
+                if nd < 7:
+                    lines.append(f"Part week: {nd} days of data")
+                wtips.append("\n".join(lines + ([tip_note] if wband is not None and i >= wband else [])))
+            wsvg = bar_chart([[("confirmed", wc[i]), ("awaiting", ws[i])] for i in range(len(self.weeks))], wtips, wk_ticks, band_from=wband, band_text=band_text,
+                             marks=self._marks(attrs, weekly=True), cap_labels=len(self.weeks) <= 18, label=f"Epidemic curve by {words}, weekly")
+            o.append(f'<figure data-b="{key}" data-g="weekly" data-incomplete="{window}"><figcaption>{esc(title)}, per week</figcaption>{sub}<div class="plot">{wsvg}</div></figure>')
+        o.append(f'<div class="legend"><span><i class="k-confirmed"></i>{esc(self.case)}</span>'
+                 + ('<span><i class="k-awaiting"></i>Suspected, awaiting test</span>' if awaiting else "")
+                 + ('<span><i class="k-band"></i>Incomplete period</span>' if inc or pend else "") + "</div>")
+        notes = []
+        if inc and "cases_onset" in tot:
+            notes.append(f"By onset date, cases from {long_date(self.days[max(N - inc, 0)])} onwards have not all been reported yet.")
+        if pend and "cases_report" in tot:
+            notes.append("By reporting date, the last days still include records awaiting a test.")
+        if notes:
+            o.append(f'<p class="caveat">Counts for the shaded days are incomplete and will rise. {" ".join(notes)} The shaded days do not show a decline.</p>')
+        cols = [(f"{self.case}, by {b[0]}", tot[b[2]]) for b in bases] + [(f"Awaiting test, by {b[0]}", tot[b[3]]) for b in bases if awaiting and b[3] in tot]
+        o.append(table_view("Show the numbers: cases per day", simple_table(["Date"] + [c[0] for c in cols],
+                 [[esc(long_date(day))] + [fmt(c[1][i]) for c in cols] for i, day in enumerate(self.days)])))
         o.append("</div>")
         return "".join(o)
 
-    def alerts_curve(self):
-        daily = self.daily
-        svg = bar_chart([[("alerts", r["validated"])] for r in daily], [day_tip(r, [("Validated alerts", "validated"), ("Alerts raised", "alerts"), ("Investigated", "investigated")]) for r in daily],
-                        self.mondays, marks=self.vacc_day, label="Validated alerts per day")
-        return ('<figure class="viz"><figcaption>Validated alerts per day</figcaption>'
-                '<div class="sub">A different measure from confirmed cases: alerts that passed validation, including illnesses later ruled out by a test. '
+    def alerts_curve(self, attrs):
+        tot = self.tot
+        key = "validated" if "validated" in tot else "alerts"
+        pairs = [(lab, k) for lab, k in (("Validated alerts", "validated"), ("Alerts raised", "alerts"), ("Investigated", "investigated")) if k in tot]
+        tips = ["\n".join([f"{DAYS[d(day).weekday()]} {long_date(day)}"] + [f"{lab}: {fmt(tot[k][i])}" for lab, k in pairs]) for i, day in enumerate(self.days)]
+        svg = bar_chart([[("alerts", v)] for v in tot[key]], tips, thin(self.mondays), marks=self._marks(attrs), label=f"{pairs[0][0]} per day")
+        return (f'<figure class="viz"><figcaption>{esc(pairs[0][0])} per day</figcaption>'
+                '<div class="sub">A different measure from cases: it includes illnesses later ruled out by a test. '
                 'Counted on the day the alert was raised, so the most recent days are complete.</div>'
                 f'<div class="plot">{svg}</div></figure>'
-                + table_view("Show the numbers: alerts per day", simple_table(
-                    ["Date", "Alerts raised", "Investigated", "Validated"],
-                    [[esc(long_date(r["date"])), fmt(r["alerts"], "int"), fmt(r["investigated"], "int"), fmt(r["validated"], "int")] for r in daily])))
+                + table_view("Show the numbers: alerts per day", simple_table(["Date"] + [p[0] for p in pairs],
+                             [[esc(long_date(day))] + [fmt(tot[k][i]) for _, k in pairs] for i, day in enumerate(self.days)])))
 
-    def place(self):
-        data, refs, geo, place = self.data, self.refs, self.geo, self.place_name
-        map_svg, scales = build_map(geo, refs) if geo else ("", "")
-        wards = sorted(data["by_ward"], key=lambda r: (-r["confirmed"], r["ward"]))
-        zones = sorted(r["health_zone"] for r in data["by_zone"])
-        cols = [("Ward", "text"), ("Zone", "text"), ("Confirmed", "num"), ("Per 100,000", "num"), ("This period", "num"), ("Deaths", "num"), ("Alerts investigated", "num"), ("Vaccine coverage", "num")]
-        th = "".join(f'<th data-type="{t}"{" class=n" if t == "num" else ""}{" aria-sort=descending" if h == "Confirmed" else ""}><button type="button">{esc(h)}</button></th>' for h, t in cols)
+    def place(self, attrs):
+        refs, rows = self.refs, {r["area2"]: r for r in self.areas}
+        have = lambda k: all(r.get(k) is not None for r in self.areas)  # noqa: E731
+        measures = [x for x in [
+            ("rate", "rate", "int", f"{self.case} cases per 100,000, cumulative"),
+            ("period", "cases_period", "int", f"{self.case} cases reported this period"),
+            ("coverage", "coverage", "pct", "Vaccine coverage"),
+            ("investigation", "investigation_rate", "pct", "Alerts investigated"),
+        ] if have(x[1])]
+        cols = [(self.l2, "text", None, None)] + ([(self.l1, "text", "area1", None)] if self.multi else []) + [x for x in [
+            (self.case, "num", "cases", "int"), ("Per 100,000", "num", "rate", "int"), ("This period", "num", "cases_period", "int"),
+            ("Deaths", "num", "deaths", "int"), ("Alerts investigated", "num", "investigation_rate", "pct"), ("Vaccine coverage", "num", "coverage", "pct"),
+        ] if have(x[2]) and (x[2] != "deaths" or "deaths" in self.tot)]
+        th = "".join(f'<th data-type="{t}"{" class=n" if t == "num" else ""}{" aria-sort=descending" if key == "cases" else ""}><button type="button">{esc(h)}</button></th>' for h, t, key, _ in cols)
         trs, small = [], False
-        for r in wards:
-            w = r["ward"]
+        for r in sorted(self.areas, key=lambda r: (-r["cases"], r["area2"])):
+            w = r["area2"]
             dagger = ""
-            if r["population"] < SMALL_POPULATION:
+            if r.get("small_population"):
                 dagger, small = " &dagger;", True
-
-            def cell(col):
-                return f'<td class="n" data-v="{r[col]}">{refs.span(f"ward:{w}.{col}")}</td>'
-            trs.append(f'<tr data-ward="{esc(w)}" data-zone="{esc(r["health_zone"])}"><td data-v="{esc(w)}">{esc(w)}{dagger}</td><td data-v="{esc(r["health_zone"])}">{esc(r["health_zone"])}</td>'
-                       + cell("confirmed") + cell("rate_per_100k") + cell("confirmed_period") + cell("deaths") + cell("investigation_rate_pct") + cell("coverage_pct") + "</tr>")
-        opts = "".join(f'<option value="{esc(z)}">{esc(z)}</option>' for z in zones)
-        measure_opts = "".join(f'<option value="{k}">{esc(t)}</option>' for k, _, _, t, _ in MEASURES)
-        per_class = max(1, round(len(wards) / 5))
-        o = []
-        if geo:
-            o.append('<div class="place">')
-            o.append(f'<div class="map viz" id="map" data-measure="rate"><figure><figcaption>{"Wards of " + esc(place) if place else "Wards"}</figcaption>'
-                     f'<div class="controls js-only"><label>Colour by <select data-target="map" data-attr="measure">{measure_opts}</select></label></div>'
-                     f'{map_svg}{scales}<p class="note">Darker means higher. Classes hold about {per_class} wards each. Select a ward to highlight it in the table.</p></figure></div>')
-        else:
-            o.append('<div><p class="note">No ward boundaries were supplied, so there is no map. The ward table holds the same figures.</p>')
-        o.append('<div id="annex"><figure><figcaption>Ward table</figcaption>'
-                 f'<div class="controls js-only"><label>Health zone <select id="zone-filter"><option value="">All zones</option>{opts}</select></label></div>'
+            tds = [f'<td data-v="{esc(w)}">{esc(w)}{dagger}</td>']
+            for _, t, key, kind in cols[1:]:
+                if t == "text":
+                    tds.append(f'<td data-v="{esc(str(r.get(key)))}">{esc(str(r.get(key)))}</td>')
+                elif kind == "pct":
+                    tds.append(f'<td class="n" data-v="{r[key]}">{fmt(r[key], "pct")}</td>')
+                else:
+                    tds.append(f'<td class="n" data-v="{r[key]}">{refs.span(f"area:{w}.{key}")}</td>')
+            trs.append(f'<tr data-ward="{esc(w)}" data-zone="{esc(str(r.get("area1")))}">{"".join(tds)}</tr>')
+        o, map_note = [], ""
+        if self.geo and measures:
+            def tip(w):
+                r = rows[w]
+                lines = [w + (f", {r['area1']}" if self.multi else "")] + ([f"Population: {fmt(r['pop'])}"] if r.get("pop") else [])
+                lines += [f"{h}: {fmt(r[key], kind)}" for h, t, key, kind in cols[1:] if t == "num"]
+                return "\n".join(lines)
+            try:
+                svg, scales = build_map(self.geo["data"], self.geo["field"], rows, measures, tip, f"Map of {self.l2.lower()} areas")
+                opts = "".join(f'<option value="{k}">{esc(t)}</option>' for k, _, _, t in measures)
+                place = self.m.get("place")
+                o.append('<div class="place">'
+                         f'<div class="map viz" id="map" data-measure="{measures[0][0]}"><figure><figcaption>{esc(place) if place else esc(self.l2) + " areas"}</figcaption>'
+                         f'<div class="controls js-only"><label>Colour by <select data-target="map" data-attr="measure">{opts}</select></label></div>'
+                         f'{svg}{scales}<p class="note">Darker means higher. Select an area to highlight it in the table.</p></figure></div>')
+            except ValueError as err:
+                map_note = f'<p class="note">No map is shown: {esc(str(err))}. The table holds the figures.</p>'
+        elif not self.geo:
+            map_note = '<p class="note">No boundaries were supplied, so there is no map. The table holds the figures.</p>'
+        if not o:
+            o.append("<div>" + map_note)
+        group_filter = ""
+        if self.multi:
+            opts = "".join(f'<option value="{esc(z)}">{esc(z)}</option>' for z in self.groups)
+            group_filter = f'<div class="controls js-only"><label>{esc(self.l1)} <select id="zone-filter"><option value="">All</option>{opts}</select></label></div>'
+        o.append(f'<div id="annex"><figure><figcaption>By {esc(self.l2.lower())}</figcaption>{group_filter}'
                  f'<div class="wardbox"><table id="ward-table"><thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
-                 + (f'<p class="note">&dagger; Population under {fmt(SMALL_POPULATION, "int")}: rates move a long way on a few cases. Deaths are among confirmed and suspected cases.</p>' if small else "")
+                 + (f'<p class="note">&dagger; Population under {fmt(self.m.get("small_pop") or 10000)}: rates move a long way on a few cases.</p>' if small else "")
+                 + ('<p class="note">Deaths are among cases and records awaiting a test.</p>' if any(c[2] == "deaths" for c in cols) else "")
                  + "</figure></div></div>")
         return "".join(o)
 
-    def zone_table(self):
-        refs = self.refs
-        zrows = [[esc(z["health_zone"])] + [refs.span(f"zone:{z['health_zone']}.{c}") for c in ("population", "confirmed", "rate_per_100k", "confirmed_period", "deaths", "investigation_rate_pct", "coverage_pct")] for z in self.data["by_zone"]]
-        return simple_table(["Health zone", "Population", "Confirmed", "Per 100,000", "This period", "Deaths", "Alerts investigated", "Vaccine coverage"], zrows)
+    def area_groups(self, attrs):
+        keys = [("cases", self.case), ("cases_period", "This period"), ("deaths", "Deaths"), ("alerts", "Alerts"), ("investigated", "Investigated"), ("doses", "Doses given")]
+        keys = [(k, lab) for k, lab in keys if all(r.get(k) is not None for r in self.areas) and (k != "deaths" or "deaths" in self.tot)]
+        pop = all(r.get("pop") for r in self.areas)
+        head = [self.l1] + (["Population"] if pop else []) + [lab for _, lab in keys] + (["Per 100,000"] if pop else [])
+        out = []
+        for g in self.groups:
+            rs = [r for r in self.areas if str(r.get("area1")) == g]
+            p = sum(r["pop"] for r in rs) if pop else None
+            row = [esc(g)] + ([fmt(p)] if pop else []) + [fmt(sum(r[k] for r in rs)) for k, _ in keys]
+            out.append(row + ([fmt(1e5 * sum(r["cases"] for r in rs) / p)] if pop else []))
+        return simple_table(head, out)
 
-    def age(self):
-        refs, ages = self.refs, self.data["by_age_group"]
-        top_rate = max(a["rate_per_100k"] or 0 for a in ages) or 1
+    def age(self, attrs):
+        groups = list(self.I["person"]["age_groups"]) + ["unknown"]
+        cases = {g: sum(sum((r["age_sex"] or {}).get(sx, {}).get(g, 0) for sx in ("f", "m", "unknown")) for r in self.areas if r.get("age_sex")) for g in groups}
+        pop = {g: sum((r.get("pop_age") or {}).get(g, 0) for r in self.areas) for g in groups[:-1]} if all(r.get("pop_age") for r in self.areas) else None
+        adm = {g: sum((r.get("adm_age") or {}).get(g, 0) for r in self.areas) for g in groups} if all(r.get("adm_age") for r in self.areas) else None
+        dea = {g: sum((r.get("death_age") or {}).get(g, 0) for r in self.areas) for g in groups} if all(r.get("death_age") for r in self.areas) and "deaths" in self.tot else None
+        rate = {g: 1e5 * cases[g] / pop[g] for g in groups[:-1] if pop and pop.get(g)} if pop else {}
+        measure = rate or {g: cases[g] for g in groups[:-1]}
+        top = max(measure.values() or [0]) or 1
+        bars = []
+        for g in groups[:-1]:
+            if g not in measure:
+                continue
+            tip = f"Age {g}\n{self.case} cases: {fmt(cases[g])}" + (f"\nPopulation: {fmt(pop[g])}\nPer 100,000: {fmt(rate[g])}" if rate else "")
+            bars.append(f'<div>{esc(g)}</div><div title="{esc(tip)}"><div class="bar" style="width:{n(100 * measure[g] / top)}%"></div></div><div class="v">{fmt(measure[g])}</div>')
+        head = ["Age group", self.case] + (["Population", "Per 100,000"] if rate else []) + (["Admitted"] if adm else []) + (["Deaths"] if dea else [])
+        body = []
+        for g in groups:
+            if g == "unknown" and not cases[g]:
+                continue
+            row = ["Not recorded" if g == "unknown" else esc(g), fmt(cases[g])]
+            if rate:
+                row += [fmt(pop[g]) if g in pop and pop[g] else "n/a", fmt(rate[g]) if g in rate else "n/a"]
+            body.append(row + ([fmt(adm[g])] if adm else []) + ([fmt(dea[g])] if dea else []))
+        caption = f"{self.case} cases per 100,000 population, by age group" if rate else f"{self.case} cases by age group"
+        return (f'<figure class="viz"><figcaption>{esc(caption)}</figcaption>'
+                f'<div class="sub">Cumulative to {self.refs.span("cut_off")}.{" Cases with no age recorded are left out of rates." if rate else ""}</div><div class="rows">{"".join(bars)}</div></figure>'
+                + simple_table(head, body)
+                + ('<p class="note">Admissions and deaths here are among cases and records awaiting a test.</p>' if adm or dea else ""))
+
+    def severity_table(self, attrs):
+        refs, sev = self.refs, self.I.get("severity") or {}
+        rows = [[esc(h["label"]) + (f' <span class="note">({esc(h["note"])})</span>' if h.get("note") else "")]
+                + [refs.span(f"headline.{h['id']}.{k}") if h.get(k) is not None else "" for k in ("cumulative", "period", "previous")]
+                for h in self.I["headline"] if h["id"] in ("deaths", "admissions")]
+        out = simple_table(["", "Cumulative", "This period", "Previous period"], rows)
+        if sev.get("cfr_all_cases") is not None and sev.get("cfr_resolved") is not None:
+            known = sev.get("cases_outcome_known")
+            out += ('<p class="caveat">Fatality among cases depends on the denominator, and neither figure is reliable alone: '
+                    f'{fmt(sev["cfr_all_cases"], "pct")} of all {esc(self.case.lower())} cases have died so far (too low while outcomes are pending), and '
+                    f'{fmt(sev["cfr_resolved"], "pct")} of the {fmt(known)} with a recorded outcome (too high if deaths are recorded sooner than recoveries).'
+                    + (f' {fmt(sev["outcome_pending_pct"], "pct")} of cases have no outcome recorded.' if sev.get("outcome_pending_pct") is not None else "") + "</p>")
+        return out
+
+    def hospital_capacity(self, attrs):
+        hs = [h for h in self.I["hospitals"] if h.get("beds")]
+        if not hs:
+            raise Unavailable("no hospital has a number of beds")
+        if len(hs) > 8:  # too many to list: group by the type the data gives
+            groups = {}
+            for h in hs:
+                groups.setdefault(str(h.get("type") or "Hospitals").capitalize(), []).append(h)
+            items = [(f"{t} ({len(v)})", sum(h["estimated_in_hospital"] for h in v), sum(h["beds"] for h in v)) for t, v in sorted(groups.items())]
+        else:
+            items = [(h["hospital"], h["estimated_in_hospital"], h["beds"]) for h in sorted(hs, key=lambda h: -h["estimated_in_hospital"])]
+        if len(items) > 1:
+            items.append(("All hospitals", sum(h["estimated_in_hospital"] for h in hs), sum(h["beds"] for h in hs)))
         rows = []
-        for a in ages:
-            if a["rate_per_100k"] is None:
-                continue
-            g = a["age_group"]
-            tip = f"Age {g}\nConfirmed cases: {fmt(a['confirmed'], 'int')}\nPopulation: {fmt(a['population'], 'int')}\nPer 100,000: {fmt(a['rate_per_100k'], 'int')}"
-            rows.append(f'<div>{esc(g)}</div><div title="{esc(tip)}"><div class="bar" style="width:{n(100 * a["rate_per_100k"] / top_rate)}%"></div></div><div class="v">{refs.span(f"age:{g}.rate_per_100k")}</div>')
-        atab = [[esc(a["age_group"]), refs.span(f"age:{a['age_group']}.confirmed"),
-                 refs.span(f"age:{a['age_group']}.population") if a["population"] else "n/a",
-                 refs.span(f"age:{a['age_group']}.rate_per_100k") if a["rate_per_100k"] is not None else "n/a",
-                 refs.span(f"age:{a['age_group']}.admitted"),
-                 refs.span(f"age:{a['age_group']}.admitted_pct") if a["admitted_pct"] is not None else "n/a",
-                 refs.span(f"age:{a['age_group']}.deaths")] for a in ages]
-        return ('<figure class="viz"><figcaption>Confirmed cases per 100,000 population, by age group</figcaption>'
-                f'<div class="sub">Cumulative to {refs.span("cut_off")}. Cases with no age recorded are left out of rates.</div><div class="rows">{"".join(rows)}</div></figure>'
-                + simple_table(["Age group", "Confirmed", "Population", "Per 100,000", "Admitted", "Share admitted", "Deaths"], atab)
-                + '<p class="note">Deaths here are among confirmed cases. Age by sex is shown for the whole area only, never by ward.</p>')
+        for name, est, beds in items:
+            use = 100 * est / beds
+            over = " &#9650; over capacity" if use > 100 else ""
+            tip = f"{name}\nEstimated patients: {fmt(est)}\nBeds: {fmt(beds)}\nEstimated use: {fmt(use, 'pct')}"
+            rows.append(f'<div>{esc(name)}</div><div class="track" title="{esc(tip)}"><div style="width:{n(min(100, use))}%"></div></div>'
+                        f'<div class="v">{fmt(est)} of {fmt(beds)} beds, {fmt(use, "pct")}{over}</div>')
+        return ('<figure class="viz"><figcaption>Estimated patients in hospital against beds</figcaption>'
+                '<div class="sub">Estimated from the line list, not measured: records naming a hospital with no outcome recorded yet. '
+                f'Check against bed returns before acting on it.</div><div class="rows">{"".join(rows)}</div></figure>')
 
-    def severity_table(self):
-        refs = self.refs
-        sev = [["Deaths, confirmed and suspected", refs.span("S1"), refs.span("S2"), refs.span("S2.previous")],
-               ["Hospital admissions, confirmed and suspected", refs.span("S3"), refs.span("S4"), refs.span("S4.previous")]]
-        return simple_table(["", "Cumulative", "This period", "Previous period"], sev)
+    def surveillance(self, attrs):
+        I, tot, P, sv = self.I, self.tot, self.P, self.I.get("surveillance") or {}
+        stages = [(lab, k) for lab, k in (("Alerts raised", "alerts"), ("Alerts investigated", "investigated"), ("Alerts validated", "validated")) if k in tot]
+        frows = [[esc(lab), fmt(sum(tot[k])), fmt(sum(tot[k][-P:]))] for lab, k in stages]
+        frows.append(["Records in the line list", fmt(self.m["records"]), ""])
+        if "cases_test" in tot:
+            frows.append(["Tested", fmt(sum(tot["cases_test"]) + sum(tot["neg_test"])), fmt(sum(tot["cases_test"][-P:]) + sum(tot["neg_test"][-P:]))])
+        frows.append([f"{esc(self.case)} cases", fmt(I["counts"]["cases"]), fmt(I["counts"].get("cases_period")) if I["counts"].get("cases_period") is not None else ""])
+        parts = ['<figure><figcaption>From alert to case</figcaption>' + simple_table(["Stage", "Cumulative", "This period"], frows) + "</figure>"]
+        if "cases_test" in tot:
+            pos, neg = self._weekly("cases_test"), self._weekly("neg_test")
+            prow = [[esc(short_date(start)) + (" (part week)" if nd < 7 else ""), fmt(pos[i] + neg[i]), fmt(pos[i]),
+                     fmt(100 * pos[i] / (pos[i] + neg[i]), "pct") if pos[i] + neg[i] else "n/a"] for i, (start, _, _, nd) in enumerate(self.weeks)][-12:]
+            parts.append('<figure><figcaption>Tests and positivity by week of test</figcaption>' + simple_table(["Week starting", "Tested", "Positive", "Share positive"], prow) + "</figure>")
+        below = sorted((r for r in self.areas if r.get("investigation_rate") is not None and r["investigation_rate"] < 90), key=lambda r: r["investigation_rate"])
+        note = ""
+        if below:
+            note = (f'<p class="note" style="margin-top:10px">{esc(self.l2)} areas investigating under 90% of alerts, lowest first: '
+                    + ", ".join(f'{esc(r["area2"])} ({fmt(r["investigation_rate"], "pct")})' for r in below) + ".</p>")
+        cls = "two" if len(parts) > 1 else ""
+        return f'<div class="{cls}" style="margin-top:0;border-top:0;padding-top:0">{"".join(parts)}</div>{note}'
 
-    def hospital_capacity(self):
-        refs, rows = self.refs, []
-        for h in self.data["hospitals"]:
-            g = h["group"]
-            if h["use_pct"] is None:
-                continue
-            over = " &#9650; over capacity" if h["use_pct"] > 100 else ""
-            tip = f"{g}\nEstimated patients: {fmt(h['estimated_patients'], 'int')}\nOutbreak beds: {fmt(h['beds'], 'int')}\nEstimated use: {fmt(h['use_pct'], 'pct')}"
-            rows.append(f'<div>{esc(g)}</div><div class="track" title="{esc(tip)}"><div style="width:{n(min(100, h["use_pct"]))}%"></div></div>'
-                        f'<div class="v">{refs.span(f"hospital:{g}.estimated_patients")} of {refs.span(f"hospital:{g}.beds")} beds, {refs.span(f"hospital:{g}.use_pct")}{over}</div>')
-        if not rows:
-            raise KeyError("no hospital group has both beds and an estimate of patients")
-        return ('<figure class="viz"><figcaption>Estimated patients in hospital against outbreak beds</figcaption>'
-                f'<div class="sub">Estimated from the line list, not measured. {esc(refs.ind["S8"]["caveats"][0])}</div><div class="rows">{"".join(rows)}</div></figure>')
+    def vaccination_table(self, attrs):
+        v = self.I["vaccination"]
+        if self.multi:
+            rows = []
+            for g in self.groups:
+                rs = [r for r in self.areas if str(r.get("area1")) == g]
+                p, dz, cs = sum(r.get("pop") or 0 for r in rs), sum(r.get("doses") or 0 for r in rs), sum(r["cases"] for r in rs)
+                rows.append([esc(g), fmt(p) if p else "n/a", fmt(dz), fmt(100 * dz / p, "pct") if p else "n/a", fmt(1e5 * cs / p) if p else "n/a"])
+            head = self.l1
+        else:
+            rows = [[esc(r["area2"]), fmt(r.get("pop")), fmt(r.get("doses") or 0), fmt(r.get("coverage"), "pct"), fmt(r.get("rate"))] for r in self.areas]
+            head = self.l2
+        return (simple_table([head, "Population", "Doses given", "Coverage", f"{self.case} cases per 100,000"], rows)
+                + (f'<p class="note">{esc(v["note"].capitalize())}.</p>' if v.get("note") else ""))
 
-    def surveillance(self):
-        data, refs, m, weekly = self.data, self.refs, self.m, self.weekly
-        frows = [[esc(f["stage"]), fmt(f["cumulative"], "int"), fmt(f["period"], "int")] for f in data["funnel"]]
-        prow = [[esc(f"{short_date(w['week_start'])}" + (" (part week)" if w["partial_week"] else "")), fmt(w["confirmed_by_reporting"] + w["ruled_out_by_reporting"], "int"),
-                 fmt(w["confirmed_by_reporting"], "int"), fmt(w["positivity_by_reporting_pct"], "pct")] for w in weekly]
-        below = [r for r in sorted(data["by_ward"], key=lambda r: r["investigation_rate_pct"]) if r["investigation_rate_pct"] < m["parameters"]["investigation_target_pct"]]
-        below_txt = ", ".join(f'{esc(r["ward"])} ({refs.span("ward:" + r["ward"] + ".investigation_rate_pct")})' for r in below)
-        return ('<div class="two" style="margin-top:0;border-top:0;padding-top:0">'
-                '<figure><figcaption>From alert to confirmed case</figcaption>' + simple_table(["Stage", "Cumulative", "This period"], frows) + "</figure>"
-                '<figure><figcaption>Tests and positivity by week of reporting</figcaption>' + simple_table(["Week starting", "Tested", "Confirmed", "Positive"], prow) + "</figure></div>"
-                + (f'<p class="note" style="margin-top:10px">Wards investigating under {refs.span("param:investigation_target_pct")} of alerts, lowest first: {below_txt}.</p>' if below else ""))
+    def contacts_table(self, attrs):
+        c = self.I["contacts"]
+        rows = [[lab, fmt(c[k])] for lab, k in (("Contacts listed", "listed"), ("Under follow-up in the register", "register_under_followup"),
+                                                ("Of those, in active follow-up", "active"), ("Lost to follow-up", "lost"), ("Became a case", "became_cases")) if c.get(k) is not None]
+        return (simple_table(["Status", "Contacts"], rows)
+                + (f'<p class="note">Active follow-up: {esc(c["definition"])}.</p>' if c.get("definition") else ""))
 
-    def vaccination_table(self):
-        refs = self.refs
-        vrows = [[esc(z["health_zone"])] + [refs.span(f"zone:{z['health_zone']}.{c}") for c in ("population", "doses", "coverage_pct", "rate_per_100k")] for z in self.data["by_zone"]]
-        return (simple_table(["Health zone", "Population", "Doses given", "Coverage", "Confirmed cases per 100,000"], vrows)
-                + f'<p class="note">{esc(refs.ind["X3"]["caveats"][0])}</p>')
+    def serosurvey_table(self, attrs):
+        s = self.I["serosurvey"]
+        rows = [[lab, fmt(s[k])] for lab, k in (("People tested", "tested"), ("Positive", "positive"), ("Positive and never notified as a case", "positive_never_notified")) if s.get(k) is not None]
+        when = f" Samples taken {date_range(s['sampling'])}." if s.get("sampling") else ""
+        return simple_table(["Serosurvey", "People"], rows) + f'<p class="note">The people surveyed are not a sample of the whole population.{when}</p>'
 
-    def contacts_table(self):
-        labels = {"case": "Became a case", "lost_to_followup": "Lost to follow-up", "under_followup": "Under follow-up in the register", "unknown": "Status unknown"}
-        crows = [[esc(labels.get(c["status"], c["status"])), fmt(c["contacts"], "int")] for c in self.data["contacts_by_status"]]
-        return simple_table(["Status in the register", "Contacts"], crows) + f'<p class="note">{esc(self.refs.ind["T3"]["caveats"][0])}</p>'
-
-    def data_notes(self):
+    def data_notes(self, attrs):
         m, refs = self.m, self.refs
-        c = m["completeness_pct"]
-        notes = [
-            f'Source of this report\'s own counts: {esc(m["source_file"])}. Data to the end of {refs.span("cut_off")}.',
-            f'{refs.span("meta:rows_read")} line-list rows were read. {refs.span("meta:duplicate_rows_removed")} duplicate rows were removed, leaving {refs.span("meta:records_after_deduplication")} records. '
-            'Rows were treated as the same record when they agreed on every field that both had filled in.',
-            f'Fields recorded: onset date {fmt(c["date_onset"], "pct")}, reporting date {fmt(c["date_reporting"], "pct")}, age {fmt(c["age"], "pct")}, sex {fmt(c["sex"], "pct")} of records.',
-            f'Incomplete: onset-date counts from {esc(long_date(m["onset_provisional_from"]))}; reporting-date counts from {esc(long_date(m["reporting_provisional_from"]))}, while tests are pending.',
-            "No names, record identifiers or individual records are included in this file.",
-        ]
+        notes = []
+        src = [os.path.basename(str(s)) for s in (m.get("sources") or [])]
+        notes.append((f"Source of this report's own counts: {esc(join_words(src))}. " if src else "") + f'Data to the end of {refs.span("cut_off")}.')
+        dd = m.get("dedup") or {}
+        if dd.get("rows_in") is not None and dd.get("records_out") is not None:
+            notes.append(f'{fmt(dd["rows_in"])} line-list rows were read. {fmt(dd["rows_in"] - dd["records_out"])} duplicate rows were merged, leaving {fmt(dd["records_out"])} records.'
+                         + (f' {esc(str(dd["rule"]))}' if dd.get("rule") else ""))
+        comp = self.I.get("completeness") or {}
+        if comp:
+            names = {"date_onset": "onset date", "date_report": "reporting date", "age": "age", "sex": "sex", "outcome": "outcome", "vaccination_status": "vaccination status"}
+            notes.append("Fields recorded: " + ", ".join(f"{names.get(k, k)} {fmt(v, 'pct')}" for k, v in comp.items() if v is not None) + " of records.")
+        inc, pend = int(m.get("incomplete_days") or 0), int(m.get("pending_test_days") or 0)
+        if inc or pend:
+            bits = ([f"onset-date counts for the last {inc} days"] if inc else []) + ([f"reporting-date counts for the last {pend} days, while tests are pending"] if pend else [])
+            notes.append("Incomplete: " + "; ".join(bits) + ".")
+        notes.append("No names, record identifiers or individual records are included in this file.")
         return "<ul>" + "".join(f"<li>{x}</li>" for x in notes) + "</ul>"
 
 
 # ---------------------------------------------------------------- putting the writer's page together
 
-OWN_TAG = re.compile(r"""<div\b[^>]*\bdata-own\s*=\s*["']?([\w-]+)["']?[^>]*>\s*</div>""", re.I)
+OWN_TAG = re.compile(r"""(<div\b[^>]*\bdata-own\s*=\s*["']?([\w-]+)["']?[^>]*>)\s*</div>""", re.I)
 SOURCES_TAG = "\u0000sources\u0000"
 
 
@@ -641,24 +802,28 @@ def place_own(body, own, log):
     seen = set()
 
     def one(m):
-        name = m.group(1).lower()
+        name = m.group(2).lower()
         if name == "sources":
             return SOURCES_TAG
         if name not in Own.PARTS:
-            sys.exit(f'Unknown data-own="{name}". The parts this skill can draw are: {", ".join(Own.PARTS)}, and "sources" for the list of files used.')
+            sys.exit(f'Unknown data-own="{name}". The parts are: {", ".join(Own.PARTS)}, and "sources" for the list of files used. '
+                     "Run build_report.py --workdir WORK --list-parts to see which of them this dataset supports.")
         if name in seen:
             sys.exit(f'data-own="{name}" is placed twice. Each part can be placed once.')
         seen.add(name)
         try:
-            return f'<!--gen--><div class="own" data-own="{name}">{own.render(name)}</div><!--/gen-->'
+            return f'<!--gen--><div class="own" data-own="{name}">{own.render(name, embed.attrs(m.group(1)))}</div><!--/gen-->'
+        except Unavailable as why:
+            log(f"note: the part '{name}' is left out: {why}. Remove it from the report, or say in the text why it is absent.")
+            return f'<p class="note">Not shown: {esc(str(why))}.</p>'
         except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError) as err:
-            log(f"note: the part '{name}' is left out: the indicators file does not hold what it needs ({err!r})")
-            return f'<p class="note">This report\'s own {esc(name)} view is left out: the data for it was not available.</p>'
+            log(f"note: the part '{name}' could not be drawn from this dataset ({err!r}) and is left out. Tell the user: it is a gap in the skill, not in the data.")
+            return '<p class="note">Not shown: this view could not be drawn from the data supplied.</p>'
     return OWN_TAG.sub(one, body), seen
 
 
 def fill_placeholders(text, refs):
-    """{{C2}} in the writer's text becomes the figure from the indicators file. Scripts and styles are left alone."""
+    """{{counts.cases}} in the writer's text becomes the figure from the indicators file. Scripts and styles are left alone."""
     parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)", text, flags=re.S | re.I)
     for i, p in enumerate(parts):
         if i % 2 == 0:
@@ -700,9 +865,10 @@ def menu_and_ids(body):
     return body, "".join(links)
 
 
-def sources_block(emb, indicators_path):
+def sources_block(emb, own_files):
     """The files the report shows or cites, as a list for the reader."""
-    files = [p for p in emb.sources if os.path.abspath(p) != os.path.abspath(indicators_path)]
+    skip = {os.path.abspath(p) for p in own_files}
+    files = [p for p in emb.sources if os.path.abspath(p) not in skip]
     if not files:
         return ""
     root = os.path.commonpath(files) if len(files) > 1 else os.path.dirname(files[0])
@@ -718,9 +884,7 @@ def sources_block(emb, indicators_path):
             f'<p class="note">Folders are given from the common folder of these files. Each figure and table from another analysis keeps the limits of the analysis that made it.</p><ul>{items}</ul></details><!--/gen-->')
 
 
-def build(data, body_text, geo, template, opts, emb, log=print):
-    if data["meta"].get("schema_version") not in KNOWN_SCHEMAS:
-        sys.exit(f"Unknown indicators schema version: {data['meta'].get('schema_version')!r}")
+def build(data, body_text, geo, template, opts, emb, defs, log=print):
     refs = Refs(data)
     body = re.sub(r"<!--.*?-->", "", body_text, flags=re.S)
     if not re.search(r"<section\b", body, flags=re.I):
@@ -729,9 +893,9 @@ def build(data, body_text, geo, template, opts, emb, log=print):
         if marker in body.lower():
             sys.exit(f"The report body is a fragment: leave out {marker}. The page around it comes from the template.")
     body = fill_placeholders(body, refs)
-    body, placed = place_own(body, Own(data, geo, refs, opts.place), log)
+    body, placed = place_own(body, Own(data, geo, refs, defs), log)
     body = emb.all(body)
-    block = sources_block(emb, opts.indicators)
+    block = sources_block(emb, [opts.indicators])
     if SOURCES_TAG in body:
         body = body.replace(SOURCES_TAG, block or '<p class="note">No other files are shown or cited.</p>')
     elif block:
@@ -747,15 +911,16 @@ def build(data, body_text, geo, template, opts, emb, log=print):
         issue.append(f"issued {esc(long_date(opts.issue_date))}")
     if issue:
         meta_line.append(f"<span>{', '.join(issue)}</span>")
-    if opts.issuer:
-        meta_line.append(f"<span>{esc(opts.issuer)}</span>")
+    issuer = opts.issuer or m.get("issuer")
+    if issuer:
+        meta_line.append(f"<span>{esc(issuer)}</span>")
     if opts.status == "draft":
         status = "<strong>DRAFT FOR REVIEW</strong> &middot; Generated with AI assistance. Not yet checked by a person."
     else:
         status = "<strong>REVIEWED</strong> &middot; Generated with AI assistance and checked by a person."
     others = len([p for p in emb.sources if os.path.abspath(p) != os.path.abspath(opts.indicators)])
-    footer = (f'This report\'s own counts: {esc(m["source_file"])} &middot; data to {esc(long_date(m["cut_off"]))} &middot; {fmt(m["duplicate_rows_removed"], "int")} duplicate rows removed &middot; '
-              f'period {m["parameters"]["period_days"]} days.'
+    src = [os.path.basename(str(s)) for s in (m.get("sources") or [])]
+    footer = ((f"This report's own counts: {esc(join_words(src))} &middot; " if src else "") + f'data to {esc(long_date(m["cutoff"]))} &middot; period {m.get("period_days", 7)} days.'
               + (f' {others} other file{"s" if others != 1 else ""} shown or cited, listed under Sources.' if others else "")
               + ' This file is self-contained and loads nothing from the internet.')
     slots = {"title": esc(opts.title), "header_meta": "".join(meta_line), "status": status, "body": body, "footer": footer, "menu": menu}
@@ -784,20 +949,50 @@ def summary_md(data, body, refs, opts):
                 lines.append(("- " if kind.lower() == "li" else "") + text)
         lines.append("")
     lines += ["## Headline figures", "", "| Indicator | Cumulative | This period | Previous period |", "|---|---|---|---|"]
-    for label, cum, per in HEADLINE_ROWS:
-        if cum in refs.ind:
-            has = per and per in refs.ind
-            lines.append(f"| {label} | {refs.text(cum)} | {refs.text(per) if has else ''} | {refs.text(per + '.previous') if has else ''} |")
-    lines += ["", "The most recent onset-date figures are incomplete and do not show a decline. Full report: the HTML file alongside this summary.", ""]
+    for h in data.get("headline") or []:
+        cells = [fnum(h[k]) if h.get(k) is not None else "" for k in ("cumulative", "period", "previous")]
+        lines.append(f"| {h['label']} | {cells[0]} | {cells[1]} | {cells[2]} |")
+    lines += ["", "The most recent figures are incomplete and do not show a decline. Full report: the HTML file alongside this summary.", ""]
     return "\n".join(lines)
+
+
+def load_geo(path, data, workdir, log):
+    """The boundaries for the map: the file given, or the one the mapping named. Returns {"data", "field"} or None."""
+    b = data["meta"].get("boundaries") or {}
+    if isinstance(b, str):
+        b = {"file": b}
+    file = path or (os.path.join(workdir, "clean", b["file"]) if b.get("file") else None)
+    if not file:
+        return None
+    if not os.path.isfile(file):
+        if path:
+            sys.exit(f"Boundary file not found: {path}")
+        log(f"note: the boundary file named in the mapping is not there ({file}); the report is built without a map")
+        return None
+    geo = json.load(open(file, encoding="utf-8"))
+    names = {r["area2"] for r in data.get("areas") or []}
+    feats = geo.get("features") or []
+    field = b.get("area2_field")
+    if not field or any(field not in (f.get("properties") or {}) for f in feats):
+        # find the property whose values are the area names of the data
+        keys = set.intersection(*[set((f.get("properties") or {}).keys()) for f in feats]) if feats else set()
+        field = next((k for k in sorted(keys) if {str(f["properties"][k]) for f in feats} == names), None)
+    if not field:
+        if path:
+            sys.exit(f"{file}: no property of its features holds the area names of the data ({', '.join(sorted(names)[:5])}...). "
+                     "Pass the boundary file for the same areas, or leave --geo out to build without a map.")
+        log("note: the boundary file's areas are not the areas of the data; the report is built without a map")
+        return None
+    return {"data": geo, "field": field}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--indicators", required=True)
+    ap.add_argument("--workdir", required=True, help="the work folder: its indicators/indicators.json holds this skill's own figures, and each product in its report/ folder becomes a tab")
+    ap.add_argument("--indicators", help="the indicators file, if not WORK/indicators/indicators.json")
     ap.add_argument("--body", help="the report as you wrote it: an HTML fragment of <section> elements (references/composing.md)")
-    ap.add_argument("--list-parts", action="store_true", help="list the parts this skill can draw (data-own) and stop")
-    ap.add_argument("--geo", help="ward boundaries (GeoJSON, 'ward' property); without it the report has no map")
+    ap.add_argument("--list-parts", action="store_true", help="list the parts this skill can draw for this dataset (data-own) and stop")
+    ap.add_argument("--geo", help="boundaries for the map (GeoJSON), if not the file named in the mapping")
     ap.add_argument("--out")
     ap.add_argument("--template", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "assets", "report-template.html"))
     ap.add_argument("--summary-out")
@@ -805,40 +1000,49 @@ def main():
     ap.add_argument("--root", action="append", default=[], help="a folder that paths in the body may start from, as well as the body's own folder and the current folder; may be given more than once")
     ap.add_argument("--max-image-px", type=int, default=1400, help="figures wider than this are made smaller (needs Pillow)")
     ap.add_argument("--title", default="Situation Report")
-    ap.add_argument("--place", help="name of the place, for chart and map captions")
+    ap.add_argument("--place", help=argparse.SUPPRESS)  # the place now comes from the mapping; accepted so that older commands still run
     ap.add_argument("--report-number")
     ap.add_argument("--issue-date")
     ap.add_argument("--issuer")
     ap.add_argument("--status", choices=["draft", "reviewed"], default="draft")
-    ap.add_argument("--workdir", help="work folder of the other products: each one found in its report/ folder becomes a tab of this page")
+    ap.add_argument("--no-tabs", action="store_true", help="build the Situation report alone, without the products in WORK/report/")
     a = ap.parse_args()
-    if a.list_parts:
-        for name, what in Own.PARTS.items():
-            print(f'<div data-own="{name}"></div>\n    {what}')
-        print('<div data-own="sources"></div>\n    the list of files the report shows or cites (added at the end if you do not place it)')
-        return
-    if not a.body or not a.out:
-        ap.error("--body and --out are required")
 
     def read(path):
         with open(path, encoding="utf-8") as f:
             return f.read()
+    a.indicators = a.indicators or os.path.join(a.workdir, "indicators", "indicators.json")
+    if not os.path.isfile(a.indicators):
+        sys.exit(f"No indicators file at {a.indicators}. Run inspect_data.py, prepare_data.py and epi_indicators.py first (SKILL.md steps 1 and 2).")
+    data = json.loads(read(a.indicators))
+    if "meta" not in data or "cutoff" not in data["meta"]:
+        sys.exit(f"{a.indicators} is not an indicators file written by epi_indicators.py.")
+    defs = json.loads(read(DEFINITIONS)) if os.path.isfile(DEFINITIONS) else {}
+    geo = load_geo(a.geo, data, a.workdir, print)
+    if a.list_parts:
+        own = Own(data, geo, Refs(data), defs)
+        print("Parts this dataset supports:")
+        for name, what in Own.PARTS.items():
+            if not own.available(name):
+                print(f'  <div data-own="{name}"></div>\n      {what}')
+        print('  <div data-own="sources"></div>\n      the list of files the report shows or cites (added at the end if you do not place it)')
+        missing = [(name, own.available(name)) for name in Own.PARTS if own.available(name)]
+        if missing:
+            print("Not available for this dataset:")
+            for name, why in missing:
+                print(f"  {name}: {why}")
+        return
+    if not a.body or not a.out:
+        ap.error("--body and --out are required")
     if a.issue_date:
         try:
             d(a.issue_date)
         except ValueError:
             sys.exit(f"--issue-date must be YYYY-MM-DD, got {a.issue_date!r}")
-    geo = json.loads(read(a.geo)) if a.geo else None
-    if geo is not None:
-        feats = geo.get("features") or []
-        if not feats or any("ward" not in (f.get("properties") or {}) for f in feats):
-            sys.exit(f"{a.geo} is not a ward boundary file: every feature needs a 'ward' property. "
-                     "Pass the file with one feature per ward (not health zones), or leave --geo out to build without a map.")
-    data = json.loads(read(a.indicators))
     emb = embed.Embedder([os.path.dirname(os.path.abspath(a.body)), os.getcwd()] + a.root, max_image_px=a.max_image_px)
     emb.sources.append(os.path.abspath(a.indicators))
-    page, summary = build(data, read(a.body), geo, read(a.template), a, emb)
-    if a.workdir:
+    page, summary = build(data, read(a.body), geo, read(a.template), a, emb, defs)
+    if not a.no_tabs:
         from unified import add_tabs  # the other products, as tabs of the same page
         page = add_tabs(page, a.workdir, data)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
