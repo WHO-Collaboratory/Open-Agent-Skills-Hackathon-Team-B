@@ -60,7 +60,7 @@ Reference guides: [references/methods.md](references/methods.md) (9-method decis
      --positive-value positive --out-dir outputs/rt
    ```
 3. **Cross-check with at least two independent methods** (e.g., `cori` with overdispersion $\phi$ vs `gp_renewal` or `wt` or `growth_report`), and never rely on naive unshifted report-date fitting or median-only nowcast plug-ins.
-4. **Optional meta-audit & human review:** Run `modeling-audit` (`--task rt`) and `human-review-report` (`crude_checks.R rt`) before releasing $R_t$ conclusions.
+4. **Optional meta-audit & human review:** Run `modeling-audit` (`--task rt`) and `human-review-report` (crude week-on-week growth → R bracket cross-check) before releasing $R_t$ conclusions.
 
 ## Outputs & Downstream Handoff Contract
 - `rt_posterior.csv` (and `outputs/rt_posterior.csv`): Standardized 9-quantile grid (`day_or_date, rt_q01, rt_q025, rt_q05, rt_q25, rt_q50, rt_q75, rt_q95, rt_q975, rt_q99, prob_rt_gt_1, infections_q50, infections_q025, infections_q975, method, date_type, is_right_edge, reliable`) consumed by **`forecasting`** (`--rt-file`) and **`forecast-evaluation`**.

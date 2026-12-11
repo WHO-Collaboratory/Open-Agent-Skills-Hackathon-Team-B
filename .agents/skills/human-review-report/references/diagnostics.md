@@ -39,6 +39,11 @@ others do not apply (for example "closed-form posterior, no MCMC").
 
 ## Fit to data
 
+- Quantitative summaries: mean error (bias; sign shows over- or
+  under-prediction), mean absolute error (size of misfit, in data units),
+  log-likelihood (for comparing fits to the same data).
+- Qualitative: plot fitted against observed; does the model reproduce the
+  data it was calibrated to, including peaks and turning points?
 - Posterior or bootstrap predictive check: share of observations inside the
   95% predictive interval (about 95%), longest run outside on one side (runs
   of ≥ 5 mean systematic misfit), misfit mostly on one side (bias), misfit
@@ -82,17 +87,32 @@ others do not apply (for example "closed-form posterior, no MCMC").
 - Denominators stated and plausible; small cells flagged or suppressed.
 - No convergence diagnostics apply; say so.
 
-## Method validation
+## Validation
 
-- Simulation recovery: coverage of the 95% interval and bias when the method
-  is run on simulated data with a known truth (the `rt-estimation` skill
-  reports this in `references/methods.md`).
-- Retrospective: estimates made with earlier data against what was later
-  observed.
-- Reproducibility: rerun with another seed; results should differ only in
-  the Monte Carlo error.
+No single checklist fits every model; choose what matters for this one and
+say why others were not done (WHO 2025, Annex 4; see
+`evaluation_questions.md`).
 
-## Bundled implementation
-`scripts/diagnostics.R` computes R-hat, bulk ESS, correlation matrices and
-flags, condition number and failed Hessian checks from a covariance matrix,
-and predictive-interval coverage with run lengths.
+| Type | What it is | Typical check | Concern if |
+|---|---|---|---|
+| Face validity | Experts judge structure, inputs, assumptions and results | Review by a subject-matter expert not involved in the analysis | key mechanism missing or implausible |
+| Internal validity (verification) | Code and calculations do what is intended | Recount totals by hand; rerun with another seed or tool; test cases with known answers; simulation recovery (coverage of the 95% interval and bias on simulated data with known truth) | results change with seed beyond Monte Carlo error; coverage < 85% |
+| Cross-validation | Performance on data not used for fitting | Hold out a period, area or subset; refit with different subsets or parameter sets | out-of-sample fit much worse than in-sample (over-fitting) |
+| External validity | Agreement with real-world observations or other studies | Compare with independent data (another surveillance stream, serosurvey, published estimates) | unexplained large gaps |
+| Predictive validity | Later observed outcomes fall in the predicted range | Retrospective: estimates made with earlier data vs what was later observed; prospective: state what to compare and when | observations repeatedly outside the interval |
+| Multi-model comparison | Different models answer the same question | Compare structure, inputs and outputs; explain differences | models agree only because they share inputs |
+
+For projections and scenario models also check:
+- the model reproduces historical data before it is used to project;
+- which inputs or assumptions influence the output most (tornado or
+  variance-based sensitivity; `uncertainty-analysis`): these are the data
+  worth collecting.
+
+A good fit to historical data is necessary, not sufficient: an
+over-parameterised model can fit the past closely and project poorly.
+
+## Computing diagnostics
+Use the diagnostics built into the fitting software (for example the
+posterior summary of Stan or similar, optimiser convergence codes, the
+covariance matrix of an MLE fit). Write the values and thresholds into the
+review; no bundled code is needed.

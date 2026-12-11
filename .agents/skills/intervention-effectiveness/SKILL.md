@@ -53,7 +53,7 @@ Inventory all available roles (`R1–R8` for Track A; `N1–N4` for Track B) and
 
 **Track B — Non-Pharmaceutical & Policy Interventions (see [references/npi_methods.md](references/npi_methods.md)):**
 - **`NPI-1` Interrupted Time Series (ITS)** on `rt-estimation` `rt_draws.csv` (propagating full $R_t$ uncertainty across draws).
-- **`NPI-2` Before / After Case Reproduction Number ($R_c$)** consuming Wallinga–Teunis `rt_draws.csv` + crude cross-check via `human-review-report/scripts/crude_checks.R before-after`.
+- **`NPI-2` Before / After Case Reproduction Number ($R_c$)** consuming Wallinga–Teunis `rt_draws.csv` + crude before/after growth cross-check from `human-review-report` (`references/crude_checks.md`).
 - **`NPI-3` Staggered Regional Difference-in-Differences (DiD) / Synthetic Control** (parallel pre-trend test + mobility spillover check).
 - **`NPI-4` Mobility / Contact-Reduction Mediation Check** (detects voluntary anticipation prior to mandate).
 - Enforce the **Co-Intervention Rule** (refuse single-NPI attribution when multiple interventions overlap within $\pm 5$ days) and run **E-value sensitivity** (`uncertainty-analysis/scripts/bias_analysis.R evalue`).
