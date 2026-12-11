@@ -1,2 +1,0 @@
-task_scope,n_regions,n_age_groups,has_age,has_mobility,has_vacc,has_alerts,has_linelist,has_contacts,has_serosurvey,has_facilities,has_hospital,has_outcome,has_population,model_tier_selected,parsimony_rationale
-auto,30,4,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE,Tier 2: Modular Spatial-Age SEIRV (30 regions x 4 ages),"Data has 30 regions x 4 age groups (mobility=TRUE, vacc=TRUE, scope=auto): Modular SEIRV evaluated head-to-head against simpler Renewal and naive baselines."

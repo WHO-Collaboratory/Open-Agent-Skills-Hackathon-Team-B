@@ -1,5 +1,0 @@
-run_id,run_name,source_file,format,status,sheets_in_file,sheets_extracted,rows_extracted,errors,warnings,infos,previous_run_id,language,sha256
-20261210T143236Z,2026-12-10 14:32 UTC: areas.geojson,areas.geojson,geojson,not_a_workbook,,,,0,0,0,,R,4d440d46808fb2b1192d28c2f5dfdd40661e66c9464c1a07aa2882f7d35d318f
-20261210T143236Z,2026-12-10 14:32 UTC: health_zones.geojson,health_zones.geojson,geojson,not_a_workbook,,,,0,0,0,,R,9ebfa53da16cb36ef2336dbb37bcdff14fba07fef825f6492a5fbd45349755c7
-20261210T143236Z,2026-12-10 14:32 UTC: outbreak_data_2026-04-29.xlsx,outbreak_data_2026-04-29.xlsx,xlsx,complete,9,9,63791,0,0,17,,R,648dac3f2b646f392d84474677eb66a7f949f7f9815cf030704c10f31d91706a
-20261210T143236Z,2026-12-10 14:32 UTC: ~$outbreak_data_2026-04-29.xlsx,~$outbreak_data_2026-04-29.xlsx,lock_file,skipped,,,,0,0,1,,R,
