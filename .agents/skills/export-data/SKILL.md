@@ -77,7 +77,11 @@ the format only, never the content.
    `source_excel_rows`, `n_source_rows`, `row_id`). Confirm with the user whether
    to export canonical `target_column` names (promoting `<col>__clean` to the
    canonical date name and dropping internal scaffolding while keeping `pii_key`
-   if redacted) or retain the full audit columns. Record the choice in the manifest.
+   if redacted) or retain the full audit columns. *(If `outputs/00_pipeline/settings.json`
+   sets `decision_mode: "batch_in_handover"`, default to canonical `target_column`
+   names with `<col>__clean` promoted and `pii_key` kept if redacted, and record
+   the choice in `export_manifest.md` and `pipeline_summary.md` as Pending human
+   sign-off.)* Record the choice in the manifest.
 
    These rules hold in every format:
    - The same rows in the same order, and the same columns with the same

@@ -22,6 +22,12 @@ description: Before any data cleaning, lists every way an outbreak dataset could
 - R with readxl, stringdist and jsonlite: `install.packages(c("readxl", "stringdist", "jsonlite"))`.
 - Python 3 with z3-solver and openpyxl, for the check only:
   `python -m pip install z3-solver openpyxl` (on Windows try `python`, then `py`).
+- **Pipeline pathway (`outputs/00_pipeline/settings.json`):** never install
+  packages without user permission. If `z3_pathway` is `"skip_z3"` (R-only),
+  run `dq_overview.R` and `dq_run.R` in R and write `dq_profile.md` without
+  `check_dq.py`; if running Python-only without R, run equivalent 12-dimension
+  checks in Python (`../data-management-pipeline/references/dependency-map.md`)
+  and log the pathway choice as a decision and caveat.
 - In this skill's folder (`.agents/skills/dq-dimensions/`):
   - `references/dimensions.md`: the 12 dimensions and the column kinds. Read it first.
   - `references/checks_schema.md`: the format of `dq_checks.json` and the helpers.

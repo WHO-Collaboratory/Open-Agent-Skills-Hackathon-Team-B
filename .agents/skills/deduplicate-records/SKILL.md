@@ -92,7 +92,11 @@ continuing: `F` and `female` in the same column will hide duplicates.
    the config gives no identifier or more than one, or if any column's
    `status` is not `confirmed`. Without a config, propose the columns from
    the data. Do not proceed on unconfirmed columns, and do not edit the
-   config.
+   config. *(Exception: if `outputs/00_pipeline/settings.json` explicitly sets
+   `decision_mode: "batch_in_handover"`, proceed using conservative exact-match
+   comparison columns, keep all ambiguous/conflicting groups in
+   `{table}_duplicates_review.csv`, and record every assumed role in
+   `pipeline_summary.md` as Pending human sign-off.)*
 
 4. **Add a row number.** Add a column `row_id` holding each row's position in
    the input, unless one exists. Use it, not the identifier, to refer to rows:

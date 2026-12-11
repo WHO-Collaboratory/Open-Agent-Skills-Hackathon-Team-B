@@ -16,8 +16,13 @@ description: Reads an outbreak scenario briefing, extracts the requirements for 
 
 ## Tools and resources
 - Python 3 with `z3-solver` and `openpyxl`, for the check only. Install if
-  missing: `python -m pip install z3-solver openpyxl` (on Windows try
-  `python`, then `py`, then `python3`).
+  missing (only with user permission): `python -m pip install z3-solver openpyxl`
+  (on Windows try `python`, then `py`, then `python3`).
+- **Pipeline pathway (`outputs/00_pipeline/settings.json`):** if `z3_pathway` is
+  `"skip_z3"` (for example, in an R-only environment where Python/`z3-solver`
+  cannot be installed), write `outputs/01_aims/aims.json` and
+  `formalized_aim.md` directly and log `Z3 formal verification skipped` under
+  **Decisions** and **Caveats** in the handover report and `Wiki-Guide.md`.
 - `scripts/check_aims.py` in this skill's folder: the Z3 check. Do not edit it.
 - `references/aims_schema.md` in this skill's folder: the exact format of
   `aims.json` and the rules the check applies. Read it before step 4.

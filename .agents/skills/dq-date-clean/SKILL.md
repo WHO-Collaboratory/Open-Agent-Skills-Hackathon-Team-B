@@ -12,6 +12,8 @@ This skill **must not run** until both upstream audit stages have completed and 
 
 Both `scripts/run_date_clean.py` and `scripts/check_date_clean.py` enforce these gates programmatically and in Z3. If `dq-dimensions` has not been run yet, **stop and run `dq-dimensions` first** (then `dq-date-flags`) before authoring a cleaning plan.
 
+> **Pipeline pathway (`outputs/00_pipeline/settings.json`):** When `z3_pathway == "skip_z3"` (e.g., R-only environment without Python/`z3-solver`), keep the same logical prerequisite order (`dq-dimensions` → `dq-date-flags` → `dq-date-clean`) in the user's chosen language per `../data-management-pipeline/references/dependency-map.md` (preserving `<col>__clean` + `<col>__raw`, zero raw edits, and zero imputation) and log `Z3 skipped` under **Decisions** and **Caveats**. When `decision_mode == "batch_in_handover"`, apply conservative non-imputing defaults and record every policy choice in `pipeline_summary.md` as *Pending human sign-off*.
+
 ## Inputs
 - Required: the raw data workbook (`.xlsx`) audited by `dq-dimensions` and `dq-date-flags`.
 - Required: completed `dq-dimensions` output directory (`dq_dir`, typically `outputs/02_quality/`) with `dq_z3_report.json` saying `PASS`.

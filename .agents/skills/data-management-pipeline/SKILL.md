@@ -18,11 +18,13 @@ Coordinates all Domain 1 data management skills so that a raw dataset becomes a 
 ## Tools and resources
 
 - The step skills, each in its own folder next to this one (`../{skill-name}/SKILL.md`). Read a step's skill when you reach that step, not before.
-- **Runtime prerequisites (check up front during step 2, never install without user agreement):**
-  - Language-agnostic skills (`data-extraction-skill`, `deduplicate-records`, `pii-redaction`, `export-data`) follow the user's chosen `language` (`R` or `Python`) in `outputs/00_pipeline/settings.json`.
-  - Z3-verified skills require Python 3 with `z3-solver` and `openpyxl` (`picot-aims`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, `dq-data-clean`).
-  - `dq-dimensions` additionally requires R with `readxl`, `stringdist`, and `jsonlite`.
-  - `data-mapping-configs` and `data-validation` use Python 3 (stdlib; `openpyxl` / `shapely` optional for `data-validation`).
+- [references/dependency-map.md](references/dependency-map.md): full two-track DAG, hard vs soft dependency matrix, failure traps, Step 3c ↔ Step 5 privacy lock, and single-language / `skip_z3` fallback pathways. **Read before step 2.**
+- **Runtime prerequisites & optional pathways (check up front during step 2, never install without user permission):**
+  - **Preferred language (`language`: `R`, `Python`, or `both`):** language-agnostic skills (`data-extraction-skill`, `deduplicate-records`, `pii-redaction`, `export-data`) always use the user's preferred language.
+  - **Formal Z3 pathway (`z3_pathway`: `enabled` or `skip_z3`):**
+    - `enabled` (default when Python 3 + `z3-solver` + `openpyxl` are available, or installed with user permission): runs full Z3 formal verification across `picot-aims`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, and `dq-data-clean`.
+    - `skip_z3`: if the user prefers R (or cannot install Python / `z3-solver`), skip the Z3 solver proofs cleanly rather than hard-failing on technology choice, execute the equivalent non-imputing, immutable steps in the user's chosen language per [references/dependency-map.md](references/dependency-map.md), and log `Z3 formal verification: SKIPPED by technology choice` prominently under **Decisions** and **Caveats** in the handover report and `Documentation/Wiki-Guide.md`.
+  - **Secondary runtime (`R` for `dq-dimensions` when user chose `Python`, or `Python` for `data-mapping-configs`/`data-validation` when user chose `R`):** check availability up front; ask permission to install missing packages **or** take the single-language fallback in [references/dependency-map.md](references/dependency-map.md) so the pipeline never fails solely due to missing secondary-language tooling.
 
 ## Pipeline steps and skill contracts
 
@@ -54,32 +56,45 @@ Every step writes to its own numbered folder (never overwriting raw data or an e
 
 1. **Look for an earlier run.** If `outputs/00_pipeline/settings.json` exists, show the user its settings and the status of each step from `outputs/00_pipeline/transformation_log.md`, and ask whether to continue from the first unfinished step or start again. Do not repeat a finished step unless asked.
 
-2. **Agree the settings and check runtimes** in one short exchange before any step runs. Ask only for what the user has not already said:
+2. **Agree the settings, decision sign-off mode, and language/Z3 pathway** in one short exchange before any step runs. Ask only for what the user has not already said:
    - where the raw data (and any companion GeoJSON/reference files) is, and whether there is a briefing or data dictionary;
-   - the programming language for language-agnostic steps: R or Python;
-   - the export format or formats for Step 8: CSV, Excel workbook, Parquet, or another;
-   - whether to include optional Step 5 (`pii-redaction` + encrypted vault + Step 6 cross-file `PER-` tokens) — recommended `yes` whenever personal data exists;
-   - the output root folder, if not `outputs/`.
+   - **preferred programming language:** `R`, `Python`, or `both`;
+   - **decision sign-off mode (`decision_mode`):**
+     - `interactive_signoff` — pause and ask the user to sign off on every ambiguity, mapping choice, cleaning policy, and confirmation gate question-by-question as the pipeline runs; **or**
+     - `batch_in_handover` — proceed using each step's documented conservative, non-imputing defaults without pausing on individual questions, and collect **every** decision, default assumption, and caveat into the handover report (`outputs/00_pipeline/pipeline_summary.md`, marked *Pending human sign-off*) and `Documentation/Wiki-Guide.md` for consolidated review at the end;
+   - **export format or formats** for Step 8: CSV, Excel workbook, Parquet, or another;
+   - **optional Step 5 (`pii-redaction` + encrypted vault + Step 6 cross-file `PER-` tokens)** — recommended `yes` whenever personal data exists *(lock this choice up front: if `no`, confirm whether Step 3c should strip PII via `drop_identifying_columns: true` or export with PII flagged)*;
+   - **output root folder**, if not `outputs/`.
 
-   Check whether the required runtimes (`R` + `readxl`/`stringdist`/`jsonlite`, Python 3 + `z3-solver`/`openpyxl`) are available and report anything missing before starting. Repeat the settings back and wait for the user to confirm them.
+   **Check runtimes up front** (`R` + `readxl`/`stringdist`/`jsonlite`, Python 3 + `z3-solver`/`openpyxl`) and resolve any technology gap *before* Step 0:
+   - If the user chose `R` and Python / `z3-solver` is missing, explicitly ask: *(a)* grant permission to install Python `z3-solver` (and `openpyxl`) to run the Z3 formal proofs, **or** *(b)* set `z3_pathway: "skip_z3"` to skip Z3 proofs altogether and stay in native R (recording the skipped proofs as a decision and caveat).
+   - If the user chose `Python` and R (`readxl`/`stringdist`/`jsonlite`) is missing, explicitly ask: *(a)* grant permission to install the R packages for `dq-dimensions`, **or** *(b)* run the pure-Python fallback pathway in [references/dependency-map.md](references/dependency-map.md) (with Z3 enabled if `z3-solver` is present, or `skip_z3` if not).
 
-3. **Record the settings** in `outputs/00_pipeline/settings.json` with the keys `data`, `companion_files`, `briefing`, `data_dictionary`, `language`, `formats`, `optional_steps`, `output_folder`, and `confirmed_on`. Step skills read `language` and `formats` from this file.
+   Repeat the full settings back and wait for the user to confirm them.
+
+3. **Record the settings** in `outputs/00_pipeline/settings.json` with the keys `data`, `companion_files`, `briefing`, `data_dictionary`, `language`, `z3_pathway`, `allow_secondary_runtime_install`, `decision_mode`, `formats`, `optional_steps`, `output_folder`, and `confirmed_on`. Step skills read `language`, `z3_pathway`, `decision_mode`, and `formats` from this file.
 
 4. **Start the Transformation Decisions Document (Step 9)** at `outputs/00_pipeline/transformation_log.md` with the confirmed settings, raw input SHA-256 checksums, and runtime versions as its first entry.
 
 5. **Run the steps in the order of the table.** For each step:
    - Tell the user in one line which step is starting.
    - Read that step's skill (`../<skill-name>/SKILL.md`) and follow it as written. Do not shorten it, and do not improvise its logic inline.
-   - Enforce hard upstream prerequisites (`dq-dimensions` Z3 PASS before `dq-date-flags`; `dq-date-flags` Z3 PASS before `dq-date-clean`; `dq-date-clean` Z3 PASS before `dq-data-clean`).
-   - Pass each step the exact inputs listed in the table above (using pipeline mode for `dq-data-clean`, staging copies into `outputs/07_pii_redacted/` for `pii-redaction`, passing `file_mappings/` + `aims.json` + GeoJSONs into `data-validation` and `export-data`).
-   - Let the step skill's own questions and stops reach the user. Never answer ambiguity or policy questions on the user's behalf.
+   - Enforce upstream prerequisites according to `settings.json#z3_pathway`:
+     - when `z3_pathway == "enabled"`: enforce hard Z3 PASS gates (`dq-dimensions` Z3 PASS before `dq-date-flags`; `dq-date-flags` Z3 PASS before `dq-date-clean`; `dq-date-clean` Z3 PASS before `dq-data-clean`);
+     - when `z3_pathway == "skip_z3"`: enforce the same logical order (profile → flag dates → clean dates → clean non-dates) using the chosen language pathway in [references/dependency-map.md](references/dependency-map.md) and log `Z3 skipped` explicitly as a caveat on every affected step.
+   - Pass each step the exact inputs listed in the table above (using pipeline mode for `dq-data-clean` when Step 5 is enabled, staging copies into `outputs/07_pii_redacted/` for `pii-redaction`, passing `file_mappings/` + `aims.json` + GeoJSONs into `data-validation` and `export-data`).
+   - Honour `settings.json#decision_mode`:
+     - in `interactive_signoff` mode: let every step skill's ambiguity questions and confirmation gates reach the user and wait for explicit approval; never answer on the user's behalf;
+     - in `batch_in_handover` mode: apply conservative, non-imputing, non-destructive defaults (keeping conflicting records unmerged in review files, keeping `needs_review` flags visible, never modifying raw data), and log every assumed default and unresolved ambiguity in `transformation_log.md` and `pipeline_summary.md` as **Pending human sign-off**.
    - When the step ends, verify that the outputs its skill promises exist, then confirm that a structured, PII-free entry was appended to `outputs/00_pipeline/transformation_log.md` (and that the step's wiki log entry was added to `Documentation/Wiki-Guide.md` if present): step number & skill, status (`done`, `skipped`, or `stopped`), inputs & outputs, **Decisions** (user choices, policy settings, mappings, overrides), **Caveats** (residual limitations, unresolved items, assumptions, warnings), rows/cells affected, and links to the step's detailed report/logs.
 
-6. **Mandatory human confirmation gates** (in addition to any stop a step skill raises):
-   - **After Step 2 (`data-mapping-configs`):** confirm all column mappings (`snake_case` names, PII flags, reference datasets) and verify zero `needs_review` columns remain before cleaning starts.
-   - **After Step 2b / 3a (`dq-dimensions` and `dq-date-flags`):** review profiling & date-audit questions (e.g., ambiguous synonyms, `dmy`/`mdy` locale, heap-day policy) and get user approval before Step 3b/3c modify values.
-   - **Before Step 5 (`pii-redaction`, if enabled):** confirm `_pii_columns.csv` (columns to pseudonymise/remove vs keep as geography, facility, or provenance keys) and confirm where the vault key outside the project will be backed up.
-   - **Before Step 8 (`export-data`):** show Step 7's `readiness_gate` and `CRITICAL`/`HIGH` findings (`outputs/08_validation/data_quality_report.md`), confirm whether to proceed to export, and confirm final exported column naming (`target_column` names from `file_mappings/`, `<col>__clean` promotion, and whether to keep or drop technical provenance columns).
+6. **Human confirmation gates** (governed by `settings.json#decision_mode`):
+   - In **`interactive_signoff`** mode, **stop and wait for user approval** at every gate below (in addition to any stop a step skill raises):
+     - **After Step 2 (`data-mapping-configs`):** confirm all column mappings (`snake_case` names, PII flags, reference datasets) and verify zero `needs_review` columns remain before cleaning starts.
+     - **After Step 2b / 3a (`dq-dimensions` and `dq-date-flags`):** review profiling & date-audit questions (e.g., ambiguous synonyms, `dmy`/`mdy` locale, heap-day policy) and get user approval before Step 3b/3c modify values.
+     - **Before Step 5 (`pii-redaction`, if enabled):** confirm `_pii_columns.csv` (columns to pseudonymise/remove vs keep as geography, facility, or provenance keys) and confirm where the vault key outside the project will be backed up.
+     - **Before Step 8 (`export-data`):** show Step 7's `readiness_gate` and `CRITICAL`/`HIGH` findings (`outputs/08_validation/data_quality_report.md`), confirm whether to proceed to export, and confirm final exported column naming (`target_column` names from `file_mappings/`, `<col>__clean` promotion, and whether to keep or drop technical provenance columns).
+   - In **`batch_in_handover`** mode, proceed through Steps 0–8 using conservative, non-imputing defaults and record every gate's auto-applied decision, open `needs_review` items, and `CRITICAL`/`HIGH` caveats in `pipeline_summary.md` under **Key decisions (Pending human sign-off)** and **Caveats and unresolved items** — still halting if a step would modify raw data, leak unredacted PII unexpectedly, or install packages without permission.
 
 7. **If a step's skill is missing or fails:**
    - If a required skill folder is not installed, stop and ask the user whether to skip or halt; never improvise a missing skill.
@@ -113,14 +128,16 @@ Each step also writes its own outputs into its dedicated folder (`outputs/01_aim
 ## Success criteria
 
 - `settings.json` exists and was confirmed by the user before Step 0 ran.
-- Every step (0–8) has a status, **Decisions**, and **Caveats** recorded in `transformation_log.md` (`done`, `skipped` with reason, or `stopped` with reason), carried into `pipeline_summary.md`, and logged in `Documentation/Wiki-Guide.md` (if present), with all hard Z3 prerequisites (`picot-aims`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, `dq-data-clean`) verified as `PASS`.
-- Step 2 (`file_mappings/`) was confirmed before cleaning; Step 3c did not duplicate Step 4 deduplication or prematurely strip PII needed by Steps 4–5; Step 5 did not mutate earlier folders; and Step 7 (`readiness_gate`) was reviewed before Step 8 export.
+- Every step (0–8) has a status, **Decisions**, and **Caveats** recorded in `transformation_log.md` (`done`, `skipped` with reason, or `stopped` with reason), carried into `pipeline_summary.md`, and logged in `Documentation/Wiki-Guide.md` (if present), with Z3 verification verified as `PASS` (when `z3_pathway == "enabled"`) or explicitly logged as `SKIPPED by technology choice` (when `z3_pathway == "skip_z3"`).
+- Every decision matches `settings.json#decision_mode`: either signed off interactively before execution (`interactive_signoff`), or collected and marked *Pending human sign-off* in `pipeline_summary.md` (`batch_in_handover`).
+- Step 3c did not duplicate Step 4 deduplication or prematurely strip PII needed by Steps 4–5 (and Step 5 was locked consistently with Step 3c's PII policy); Step 5 did not mutate earlier folders; and Step 7 (`readiness_gate`) was evaluated before Step 8 export.
 - Raw data SHA-256 checksums are unchanged from start to finish.
 - Zero personal data appears in `transformation_log.md`, `pipeline_summary.md`, or chat output.
 
 ## Limitations and human review
 
 - The orchestrator enforces step order, contracts, and existence of verified outputs; domain correctness still depends on human review at each confirmation gate.
-- `dq-dimensions` requires R in addition to Python + Z3 regardless of the user's chosen language for language-agnostic steps; if R is unavailable, stop and inform the user rather than bypassing the hard Z3 profiling gate.
+- When `z3_pathway == "skip_z3"` or a single-language fallback is used (e.g., pure R without Python/`z3-solver`, or pure Python without R), formal SMT/Z3 proofs are skipped; deterministic checks and human review of `pipeline_summary.md` and `outputs/08_validation/data_quality_report.md` carry the verification burden.
+- When `decision_mode == "batch_in_handover"`, conservative defaults are applied automatically so the pipeline finishes end-to-end, but every auto-applied decision and caveat remains **Pending human sign-off** until a person reviews and approves `pipeline_summary.md` before releasing `outputs/09_export/` to downstream domains.
 - Step 6 (Linked data) relies on exact normalised token matching (`PER-` tokens from `pii-redaction` after Step 4 deduplication); spelling typos across different sheets (e.g., a misspelled name in `contacts` vs `linelist`) remain unmatched and are surfaced in Step 7's `data_quality_report.md` for human review.
 - A person must review all unresolved items in `pipeline_summary.md` and `outputs/08_validation/data_quality_report.md` before releasing `outputs/09_export/` to downstream domains.

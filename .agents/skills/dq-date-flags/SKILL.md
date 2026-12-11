@@ -13,6 +13,7 @@ description: Dataset-agnostic date audit and anomaly flagging across any outbrea
 ## Tools and resources
 - Python 3 (standard library suffices for `date_overview.py` and `run_date_flags.py`; `openpyxl` is used automatically if installed).
 - Python 3 with `z3-solver` for the formal check: `python -m pip install z3-solver` (on Windows try `python`, then `py`).
+- **Pipeline pathway (`outputs/00_pipeline/settings.json`):** never install packages without user permission. If `z3_pathway == "skip_z3"` (e.g. R-only or `z3-solver` unavailable), execute the same flag-only audit rules in the user's chosen language per `../data-management-pipeline/references/dependency-map.md` (preserving raw immutability and zero PII) and log `Z3 skipped` as a caveat.
 - In this skill's folder (`.agents/skills/dq-date-flags/`):
   - `references/date_flag_taxonomy.md`: dataset-agnostic anomaly families, advisory root-cause classes, and plausible inversions NOT to flag. Read it first.
   - `references/date_rules_schema.md`: exact format of `date_rules.json` and the rules Z3 proves.
