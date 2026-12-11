@@ -7,7 +7,6 @@ Things we do not know yet. When one is answered, record the answer in the [Decis
 | # | Question | Why it matters | Suggested default |
 |---|---|---|---|
 | T2 | What is the reporting period: the last 7 days to the cut-off (22 to 28 April), or the last complete ISO week (20 to 26 April)? | Every "this period versus last period" figure depends on it. | Last 7 days to the cut-off, with cumulative totals alongside. |
-| T3 | Does our skill compute its own indicators, consume outputs from the Domain 2 and 3 skills, or both? | Decides how much analysis lives in our skill and what happens when other outputs are missing. | Compute a core set ourselves; accept other teams' outputs as optional inputs. |
 | T4 | Should the skill work without the MCP server? | Test runs and review start from a clean checkout with only the skill folder. | Yes, see proposal P8 in the [Decision Log](Decision-Log.md). |
 | T5 | Where does the MCP server code live, and is it part of what we submit? | The pull request may contain only skill folders. | A separate folder or repository, outside `.agents/skills/`; referenced from the skill by URL. |
 | T6 | Who is the main reader: the national incident manager, or zone leads? | Sets the level of geographic detail and the length. | National incident manager, with a ward table as an annex. |
