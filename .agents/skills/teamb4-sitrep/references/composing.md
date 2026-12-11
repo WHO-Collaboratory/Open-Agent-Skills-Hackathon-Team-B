@@ -33,7 +33,9 @@ Paths may start from the folder of your fragment, from the folder you run the bu
 
 ### This skill's own charts and tables
 
-`<div data-own="NAME"></div>` places a part this skill draws from its own indicators file. Run `python3 scripts/build_report.py --indicators outputs/sitrep/indicators.json --list-parts` for the list with descriptions. The names are `headline`, `epicurve`, `alerts-curve`, `place`, `zone-table`, `age`, `severity-table`, `hospital-capacity`, `surveillance`, `vaccination-table`, `contacts-table`, `data-notes` and `sources`. Each can be placed once. Place only the ones that earn their space.
+`<div data-own="NAME"></div>` places a part this skill draws from its own indicators, for whatever data the mapping described. Run `python3 scripts/build_report.py --workdir W --list-parts`: it lists the parts **this dataset supports**, with descriptions, and says why any other is not available. The full set is `headline`, `epicurve`, `alerts-curve`, `place`, `area-groups`, `age`, `severity-table`, `hospital-capacity`, `surveillance`, `vaccination-table`, `contacts-table`, `serosurvey-table`, `data-notes` and `sources`. Each can be placed once. Place only the ones that earn their space. A part the data cannot support is left out with a note if you ask for it; remove it instead.
+
+The time charts take dated events: `<div data-own="epicurve" data-marks="2026-01-12=Schools closed; 2026-02-01=Tracing starts"></div>` draws a marked line at each date. Use it for the start of an intervention.
 
 ### A figure made by another analysis
 
@@ -100,7 +102,7 @@ Give every chart a heading or caption above it and, where the analysis states a 
 
 ## Figures in your text
 
-- **This skill's own counts.** Use the placeholder from the data brief, for example `{{C2}}`, `{{C2.trend}}` or `{{ward:NAME.confirmed}}`. The build fills it and the reader can trace it. Placeholders work anywhere in your text.
+- **This skill's own counts.** Use the placeholder from the data brief, for example `{{counts.cases}}`, `{{headline.cases.trend}}` or `{{area:NAME.cases}}`. The build fills it and the check can trace it. The brief lists the placeholders this dataset has; a percentage placeholder gives the number only, so write the % sign after it. Placeholders work anywhere in your text.
 - **A figure from another analysis.** Type it as its output file gives it, with its interval and what it refers to (the date, the population, the method where there are several). Then name the file on the element that holds the figure: `<p data-source="path/estimates.csv">…</p>`. Several files are joined with `;`. `check_report.py` looks for every figure you type in the files the page cites, allowing for rounding, and fails on any it cannot find.
 - **Rounding.** Round to what the file supports: the same decimals, or fewer significant figures. Do not add precision.
 - **A figure you work out.** Avoid it. Where a simple one helps the reader (a ratio of two cited figures), wrap it: `<span data-derived="peak beds divided by beds available">6.9</span>`. It is listed for a person to check.
@@ -117,6 +119,7 @@ You know what this session produced. Use that knowledge; there is no list to fil
 - **Estimates need their interval, their date and their kind.** A reproduction number, a projection, an adjusted fatality or hospitalisation ratio, or a vaccine effect appears only when an analysis estimated it, always with its interval, and never as more certain than its review found it.
 - **Say when counts differ.** If another analysis counts cases differently from this report's headline (a different rule for duplicate records, for example), give both figures once in the data notes and say why they differ. Do not change either.
 - **Sections follow the content.** A usual order is: situation in time, place and person; severity and hospital pressure; surveillance; the response; transmission and outlook; suggested actions; quality and review; data notes. Leave out a section with nothing to say, split one that has too much, and add one the outbreak needs.
+- **The report follows the data, not a previous report.** Call areas, interventions and classifications what this dataset and this response call them. Do not write a section about something this outbreak does not have.
 
 ## Writing
 

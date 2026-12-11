@@ -1,0 +1,53 @@
+{
+ "alerts": {
+  "definition": "Alerts raised by the surveillance system, counted on the day the alert was raised.",
+  "caveats": [
+   "An alert is a person who matches the case definition. It includes illnesses other than the outbreak disease."
+  ]
+ },
+ "validated": {
+  "definition": "Alerts that were investigated and passed validation, counted on the day the alert was raised.",
+  "caveats": [
+   "Includes illnesses later ruled out by a test."
+  ]
+ },
+ "cases": {
+  "definition": "Records classified as a case ({case_label}) after duplicate records were merged. The period figures count cases by their date of reporting.",
+  "caveats": [
+   "A case with no reporting date is in the cumulative figure but in neither period.",
+   "Cases found depend on how many alerts are investigated and tested, so they undercount infections."
+  ]
+ },
+ "suspected": {
+  "definition": "Records that match the case definition and had no test result at the cut-off.",
+  "caveats": [
+   "Some will become cases and some will be ruled out."
+  ]
+ },
+ "admissions": {
+  "definition": "Records not ruled out that name a hospital, counted by date of admission.",
+  "caveats": [
+   "Includes records still awaiting a test.",
+   "An admission with no date is in the cumulative figure but in neither period."
+  ]
+ },
+ "deaths": {
+  "definition": "Records not ruled out whose outcome is recorded as died, counted by date of outcome.",
+  "caveats": [
+   "Includes records still awaiting a test.",
+   "Deaths follow onset by days to weeks, so deaths among recent cases are not all recorded yet."
+  ]
+ },
+ "doses": {
+  "definition": "Vaccine doses given, counted on the day they were given.",
+  "caveats": [
+   "Doses, not people: coverage from doses assumes one dose per person."
+  ]
+ },
+ "contacts": {
+  "definition": "Contacts listed in the contact register.",
+  "caveats": [
+   "Not every contact of every case is listed."
+  ]
+ }
+}

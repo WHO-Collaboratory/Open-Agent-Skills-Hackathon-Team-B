@@ -11,7 +11,9 @@ only this skill's own counts. When other analyses exist, each "FROM OTHER ANALYS
 says what usually belongs at that point. Replace this skill's simple view with the
 specialised one where it answers the same question better.
 
-Figures: {{C2}} and the like are filled from the data brief. Write your own text in place of
+Figures: {{counts.cases}} and the like are filled from the data brief, which lists the placeholders this dataset has.
+Own parts: run build_report.py --workdir W --list-parts and delete every data-own line below that this dataset
+does not support, with any section that is then empty. Rename the sections to fit this outbreak. Write your own text in place of
 every "WRITE:" comment. Do not leave a section with only a chart in it: say what it shows.
 -->
 
@@ -31,7 +33,7 @@ review status: for example a reproduction number, an adjusted fatality ratio, a 
 </div>
 
 <section id="time" data-nav="Time"><h2>Epidemiological situation: time</h2>
-<div data-own="epicurve"></div>
+<div data-own="epicurve"></div>   <!-- add data-marks="YYYY-MM-DD=label" for the start of an intervention -->
 <div data-own="alerts-curve"></div>
 <!-- FROM OTHER ANALYSES: a nowcast of the recent incomplete days; a growth rate or doubling time. -->
 <div class="two">
@@ -46,8 +48,8 @@ review status: for example a reproduction number, an adjusted fatality ratio, a 
 
 <section id="place" data-nav="Place"><h2>Epidemiological situation: place</h2>
 <div data-own="place"></div>
-<h3>By health zone</h3>
-<div data-own="zone-table"></div>
+<!-- only when the data has two area levels: -->
+<div data-own="area-groups"></div>
 <!-- FROM OTHER ANALYSES: attack rates by area with intervals; estimates by area. -->
 <div class="two">
 <div><h3>What the data shows</h3>
@@ -99,21 +101,23 @@ review status: for example a reproduction number, an adjusted fatality ratio, a 
 </div>
 </section>
 
+<!-- One section per part of the response this outbreak has: vaccination, contact tracing, or another intervention. Delete what does not apply. -->
 <section id="vaccination" data-nav="Vaccination"><h2>Response: vaccination</h2>
 <div data-own="vaccination-table"></div>
-<!-- FROM OTHER ANALYSES: vaccine effectiveness, only if an analysis estimated it, with its interval and review status. -->
+<!-- FROM OTHER ANALYSES: the effect of the intervention, only if an analysis estimated it, with its interval and review status. -->
 <div class="two">
 <div><h3>What the data shows</h3>
 <!-- WRITE -->
 </div>
 <div><h3>What it may mean</h3>
-<!-- WRITE: without an effectiveness estimate, say plainly that this report does not assess whether the vaccine is reducing transmission. -->
+<!-- WRITE: without an effectiveness estimate, say plainly that this report does not assess whether the intervention is reducing transmission. -->
 </div>
 </div>
 </section>
 
 <section id="contacts" data-nav="Contacts"><h2>Response: contact tracing</h2>
 <div data-own="contacts-table"></div>
+<div data-own="serosurvey-table"></div>
 <div class="two">
 <div><h3>What the data shows</h3>
 <!-- WRITE -->

@@ -1,167 +1,101 @@
 #!/usr/bin/env python3
-"""Write the data brief: every figure the narrative may cite, with its placeholder.
+"""Write the data brief: every figure of this skill's own that the report may cite, with its placeholder.
 
 Usage:
 
-    python3 data_brief.py --indicators indicators.json --out data-brief.md
+    python3 data_brief.py --workdir WORK [--out WORK/../data-brief.md]
 
-The brief is what the writer reads before writing the narrative. It lists each
-indicator with its value as the report will show it, its definition and caveats,
-and the placeholder that cites it. It also shows the weekly series for reading.
-
-Standard library only. Reads only the indicators file.
+Reads WORK/indicators/indicators.json (written by epi_indicators.py for whatever data the
+mapping described) and lists what is in it. Nothing here knows the dataset: the brief shows
+the figures this dataset has, and no others. Standard library only.
 """
 import argparse
+import json
 import os
 import sys
 
-sys.dont_write_bytecode = True  # leave no __pycache__ in the skill folder
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # this script's own folder, for build_report
-from build_report import Refs, date_range, fmt, long_date, short_date  # noqa: E402
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_report import Refs, date_range, fnum, long_date  # noqa: E402
 
-SKIP = {"name", "value", "format", "definition", "caveats", "provisional", "period", "change_pct", "window", "since"}
-GROUPS = [("C", "Cases"), ("P", "Person"), ("S", "Severity and hospital capacity"), ("V", "Surveillance and laboratory"),
-          ("X", "Vaccination"), ("T", "Contact tracing"), ("K", "Context: survey of contacts")]
-META_REFS = ["rows_read", "duplicate_rows_removed", "records_after_deduplication", "population", "wards", "health_zones",
-             "confirmed_without_onset_date"]
+SECTIONS = [("counts", "Counts"), ("severity", "Severity"), ("surveillance", "Surveillance and laboratory"), ("vaccination", "Vaccination"),
+            ("contacts", "Contact tracing"), ("serosurvey", "Serosurvey"), ("growth", "Growth (descriptive, not a reproduction number)"),
+            ("completeness", "Share of records with the field filled in, %")]
 
 
 def table(head, rows):
-    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
-    return out
-
-
-def indicator_lines(iid, e, refs):
-    flag = " (provisional)" if e.get("provisional") else ""
-    lines = [f"- `{{{{{iid}}}}}` = **{refs.text(iid)}**: {e['name']}{flag}"]
-    subs = []
-    if "days" in e["name"].lower().split() or e["name"].lower().endswith("days"):
-        subs.append(f"`{{{{{iid}.days}}}}` = {refs.text(iid + '.days')} (the value with its unit)")
-    if "change_pct" in e:
-        c = e["change_pct"]
-        word = "no change" if abs(c) < 0.5 else ("up" if c > 0 else "down")
-        subs.append(f"`{{{{{iid}.trend}}}}` = {refs.text(iid + '.trend')} (change on the previous period, with its direction: use this in a sentence)")
-        subs.append(f"`{{{{{iid}.change}}}}` = {refs.text(iid + '.change')} (size only, direction: {word})")
-    for k, v in e.items():
-        if k in SKIP:
-            continue
-        if isinstance(v, dict):
-            subs += [f"`{{{{{iid}.{k}.{kk}}}}}` = {refs.text(f'{iid}.{k}.{kk}')}" for kk in v]
-        else:
-            subs.append(f"`{{{{{iid}.{k}}}}}` = {refs.text(f'{iid}.{k}')}")
-    if subs:
-        lines.append("  - " + "; ".join(subs))
-    if "window" in e:
-        lines.append(f"  - Calculated over {date_range(e['window'])}.")
-    lines.append(f"  - Definition: {e['definition']}")
-    lines += [f"  - Caveat: {c}" for c in e["caveats"]]
-    return lines
+    return ["| " + " | ".join(head) + " |", "|" + "|".join("---" for _ in head) + "|"] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
 
 
 def brief(data):
-    refs = Refs(data)
-    m, ind = data["meta"], data["indicators"]
-    o = ["# Data brief", "",
-         "Read this before writing the narrative. It is the only source of figures for the report.", "",
-         "**To cite a figure, write its placeholder, never the number.** The build script puts the figure in. "
-         "A placeholder that is not in this brief stops the build. Tables marked *read only* have no placeholders: "
-         "describe what they show in words (rising, falling, highest, lowest) and let the report's charts and tables carry the numbers.", "",
-         "## Dates and counts", "",
-         f"- `{{{{cut_off}}}}` = {refs.text('cut_off')} (data are complete to the end of this day)",
-         f"- `{{{{period}}}}` = {refs.text('period')} (the reporting period)",
-         f"- `{{{{previous_period}}}}` = {refs.text('previous_period')} (the comparison period)"]
-    o += [f"- `{{{{param:{k}}}}}` = {refs.text('param:' + k)}" for k in m["parameters"]]
-    o += [f"- `{{{{meta:{k}}}}}` = {refs.text('meta:' + k)}" for k in META_REFS if k in m]
-    o += [f"- Counts by date of onset are incomplete from {long_date(m['onset_provisional_from'])}: reports are still arriving.",
-          f"- Counts by date of reporting are incomplete from {long_date(m['reporting_provisional_from'])}: tests are still pending.",
-          f"- Vaccination began on {long_date(m['vaccination_start'])}.", ""]
-
-    o += ["## Indicators", ""]
-    seen = set()
-    for prefix, title in GROUPS:
-        ids = [i for i in ind if i.startswith(prefix)]
-        if not ids:
+    refs, m = Refs(data), data["meta"]
+    labels = m.get("labels") or {}
+    o = [f"# Data brief: {m.get('disease') or 'outbreak'}, {m.get('place') or 'place not given'}", "",
+         "Read this before writing the report. It holds every figure this skill counted from the data it was given.",
+         "To cite one, write its placeholder, for example `{{counts.cases}}`: the build puts the figure in and the check can trace it.",
+         "A percentage placeholder gives the number only: write the % sign after it. Add `.days` to a number of days to get \"1 day\" or \"4 days\".", "",
+         "## Dates", ""]
+    o += table(["placeholder", "prints"], [["`{{cut_off}}`", refs.text("cut_off")], ["`{{period}}`", refs.text("period")], ["`{{previous_period}}`", refs.text("previous_period")],
+                                           ["`{{meta.period_days}}`", m.get("period_days")], ["`{{meta.incomplete_days}}`", m.get("incomplete_days")],
+                                           ["`{{meta.pending_test_days}}`", m.get("pending_test_days")]])
+    o += ["", f"Counts by onset date for the last {m.get('incomplete_days')} days are incomplete, and counts by reporting date for the last "
+              f"{m.get('pending_test_days')} days still include records awaiting a test. Neither shows a decline.", "",
+          "## Headline indicators", "",
+          "`{{headline.ID.cumulative}}`, `.period`, `.previous`, and `{{headline.ID.trend}}`, which prints the direction and size of the change together (do not type \"up\" or \"down\" yourself).", ""]
+    o += table(["ID", "indicator", "cumulative", "this period", "previous period", "trend", "no date", "note"],
+               [[h["id"], h["label"]] + [fnum(h[k]) if h.get(k) is not None else "" for k in ("cumulative", "period", "previous")]
+                + [refs.text(f"headline.{h['id']}.trend") if h.get("period") is not None else "", h.get("undated") or "", h.get("note") or ""] for h in data.get("headline") or []])
+    for key, title in SECTIONS:
+        block = data.get(key)
+        if not isinstance(block, dict):
             continue
-        o += [f"### {title}", ""]
-        for iid in ids:
-            o += indicator_lines(iid, ind[iid], refs)
-            seen.add(iid)
-        o.append("")
-    rest = [i for i in ind if i not in seen]
-    if rest:
-        o += ["### Other", ""]
-        for iid in rest:
-            o += indicator_lines(iid, ind[iid], refs)
-        o.append("")
-
-    def cells(prefix, key, row, cols):
-        return [fmt(row[c], Refs.col_kind(c)) if row.get(c) is not None else "n/a" for c in cols]
-
-    o += ["## Tables you can cite", "",
-          "Cite a cell as `{{table:row.column}}`, with the row name exactly as shown and the column name from the heading. "
-          "Examples are under each table.", ""]
-    zcols = ["population", "confirmed", "rate_per_100k", "confirmed_period", "confirmed_previous", "suspected", "admissions", "deaths",
-             "investigation_rate_pct", "doses", "coverage_pct", "contacts"]
-    zones = data["by_zone"]
-    o += ["### Health zones (`zone:`)", ""] + table(["health zone"] + zcols, [[z["health_zone"]] + cells("zone", "health_zone", z, zcols) for z in zones])
-    if zones:
-        o += ["", f"Example: `{{{{zone:{zones[0]['health_zone']}.rate_per_100k}}}}`", ""]
-    wcols = ["population", "confirmed", "rate_per_100k", "confirmed_period", "confirmed_previous", "deaths", "investigation_rate_pct", "coverage_pct"]
-    wards = sorted(data["by_ward"], key=lambda r: (-r["confirmed"], r["ward"]))
-    o += ["### Wards (`ward:`), most confirmed cases first", ""] + table(["ward", "health zone"] + wcols, [[w["ward"], w["health_zone"]] + cells("ward", "ward", w, wcols) for w in wards])
-    if wards:
-        o += ["", f"Example: `{{{{ward:{wards[0]['ward']}.confirmed}}}}`. Other columns that can be cited: suspected, admissions, alerts, investigated, validated, doses, contacts.",
-              "Rates in wards with small populations move a long way on a few cases; say so if you single one out.", ""]
-    acols = ["confirmed", "population", "rate_per_100k", "admitted", "admitted_pct", "deaths"]
-    o += ["### Age groups (`age:`), confirmed cases", ""] + table(["age group"] + acols, [[a["age_group"]] + cells("age", "age_group", a, acols) for a in data["by_age_group"]])
-    o += ["", "Example: `{{age:0-4.rate_per_100k}}`. Do not cite a cell shown as n/a.", ""]
-    o += ["### Sex (`sex:`), confirmed cases", ""] + table(["sex", "confirmed"], [[r["sex"], fmt(r["confirmed"], "int")] for r in data["by_sex"]])
-    o += ["", "Example: `{{sex:Female.confirmed}}`", ""]
-    hcols = ["hospitals", "beds", "estimated_patients", "use_pct"]
-    o += ["### Hospitals (`hospital:`), estimated from the line list", ""] + table(["group"] + hcols, [[h["group"]] + cells("hospital", "group", h, hcols) for h in data["hospitals"]])
-    o += ["", "Example: `{{hospital:Referral hospital.use_pct}}`. These are estimates, not bed returns; say so wherever they are cited.", ""]
-
-    o += ["## Read only: week by week", "",
-          "Weeks start on Monday. A part week has fewer than seven days of data and cannot be compared with a full week. "
-          "Weeks marked incomplete will rise as reports and test results arrive: **never describe them as a fall**.", ""]
-    rows = []
-    for w in data["series"]["weekly"]:
-        notes = []
-        if w["partial_week"]:
-            notes.append(f"part week, {w['days_in_extract']} days")
-        if w["onset_provisional"]:
-            notes.append("onset counts incomplete")
-        if w["reporting_provisional"]:
-            notes.append("reporting counts incomplete")
-        rows.append([short_date(w["week_start"]), fmt(w["confirmed_by_onset"], "int"), fmt(w["confirmed_by_reporting"], "int"), fmt(w["suspected_by_reporting"], "int"),
-                     fmt(w["validated"], "int"), fmt(w["admissions"], "int"), fmt(w["deaths"], "int"), fmt(w["doses"], "int"),
-                     fmt(w["positivity_by_reporting_pct"], "pct"), "; ".join(notes)])
-    o += table(["week starting", "confirmed by onset", "confirmed by reporting", "awaiting test by reporting", "validated alerts", "admissions", "deaths",
-                "vaccine doses", "tests positive", "notes"], rows)
-    o += ["", "## Read only: from alert to confirmed case", ""]
-    o += table(["stage", "cumulative", "this period"], [[f["stage"], fmt(f["cumulative"], "int"), fmt(f["period"], "int")] for f in data["funnel"]])
-    o += ["", "## Read only: contacts by status in the register", ""]
-    o += table(["status", "contacts"], [[c["status"], fmt(c["contacts"], "int")] for c in data["contacts_by_status"]])
+        rows = [[f"`{{{{{key}.{k}}}}}`", fnum(v) if not isinstance(v, list) else ", ".join(str(x) for x in v)] for k, v in block.items() if v is not None and not isinstance(v, dict)]
+        if rows:
+            o += ["", f"## {title}", ""] + table(["placeholder", "value"], rows)
+    delays = {k: v for k, v in (data.get("delays") or {}).items() if v}
+    if delays:
+        o += ["", "## Delays in days", "", "`{{delays.NAME.median}}`, `.q25`, `.q75`, `.n` (the number of records it rests on).", ""]
+        o += table(["NAME", "median", "lower quartile", "upper quartile", "records"], [[k] + [fnum(x) for x in v] for k, v in delays.items()])
+    if (data.get("person") or {}).get("median_age"):
+        ma = data["person"]["median_age"]
+        o += ["", f"Median age of cases: `{{{{person.median_age.median}}}}` = {fnum(ma[0])} (quartiles {fnum(ma[1])} to {fnum(ma[2])}, {fnum(ma[3])} with age recorded)."]
+    areas = data.get("areas") or []
+    if areas:
+        keys = [k for k in ("pop", "cases", "rate", "cases_period", "cases_prev", "suspected", "deaths", "admissions", "investigation_rate", "coverage", "contacts")
+                if all(r.get(k) is not None for r in areas)]
+        o += ["", f"## By {(labels.get('area2') or 'area').lower()}", "", "`{{area:NAME.KEY}}`, where KEY is a column heading below. `rate` is cases per 100,000.", ""]
+        o += table(["NAME"] + ([labels.get("area1") or "group"] if len({str(r.get("area1")) for r in areas}) > 1 else []) + keys,
+                   [[r["area2"]] + ([r.get("area1")] if len({str(x.get("area1")) for x in areas}) > 1 else []) + [fnum(r[k]) for k in keys] for r in areas])
+    if data.get("hospitals"):
+        o += ["", "## Read only: hospitals", ""] + table(["hospital", "type", "beds", "estimated patients (admitted, no outcome recorded)"],
+                                                         [[h["hospital"], h.get("type") or "", fnum(h.get("beds")), fnum(h.get("estimated_in_hospital"))] for h in data["hospitals"]])
+    if data.get("flags"):
+        o += ["", "## How to read these figures", ""] + [f"- {f}" for f in data["flags"]]
+    dd = m.get("dedup") or {}
+    if dd:
+        o += ["", "## Records", "", f"{fnum(dd.get('rows_in'))} rows read, {fnum(dd.get('records_out'))} records after duplicates were merged (`{{{{meta.records}}}}` = {fnum(m.get('records'))})."]
     o += ["", "## Figures from other analyses", "",
-          "This brief holds only what this skill counted itself. It gives no reproduction number, projection, adjusted fatality or vaccine effect.",
+          "This brief holds only what this skill counted itself. It gives no reproduction number, projection, adjusted fatality or intervention effect.",
           "Take those from the outputs of the analyses that estimated them, when they exist: type the figure with its interval, and cite the file",
           "that holds it with a data-source attribute (references/composing.md). If no analysis supplied one, do not give one.", ""]
-    return "\n".join(o)
+    return "\n".join(str(x) for x in o)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--indicators", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--workdir", required=True)
+    ap.add_argument("--out", help="default: data-brief.md beside the work folder")
     a = ap.parse_args()
-    import json
-    with open(a.indicators, encoding="utf-8") as f:
+    path = os.path.join(a.workdir, "indicators", "indicators.json")
+    if not os.path.isfile(path):
+        sys.exit(f"No indicators file at {path}. Run epi_indicators.py first.")
+    with open(path, encoding="utf-8") as f:
         text = brief(json.load(f))
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+    out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.workdir)), "data-brief.md")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(f"Wrote {a.out} ({len(text.splitlines())} lines). Read it before writing the report.")
+    print(f"Wrote {out} ({len(text.splitlines())} lines). Read it before writing the report.")
 
 
 if __name__ == "__main__":

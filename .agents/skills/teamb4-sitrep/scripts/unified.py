@@ -16,9 +16,11 @@ The Markdown products are converted here, in the same style as the situation
 report. The dashboard keeps its own page and scripts, held inside this file and
 opened in a frame when its tab is first chosen. Nothing is loaded from outside.
 
-Before anything is written, the figures that the situation report and the work
-folder both hold are compared. The build stops if they differ, because two tabs
-of one page must not give two values for the same figure.
+Every tab takes its figures from one file, WORKDIR/indicators/indicators.json.
+The dashboard holds its own copy of the data, so before anything is written its
+cut-off date and its number of incomplete days are compared with that file. The
+build stops if they differ, because two tabs of one page must not be built from
+different data.
 
 Standard library only.
 """
@@ -43,55 +45,11 @@ PRODUCTS = [
     ("rra", "Rapid risk assessment", "rra.md", DRAFT + " Every risk level needs agreement by the assessors."),
     ("eis", "EIS posting", "eis.md", "<strong>RESTRICTED: for National IHR Focal Points.</strong> " + DRAFT),
 ]
-# situation report indicator -> (path in the work folder's indicators.json, decimals compared)
-SHARED = {
-    "C1": ("counts.cases", 0), "C2": ("counts.cases_period", 0), "C3": ("counts.suspected", 0), "C4": ("counts.not_a_case", 0),
-    "C5": ("counts.incidence_per_100k", 0), "C9": ("growth.doubling_days", 1),
-    "S1": ("severity.deaths", 0), "S2": ("severity.deaths_period", 0), "S3": ("severity.admissions", 0), "S4": ("severity.admissions_period", 0),
-    "S5": ("severity.share_cases_admitted", 1), "S6": ("severity.cfr_all_cases", 1), "S7": ("severity.cfr_resolved", 1),
-    "S8": ("severity.estimated_in_hospital", 0), "S9": ("severity.estimated_bed_use_pct", 1),
-    "X1": ("vaccination.doses", 0), "X2": ("vaccination.doses_period", 0), "X3": ("vaccination.coverage_pct", 1), "X6": ("vaccination.days_to_full_coverage", 0),
-    "T1": ("contacts.listed", 0), "T2": ("contacts.per_case", 2), "T3": ("contacts.active", 0), "T4": ("contacts.lost_pct", 1),
-    "K1": ("serosurvey.positive_pct", 1), "K2": ("serosurvey.never_notified_pct", 1),
-}
 
 
 def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
-
-
-def dig(obj, path):
-    for key in path.split("."):
-        if not isinstance(obj, dict) or obj.get(key) is None:
-            return None
-        obj = obj[key]
-    return obj
-
-
-def compare(data, work):
-    """Figures held by both indicator files. Returns (number compared, list of differences)."""
-    diffs, n = [], 0
-
-    def same(label, mine, theirs, dec=0):
-        nonlocal n
-        if mine is None or theirs is None:
-            return
-        n += 1
-        if isinstance(mine, (int, float)) and isinstance(theirs, (int, float)):
-            ok = abs(round(float(mine), dec) - round(float(theirs), dec)) < 10 ** -(dec + 2)
-        else:
-            ok = str(mine) == str(theirs)
-        if not ok:
-            diffs.append(f"{label}: situation report {mine}, work folder {theirs}")
-    m, w = data["meta"], work.get("meta", {})
-    same("cut-off date", m["cut_off"], w.get("cutoff"))
-    same("days of onset counts treated as incomplete", m["parameters"]["provisional_onset_days"], w.get("incomplete_days") or None)
-    for ref, (path, dec) in SHARED.items():
-        e = data["indicators"].get(ref)
-        if e is not None:
-            same(f"{e['name']} ({ref}, {path})", e.get("value"), dig(work, path), dec)
-    return n, diffs
 
 
 def document(key, status, md_path):
@@ -117,27 +75,23 @@ def document(key, status, md_path):
 
 
 def add_tabs(page, workdir, data, log=print):
-    """Return the situation report page with a tab for each product found in workdir/report."""
-    ind = os.path.join(workdir, "indicators", "indicators.json")
-    if os.path.exists(ind):
-        n, diffs = compare(data, json.loads(read(ind)))
-        if diffs:
-            sys.exit("The situation report and the work folder give different values for the same figure:\n  " + "\n  ".join(diffs)
-                     + "\nRun epi_indicators.py again with --align-with <the indicators.json from compute_indicators.py>, rebuild the products "
-                       "in the work folder, then build again. Do not edit either file by hand.")
-        log(f"{n} figures in the two indicator files agree")
+    """Return the situation report page with a tab for each product found in workdir/report.
+
+    data: the indicators file of the work folder (workdir/indicators/indicators.json), as a dict.
+    """
     dash = os.path.join(workdir, "report", "dashboard.html")
-    if os.path.exists(dash):  # the dashboard holds its own copy of the data: it must have been built after the indicators were aligned
+    if os.path.exists(dash):  # the dashboard holds its own copy of the data: it must have been built from the same indicators file
         text = read(dash)
+        meta = data.get("meta", {})
+        days = "days of onset counts treated as incomplete"
         held = {k: (re.search(pat, text) or [None, None])[1] for k, pat in
-                {"cutoff": r'"cutoff":"([\d-]+)"', "incomplete": r'"incompleteDays":(\d+)', "doubling": r'"doubling":([\d.]+)'}.items()}
-        c9 = data["indicators"].get("C9", {}).get("value")
-        want = {"cutoff": data["meta"]["cut_off"], "incomplete": str(data["meta"]["parameters"]["provisional_onset_days"]), "doubling": None if c9 is None else str(c9)}
-        stale = [f"{k}: situation report {want[k]}, dashboard {held[k]}" for k in want if want[k] is not None and held[k] is not None
-                 and (float(want[k]) != float(held[k]) if k != "cutoff" else want[k] != held[k])]
+                {"cut-off date": r'"cutoff"\s*:\s*"([\d-]+)"', days: r'"incompleteDays"\s*:\s*(\d+)'}.items()}
+        want = {"cut-off date": meta.get("cutoff"), days: meta.get("incomplete_days")}
+        stale = [f"{k}: indicators file {want[k]}, dashboard {held[k]}" for k in want if want[k] is not None and held[k] is not None
+                 and (float(want[k]) != float(held[k]) if k == days else str(want[k]) != held[k])]
         if stale:
-            sys.exit("The dashboard was built from different figures than the situation report:\n  " + "\n  ".join(stale)
-                     + "\nRun build_interactive.py again (SKILL.md step 4), then build again.")
+            sys.exit("The dashboard was built from different data than the situation report:\n  " + "\n  ".join(stale)
+                     + "\nRun build_interactive.py again, then build again.")
     tabs = [("sitrep", "Situation report")]
     panels = []
     for key, label, name, status in PRODUCTS:

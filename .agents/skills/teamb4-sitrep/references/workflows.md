@@ -4,7 +4,7 @@ Use this file when the user asks for a tab beyond the default two: an external s
 
 **Every product is a tab of the one page.** You write each product as a Markdown file in `W/report/`; `build_report.py --workdir W` (SKILL.md step 6) turns each file it finds there into a tab. Do not convert a product to its own HTML file and do not hand one over separately.
 
-All paths are inside this skill's folder; put the folder's path in front of them. `W` is the work folder in the project, by default `outputs/sitrep/work/`. SKILL.md step 4 has already run shared steps 1–3, 5 and 6 below for the Dashboard tab; do not run them twice unless something changed. Python needs `pandas`, `openpyxl` and `matplotlib` (`requirements.txt`).
+All paths are inside this skill's folder; put the folder's path in front of them. `W` is the work folder in the project, by default `outputs/sitrep/work/`. SKILL.md steps 1, 2 and 4 have already run shared steps 1–3, 5 and 6 below for the Dashboard tab; do not run them twice unless something changed. Python needs `pandas`, `openpyxl` and `matplotlib` (`requirements.txt`).
 
 The same rules as in SKILL.md apply: scripts compute, you write; never type a figure that a script did not print; never name an individual.
 
@@ -15,8 +15,8 @@ The same rules as in SKILL.md apply: scripts compute, you write; never type a fi
    Read the profile. Open `W/mapping.json`, check every column, and fill `place`, `country`, `disease`, `issuer`, the area `labels` (e.g. Province / District) and `options.case_classes` (`["confirmed"]`, or `["confirmed","probable"]` for Ebola-style reporting). Add `reference_totals` if the user gave published totals. Ask the user if two columns could mean the same thing. Format: `references/mapping-format.md`; codes and synonyms: `references/schema.json`.
 2. **Prepare:** `python scripts/prepare_data.py --mapping W/mapping.json --out W`
    It recodes, parses dates, matches areas, removes duplicates in stages, drops names, and writes `W/clean/*.csv` and `W/dq/dq_report.{json,md}`. Read the report. **Stop and tell the user** if records are more than 5% from a reference total, more than 5% of a coded column is unrecognised, an area cannot be matched, or the date range is unexpected. Add unrecognised spellings to `references/schema.json` and rerun; never edit the clean CSVs.
-3. **Indicators:** `python scripts/epi_indicators.py --workdir W --align-with outputs/sitrep/indicators.json [--period-days 7]`
-   `--align-with` takes the windows from the Situation report's indicators, so that all tabs agree; the page build stops if they do not. The cut-off is the last day of data, as in SKILL.md step 1. Read every `FLAG`: they tell the writer which days are incomplete, which areas are small and how to present fatality. Definitions: `references/epi-indicators.md`; traps: `references/pitfalls.md`.
+3. **Indicators:** `python scripts/epi_indicators.py --workdir W [--period-days 7] [--incomplete-days N]`
+   Every tab counts from this one file, so all tabs agree. The cut-off is the last day of data. Read every `FLAG`: they tell the writer which days are incomplete, which areas are small and how to present fatality. Definitions: `references/epi-indicators.md`; traps: `references/pitfalls.md`.
 4. **Figures** (matplotlib PNGs with caption and alt text in `W/figures/figures.json`):
    `python scripts/make_figures.py --workdir W [--only epicurve,map] [--annotate "YYYY-MM-DD=label"]`
    Look at each PNG before using it. Keep the captions: they carry the caveats.
@@ -30,7 +30,7 @@ The same rules as in SKILL.md apply: scripts compute, you write; never type a fi
 In every command below, set a date, a number or a name with `--set` only if the user gave it. Leave out what was not given: it is then listed as missing in the tab. Never fill it with a guess, and never take it from an example in this skill.
 
 ### Dashboard tab (area filters, scenarios, risk matrix, gaps, data quality)
-1. Shared steps 1–3, 5 and 6: the commands are in SKILL.md step 4.
+1. Shared steps 1–3, 5 and 6: the commands are in SKILL.md steps 1, 2 and 4.
 2. `python scripts/build_interactive.py --workdir W --out W/report/dashboard.html [--title "…"] [--gaps gaps.json] [--extras extras.html] [--extract-date YYYY-MM-DD] [--issued YYYY-MM-DD]`
    `--extras` adds panels from other analyses; tables marked `data-area` follow the area the reader selects (`references/composing.md`, "Extra panels for the Dashboard tab").
    Every section is computed in the browser from aggregated tables; sections with no data are hidden and listed in the console; tell the user why each is hidden. Default gaps: `references/default_gaps.json`. No issue date is shown unless the user gave one.

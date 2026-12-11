@@ -92,8 +92,8 @@ def main():
     ap.add_argument("--period-days", type=int, default=7)
     ap.add_argument("--followup-days", type=int, default=14)
     ap.add_argument("--small-pop", type=int, default=10000)
-    ap.add_argument("--align-with", help="indicators.json from compute_indicators.py: take the incomplete-onset window and the "
-                    "growth-fit window from it, so that every tab of the report gives the same figures")
+    ap.add_argument("--incomplete-days", type=int, help="days of onset-date counts to treat as incomplete, if the user or a "
+                    "reporting-delay analysis gives the figure; otherwise it is worked out from the reporting delays in the data")
     a = ap.parse_args()
     man, T = load(a.workdir)
     L = T["linelist"]
@@ -148,6 +148,7 @@ def main():
     if "date_onset" in L:
         series.update(cases_onset=daily(C, "date_onset"), susp_onset=daily(S, "date_onset"), records_onset=daily(L, "date_onset"))
     series["cases_report"] = daily(C, "date_report")
+    series["susp_report"] = daily(S, "date_report")
     if "date_test" in L:
         series.update(cases_test=daily(C, "date_test"), neg_test=daily(L[L.classification == "not_a_case"], "date_test"))
     if "date_outcome" in L:
@@ -172,9 +173,11 @@ def main():
         incomplete_days = int(min(21, max(7, np.ceil(p90))))
     else:
         incomplete_days = 0
-    align = json.load(open(a.align_with, encoding="utf-8")) if a.align_with else None
-    if align and incomplete_days:
-        incomplete_days = int(align["meta"]["parameters"]["provisional_onset_days"])
+    if a.incomplete_days is not None and incomplete_days:
+        incomplete_days = max(0, a.incomplete_days)
+    # reporting-date counts of cases are incomplete while tests are pending: the days that hold 90% of records still awaiting a test
+    wait = (cutoff - S.date_report).dt.days.dropna() if len(S) else pd.Series(dtype=float)
+    pending_test_days = int(min(21, np.ceil(wait.quantile(.9)) + 1)) if len(wait) else 0
     if "date_test" in L:
         delays["report_to_test"] = med_iqr((L.date_test - L.date_report).dt.days)
     if {"date_onset", "date_outcome"} <= set(L):
@@ -185,9 +188,6 @@ def main():
     growth = None
     if "cases_onset" in tot and len(days) > incomplete_days + 14:
         end = len(days) - incomplete_days
-        fit_to = ((align or {}).get("indicators", {}).get("C9", {}).get("window") or {}).get("to")
-        if fit_to and pd.Timestamp(fit_to) in days:
-            end = int(days.get_loc(pd.Timestamp(fit_to))) + 1
         y = tot["cases_onset"][end - 14:end]
         if (y > 0).sum() >= 10:
             r = float(np.polyfit(np.arange(14), np.log(np.clip(y, 1, None)), 1)[0])
@@ -343,7 +343,7 @@ def main():
     first_case = C.sort_values("date_onset").iloc[0] if "date_onset" in L and len(C) else None
     # ---- flags for the writer
     if incomplete_days:
-        why = "" if align else f" (90% of cases are reported within {incomplete_days} days of onset)"
+        why = " (as given)" if a.incomplete_days is not None else f" (90% of cases are reported within {incomplete_days} days of onset)"
         flags.append(f"Counts by onset date for the last {incomplete_days} days are incomplete{why}. Do not describe them as a decline.")
     small = [r["area2"] for r in rows if r.get("small_population")]
     if small:
@@ -359,7 +359,7 @@ def main():
         "meta": {"place": man.get("place"), "country": man.get("country"), "disease": man.get("disease"), "issuer": man.get("issuer"),
                  "labels": man.get("labels"), "cutoff": str(cutoff.date()), "period": [str(p_start.date()), str(cutoff.date())],
                  "previous": [str(q_start.date()), str(q_end.date())], "period_days": P, "start": str(start.date()),
-                 "case_classes": case_classes, "case_label": case_label, "incomplete_days": incomplete_days,
+                 "case_classes": case_classes, "case_label": case_label, "incomplete_days": incomplete_days, "pending_test_days": pending_test_days,
                  "small_pop": a.small_pop, "population": popt, "records": len(L), "sources": man.get("sources"),
                  "dedup": man.get("dedup"), "reference_totals": man.get("reference_totals", {}),
                  "first_case": {"date_onset": str(first_case.date_onset.date()), "area2": first_case.area2} if first_case is not None and pd.notna(first_case.date_onset) else None,
