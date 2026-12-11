@@ -46,13 +46,13 @@ flowchart LR
 
 | Skill | Purpose | Bundled Scripts | References & Templates |
 |---|---|---|---|
-| `B2_epi_case-counts` | Counts suspected, confirmed, and ruled-out alerts, and the proportion of tested alerts that are confirmed. Writes a CSV. Use when asked for case counts, suspected versus confirm... | — | — |
-| `B2_epi_descriptive-epi` | Orchestrates the Group B2 descriptive-epidemiology skills: case counts, epidemic curve, demographics, attack rates, geography, case fatality, delays, laboratory indicators, vacc... | — | — |
-| `B2_epi_epi-curve` (YAML: `epi-curve`) | Generate epidemiological curves (epicurves) from outbreak line-list data, preferring science-reviewed RECON and Epiverse R packages (such as incidence2, incidence, linelist, gra... | — | — |
-| `B2_epi_onset-to-outcome` | Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases censored at the extract date and death and recovery as competing ... | `onset_to_outcome.R` | — |
-| `b2-attack-rate` | Calculate overall, stratified (geographic and demographic), age-standardized, and secondary attack rates with 95% confidence intervals and sensitivity analyses from outbreak sur... | — | — |
-| `b2-attack-rate-generic` | Schema-agnostic calculation of overall, stratified (geographic, demographic, or exposure-cohort), age-standardized, and secondary attack rates with 95% confidence intervals and ... | — | — |
-| `b2-time-to-clinical-presentation` | Estimate and characterize time from symptom onset to clinical presentation, hospital admission, surveillance reporting, and laboratory testing from outbreak line lists. Adjusts ... | — | — |
+| `B2_epi_case-counts` | Schema-agnostic calculation of suspected, confirmed, and ruled-out case counts, the proportion of tested alerts/cases confirmed (positivity overall, by area, and by onset week),... | — | — |
+| `B2_epi_cfr_skill` | Estimates crude and delay-adjusted case fatality ratios (CFR) from an outbreak line list, overall and stratified by age and sex, with 95% confidence intervals. Crude CFR is repo... | — | — |
+| `B2_epi_descriptive-epi` | Orchestrates Domain 2 descriptive epidemiology across any outbreak dataset: single-pass schema discovery, data-quality profiling, and deduplication; delegates to the six canonic... | — | — |
+| `B2_epi_epi-curve` | Generate epidemiological curves (epicurves) from outbreak line-list data, preferring science-reviewed RECON and Epiverse R packages (such as incidence2, incidence, linelist, gra... | — | — |
+| `B2_epi_onset-to-outcome` | Describes the time from symptom onset to outcome (death and recovery) among confirmed cases, with pending cases right-censored at the extract date, death and recovery as competi... | `onset_to_outcome.R` | — |
+| `b2-attack-rate` | Schema-agnostic calculation of overall, stratified (geographic, demographic, or exposure-cohort), age-standardized, and secondary attack rates with 95% confidence intervals and ... | — | — |
+| `b2-time-to-clinical-presentation` | Single canonical Domain 2 skill for care-pathway delays and outbreak timeliness: time from symptom onset to clinical presentation, hospital admission, surveillance reporting, an... | — | — |
 | `data-extraction-skill` | First step of the data pipeline. Identifies and validates the format of a raw data file, then extracts every sheet of an Excel workbook into its own CSV file under outputs/02_ex... | — | `extraction-spec.md`, `language-notes.md`, `wiki-rules.md` |
 | `data-management-pipeline` | Runs the data management skills in order on a raw dataset, from aims and data dictionary through cleaning, deduplication and validation to export, in the pipeline's fixed folder... | — | — |
 | `data-mapping-configs` | Second step of the Domain 1 data management pipeline. Reads extracted CSV datasets (e.g. from outputs/02_extract/<workbook>/), profiles their columns without exposing PII, asks ... | `manage_mappings.py` | `mapping-schema.md`, `naming-and-ambiguity-rules.md`, `reference-dataset-guide.md`, `wiki-rules.md` |
