@@ -19,6 +19,20 @@ This skill unifies two complementary layers:
 - **Required for renewal / growth methods**: Generation interval (`--gi-fit` from **`delay-distribution`** / `fit_delay.R` or `--gi DIST:MEAN:SD[:MEAN_SE:SD_SE]`, strictly lag-1-first with $g_0 = 0$). Use `--gi-from-si yes --incubation-fit` when deriving GI from a serial interval.
 - **Optional**: Incubation period (`--incubation-fit`), testing/alerts tables for `scripts/check_ascertainment.R`, and `--nowcast-summary` (`daily_nowcast.csv` for `completeness_cdf`).
 
+### From the pipeline's published dataset
+
+In a pipeline run, make the flat files this skill's R scripts read from the published dataset,
+whatever the scenario calls its columns (they are found by role in `schema.json`):
+
+```bash
+python .agents/skills/rt-estimation/scripts/prepare_rt_inputs.py --published outputs/12_export/published --out outputs/32_rt/inputs
+```
+
+It writes `cases_confirmed.csv`, `incidence.csv`, `si_pairs.csv` (infector and infectee onsets
+through the declared person links), `incubation.csv`, `tests.csv`, `pending.csv` and a report of
+what was dropped and why. Give `--confirmed`, `--negative`, `--suspected` when the case classes
+are not recognisable by the words "confirm", "not a case" and "suspect".
+
 ## Mode A: 5-Stage Method-Neutral Protocol (Gostic et al. 2020 + Canonical Fixtures)
 Follow stages 1–5 in order and append each exit gate to `rt-analysis-log.md`:
 1. **Stage 1 (Scope & Audit):** [references/01-scope-and-audit.md](references/01-scope-and-audit.md)

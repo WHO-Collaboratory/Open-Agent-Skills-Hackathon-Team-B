@@ -1278,6 +1278,13 @@ def validate_config_dict(
             errors.append(f"columns[{idx}] ('{src}'): 'nullable' must be boolean")
         if not isinstance(col.get("contains_pii"), bool):
             errors.append(f"columns[{idx}] ('{src}'): 'contains_pii' must be boolean")
+        # optional (schema 1.1): what the column means, for the published dataset's schema.json
+        role = col.get("semantic_role")
+        if role is not None and (not isinstance(role, str) or not re.match(r"^[a-z][a-z0-9_]*$", role)):
+            errors.append(f"columns[{idx}] ('{src}'): 'semantic_role' must be a role name from pipeline-harness/references/roles.yaml")
+        link = col.get("links_to")
+        if link is not None and (not isinstance(link, str) or not re.match(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$", link)):
+            errors.append(f"columns[{idx}] ('{src}'): 'links_to' must be '<dataset>.<target_column>'")
 
     if needs_review_cols:
         msg = f"{len(needs_review_cols)} column(s) still have status 'needs_review': {', '.join(needs_review_cols)}"

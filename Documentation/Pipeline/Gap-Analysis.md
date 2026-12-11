@@ -39,8 +39,22 @@ Found while mapping AJ's approach onto the repository. Each is fixed or tracked.
 | `data-extraction-skill` wrote into `data-scenario-B/raw/extracted_files/` | the read-only input folder changed with every run | writes to `outputs/02_extract/` |
 | `pii-redaction` redacted the extracted CSVs **in place** | the extraction could no longer be checked against the workbook (probe `extract_blanked_column` shows the gate rejecting exactly this state); names went into git before redaction (open question T14) | redacts copies in `outputs/09_pii/`; the gate fails if a vault or `pii_key` column turns up anywhere else |
 | Mapping configs in `file_mappings/` at the project root | outside `outputs/`, so not in any run's record | `outputs/03_mapping/` |
-| `nowcasting`, `forecasting`, `rt-estimation` and `intervention-effectiveness` each "must emit" `outputs/modeling_assumptions.csv`, and several other files, directly into `outputs/` (checked after PR #24 merged the Domain 3 skills) | in one run the skills overwrite each other's files | registered folders `31_nowcast/` to `37_uncertainty/`, with one subfolder per skill where a stage has several; `full-pipeline` passes the folder to each skill. The skills' own defaults still need changing by their owners (open question T17) |
+| Domain 3 skills default to their own folders outside the layout (`--output-dir` defaults such as a skill-named folder under `outputs/`, or `rt_output`). An earlier version of this page said they overwrite each other's `outputs/modeling_assumptions.csv`: **that was wrong**. The SKILL.md texts name that file, but the scripts write it inside each skill's own output folder | outputs scattered outside the registered folders | registered folders `31_nowcast/` to `37_uncertainty/`, with one subfolder per skill where a stage has several; `full-pipeline` passes the folder to each skill. The skills' own defaults still need changing by their owners (open question T17) |
 | Approval of the data dictionary and of the validation results happened in the chat | nothing tied the approval to the files that were reviewed | hash-bound approvals |
+
+## What the integration graph found
+
+`scenario_b_pipeline_graph.html` (pushed 11 December 2026, from an end-to-end run before PR #24) marks each handoff between skills as direct, adapter or broken. Checked against the code, and what was done:
+
+| Finding | Checked | Fix |
+|---|---|---|
+| Domain 1's cleaned CSVs (`__clean` names, name columns stripped) cannot be read by Domains 2 to 4, so all fell back to the processed file and removed duplicates again: record counts differed between skills | confirmed in `dq-data-clean`'s outputs | A published dataset built from the approved mapping, with `schema.json` and column roles, and one denominator checked at every Domain 2 to 4 gate ([Published Dataset](Published-Dataset.md)). Deliberately **not** a copy of the processed file's shape, so it works on other scenarios |
+| The nowcast loader rejects input paths containing `outputs/` | confirmed in `load_surveillance_data.R` (all three copies) | The skip list applies below the scanned folder only; tested with R |
+| `rt-estimation` needs an adapter | confirmed: its R scripts read flat CSVs | `prepare_rt_inputs.py`, by role; tested with the skill's R scripts |
+| `teamb4-sitrep` embedded individual ages per ward and stamped the build day as the extract date | confirmed in the code of 11 December morning | Fixed by the sitrep team (PR #28: five-year age bands, `--extract-date`); gate obligation `no_record_level_arrays` added so it stays fixed |
+| `modeling-audit` audits only the `outbreak-*` skills | fixed already by PR #24 | none needed |
+
+The graph itself still names skills removed by PR #24, and folders outside the layout. A graph built from the gate's records (`outputs/00_pipeline/stages/`) would not go stale; that is on the roadmap.
 
 ## What changed in existing skills
 
@@ -49,6 +63,10 @@ Found while mapping AJ's approach onto the repository. Each is fixed or tracked.
 | `data-management-pipeline` | Rewritten: `harness.py init`, `paths` before and `gate` after every step, checkpoints approved by a person in a terminal, `verify` at the end; steps table now lists every Domain 1 skill with its stage and folder |
 | `data-extraction-skill` | Output root `outputs/02_extract/` (SKILL.md and specification) |
 | `pii-redaction` | Redacts copies in `outputs/09_pii/`; never in place |
+| `export-data` | `scripts/publish_dataset.py`: the published dataset with `schema.json` (step 12 in pipeline mode) |
+| `data-mapping-configs` | Mapping config schema 1.1: optional `semantic_role` and `links_to`, validated by `manage_mappings.py`; the skill proposes them |
+| `nowcasting`, `forecasting`, `severity-estimation` | `load_surveillance_data.R` can read a folder under `outputs/` |
+| `rt-estimation` | `scripts/prepare_rt_inputs.py` |
 | `data-mapping-configs`, `dq-dimensions`, `dq-date-flags`, `dq-date-clean`, `dq-data-clean`, `deduplicate-records`, `data-validation`, `export-data` | Paths only: 120 lines rewritten by `migrate_paths.py` from the legacy paths listed in `layout.yaml`. No logic changed; every changed Python script still compiles |
 
 Domain 2 to 4 skills were not edited. `lint_skills.py` lists where each still writes outside its registered folder, as warnings for their owners.

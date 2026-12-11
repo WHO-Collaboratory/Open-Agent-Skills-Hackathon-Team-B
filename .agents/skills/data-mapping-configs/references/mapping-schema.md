@@ -1,4 +1,6 @@
-# Mapping Config Schema, version 1.0
+# Mapping Config Schema, version 1.1
+
+Version 1.1 (11 December 2026) adds the optional column fields `semantic_role` and `links_to`. A 1.0 config is still valid; the pipeline's gate asks for roles at the `mapping` checkpoint.
 
 Every extracted dataset gets one mapping configuration file in `outputs/03_mapping/` (the pipeline layout: `pipeline-harness/references/layout.yaml`).
 
@@ -39,6 +41,8 @@ Every extracted dataset gets one mapping configuration file in `outputs/03_mappi
 | `confidence` | string | yes | `high`, `medium`, or `low` |
 | `reference_dataset` | string or null | no | Target reference lookup if applicable, e.g. `facilities.hospital` or `areas.ward` |
 | `notes` | string | no | Rationale for the mapping (e.g. abbreviation expanded, data dictionary description, observed formatting quirks) |
+| `semantic_role` | string | yes for the pipeline (optional for a standalone mapping) | What the column **means**, from the role list in `pipeline-harness/references/roles.yaml` (`record_id`, `person_name`, `person_link`, `classification`, `onset_date`, `report_date`, `area_l2`, `count`, ... or `other`). The published dataset's `schema.json` carries it, so later skills find "the onset date" by role, whatever the scenario calls it. Confirmed by a person at the `mapping` checkpoint |
+| `links_to` | string | for `person_link` columns, and any column that refers to a row of another table | `<dataset>.<target_column>` of the column it refers to, e.g. `linelist.case_name` for a contact table's `from`. The gate checks that every declared link still joins after pseudonymisation |
 
 ## Reference dataset suggestion entry (`reference_datasets[]`)
 

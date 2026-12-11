@@ -1,6 +1,6 @@
 # Pipeline and Assurance
 
-How the four domains run as one pipeline that later steps can depend on: one folder layout for every skill, one gate after every stage, a person's approval at the checkpoints, and a FAIR package at the end. Status: **Proposed** (P20 to P26 in the [Decision Log](Project/Decision-Log.md)). Written 11 December 2026. The skills exist and pass their fault probes. The pipeline has not yet run end to end on agent-made outputs of every stage.
+How the four domains run as one pipeline that later steps can depend on: one folder layout for every skill, one gate after every stage, a person's approval at the checkpoints, and a FAIR package at the end. Status: **Proposed** (P20 to P30 in the [Decision Log](Project/Decision-Log.md)). Written 11 December 2026; published dataset, roles and scenario-agnostic inputs added the same day after the integration graph. The skills exist and pass their fault probes. The pipeline has not yet run end to end on agent-made outputs of every stage.
 
 > [!NOTE]
 > Like [Data Management](Data-Management.md), this section describes methods and files only. It quotes no figures from the data.
@@ -11,6 +11,7 @@ How the four domains run as one pipeline that later steps can depend on: one fol
 | [Gap Analysis](Pipeline/Gap-Analysis.md) | What the pipeline lacked compared with AJ's `epi-pipeline` suite, what we added, what we found broken, and what is not ported yet |
 | [Data Layout](Pipeline/Data-Layout.md) | The one file system: which stage writes where, what it may read, and how the old paths were moved |
 | [Stage Gate](Pipeline/Stage-Gate.md) | What `harness.py gate` checks after every stage, the Z3 obligations, exit codes, records and approvals |
+| [Published Dataset](Pipeline/Published-Dataset.md) | The one dataset Domain 1 hands on, its `schema.json` and column roles, one denominator for Domains 2 to 4, and how the pipeline stays scenario-agnostic |
 | [Semantic Checks](Pipeline/Semantic-Checks.md) | The OWL 2 RL and SHACL layer beside Z3 |
 | [FAIR Package](Pipeline/FAIR-Package.md) | The RO-Crate the run ends with |
 | [Guardrails](Pipeline/Guardrails.md) | What an agent may and may not do, and which protection holds against what |
@@ -25,7 +26,7 @@ graph TD
   subgraph D1[Domain 1: data management, outputs/01 to 12]
     A1[01 aims ✋] --> X2[02 extract] --> M3[03 mapping ✋] --> Q4[04 quality] --> F5[05 date flags]
     F5 --> C6[06 clean dates] --> C7[07 clean data ✋] --> U8[08 dedup] --> P9[09 PII ✋]
-    P9 --> V11[11 validation ✋] --> E12[12 export: the published dataset]
+    P9 --> V11[11 validation ✋] --> E12[12 export: published dataset + schema.json]
   end
   E12 --> D2[Domain 2: 20 descriptive]
   E12 --> D3[Domain 3: 30 to 39 delays, nowcast, Rt, forecast, severity, vaccine, uncertainty, audit]
@@ -55,6 +56,7 @@ From the project root (`python3` on macOS and Linux):
 ```bash
 python -m pip install pyyaml z3-solver openpyxl rdflib pyshacl owlrl
 python .agents/skills/pipeline-harness/scripts/harness.py layout          # must say PROVED
+# a run on another scenario names its folders: harness.py init --set raw_dir=... --set processed_dir=... --set briefing=...
 python .agents/skills/pipeline-harness/tests/run_probes.py                # every probe as expected
 ```
 

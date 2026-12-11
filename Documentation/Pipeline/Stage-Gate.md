@@ -31,7 +31,7 @@ graph TD
 | 5 Privacy | no identifying value from the raw data in any CSV cell or text phrase of the outputs (per the layout's policy) | `pii_check_on`, `n_pii_hits` |
 | 6 Integrity | every input file and every passed upstream folder byte-identical to when it was snapshotted or gated; every upstream stage passed; every upstream checkpoint approved for its current outputs | `n_inputs_changed`, `n_upstream_changed`, `n_upstream_not_passed`, `n_upstream_unapproved` |
 | 7 Z3 | the shared obligations and the stage's own, over all facts above, in one SMT-LIB file | |
-| 8 Semantic | where the contract names a set: OWL 2 RL + SHACL ([Semantic Checks](Semantic-Checks.md)) | |
+| 8 Semantic | where the contract names a set (`aims`, `dictionary`, `published`, `crate`): OWL 2 RL + SHACL ([Semantic Checks](Semantic-Checks.md)) | |
 
 A stage passes only if every step passes. An obligation whose facts the validator did not produce **fails**; it is never dropped.
 
@@ -75,8 +75,8 @@ Written as SMT-LIB theorems: the negation is asserted, and Z3 must answer `unsat
 | `dedup` | rows in, counted from the upstream table, against kept + removed | `rows_reconciled` (per table), `kept_unique`, `kept_and_removed_disjoint` |
 | `pii` | rows per table against the input; every column classed; `pii_key` unique; no vault or `pii_key` outside `09_pii` | `rows_preserved`, `every_column_classed`, `row_keys_unique`, `nothing_redacted_in_place` |
 | `validation` | the read-only validation's readiness gate | `readiness_gate_passed` |
-| `export` | each exported table read back: header and multiset of rows against its source in `09_pii` (or `08_dedup`) | `every_export_has_source`, `content_read_back_equal`, `published_tables_pseudonymised` |
-| Domains 2 to 4 | every CSV has a proper header | shared obligations only |
+| `export` | the published dataset against the approved mapping configs, its sources and `roles.yaml`: tables, names, roles, unique record ids, every value, tokens, every declared join, the workbook | `every_table_listed`, `schema_is_the_approved_mapping`, `every_column_has_a_role`, `plain_columns_only`, `one_row_per_record`, `content_equals_sources`, `identifiers_pseudonymised`, `links_preserved`, `workbook_equals_csv`, `reference_layout_if_given` ([Published Dataset](Published-Dataset.md#what-the-gate-checks)) |
+| Domains 2 to 4 | every CSV has a proper header; in an end-to-end run, `_inputs.json` names the published dataset as published and its record count; no list of individual ages or birth dates in any page, JSON or table | `one_denominator`, `no_record_level_arrays` |
 | `package` | checksums and sizes of every file in the crate; files against entities; row-level files; actions per stage and approval | `every_file_described`, `checksums_match`, `row_level_policy_respected`, `stages_provenanced` |
 
 The validators follow AJ's rules for validators: recompute from upstream artefacts, never trust what the stage says about itself; compare per record, per sheet or per group, not only totals (conservation of totals is not correctness); do not reuse the stage's own code; an error inside a check fails that check and never crashes the gate; literal comparisons for identifiers.

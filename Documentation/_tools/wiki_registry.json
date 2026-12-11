@@ -83,9 +83,11 @@
     {
       "folder": "data-management-pipeline",
       "name": "data-management-pipeline",
-      "description": "Runs the data management skills in order on a raw dataset, from aims and data dictionary through cleaning, deduplication and validation to export, in the pipeline's fixed folders, with a gate after every step (contract, independent validator, Z3, privacy, integrity) and a person's approval at each checkpoint. Agrees the settings with the user first, and ends with a summary of what was changed and what is unresolved. Use when the user asks to clean or prepare a whole dataset for analysis, or to run the data management pipeline. Not for a single step such as finding duplicates or exporting files.",
+      "description": "Runs the data management skills in order on a raw dataset, from aims and data dictionary through cleaning, deduplication, PII pseudonymisation, and validation to export, in the pipeline's fixed folders (outputs/00_pipeline/ to outputs/12_export/), with a gate after every step (contract, independent validator, Z3, privacy, integrity), configurable decision sign-off modes, optional R/Python and skip-Z3 technology pathways, and a consolidated handover report and wiki log. Use when the user asks to clean or prepare a whole dataset for analysis, or to run the data management pipeline. Not for a single step such as finding duplicates or exporting files.",
       "scripts": [],
-      "refs": [],
+      "refs": [
+        "dependency-map.md"
+      ],
       "assets": [],
       "kind": "project"
     },
@@ -108,7 +110,7 @@
     {
       "folder": "data-validation",
       "name": "data-validation",
-      "description": "Perform comprehensive, read-only epidemiological dataset validation and data quality assessment across multi-sheet workbooks, tabular files, and spatial boundaries. Serves as Step 7 (pre-export readiness gate) in the Domain 1 data-management-pipeline after cleaning, deduplication, and PII redaction, and can also run standalone before cleaning or analysis. Classifies confirmed errors, potential issues, expected missingness, and informational findings into CRITICAL, HIGH, WARNING, and INFO tiers with explicit issue granularities, PII-safe logs, structured JSON summaries, readiness_gate, and reproducible scripts. Do not use for modifying, standardizing, or deduplicating datasets.",
+      "description": "Perform comprehensive, read-only epidemiological dataset validation and data quality assessment across multi-sheet workbooks, tabular CSV/Parquet folders, and spatial boundaries. Serves as Step 11 (pre-export readiness checkpoint in outputs/11_validation/) in the Domain 1 data-management-pipeline after cleaning, deduplication, and optional PII redaction across both Domain 1 tracks, and also runs standalone before cleaning or analysis. Classifies confirmed errors, potential issues, expected missingness, and informational findings into CRITICAL, HIGH, WARNING, and INFO tiers with explicit issue granularities, PII-safe logs, structured JSON summaries, separated tabular/spatial readiness_gate, machine-readable assumptions, and reproducible scripts. Do not use for modifying, standardizing, or deduplicating datasets.",
       "scripts": [],
       "refs": [],
       "assets": [],
@@ -234,7 +236,9 @@
       "folder": "export-data",
       "name": "export-data",
       "description": "Exports cleaned tabular data in the format or formats the user picks (CSV, Excel workbook, Parquet or another on request), with consistent types, dates and blanks, then reads every file back to prove nothing changed on the way. Use when the user asks to export, save, convert or hand over a dataset or workbook in a given file format for other people or tools to use.",
-      "scripts": [],
+      "scripts": [
+        "publish_dataset.py"
+      ],
       "refs": [],
       "assets": [],
       "kind": "project"
@@ -300,17 +304,12 @@
     {
       "folder": "human-review-report",
       "name": "human-review-report",
-      "description": "General, method-independent human assessment of any quantitative result - descriptive statistics and proportions, regression and associations (risk factors, vaccine effectiveness), severity and survival, transmission (Rt, growth), forecasts and projections, intervention effects, decision models, data processing. Writes a separate HUMAN_REVIEW.md so a person can judge whether the result is justified by the data and the method, with a crude back-of-envelope cross-check showing the rigorous answer is qualitatively right, a table of key assumptions and analytic choices, data-fitness checks, convergence, parameter-correlation, fit and model diagnostics as appropriate, red flags, a reviewer checklist and a verdict. Use after any analysis whose result will inform a decision or be shared, or when asked for a human review, sanity check, plausibility check, QA, audit or \"can we trust this\".",
-      "scripts": [
-        "check_review.R",
-        "crude_checks.R",
-        "diagnostics.R",
-        "review_lib.R",
-        "tests"
-      ],
+      "description": "General, method-independent human assessment of any quantitative result - descriptive statistics and proportions, regression and associations (risk factors, vaccine effectiveness), severity and survival, transmission (Rt, growth), forecasts and projections, intervention effects, scenario and decision models, data processing. Writes a separate HUMAN_REVIEW.md so a person can judge whether the result is justified by the data and the method and answers the decision question - a crude back-of-envelope cross-check, data relevance, key assumptions, diagnostics, validation, uncertainty by type, robustness of the conclusion, generalisability, a reviewer checklist and a verdict - following the WHO guidance on interpreting and evaluating model results. Conceptual: no bundled code. Use after any analysis whose result will inform a decision or be shared, or when asked for a human review, sanity check, plausibility check, QA, appraisal of a model or \"can we trust this\".",
+      "scripts": [],
       "refs": [
         "crude_checks.md",
-        "diagnostics.md"
+        "diagnostics.md",
+        "evaluation_questions.md"
       ],
       "assets": [],
       "kind": "project"
@@ -401,6 +400,7 @@
       "name": "pipeline-harness",
       "description": "The pipeline's one folder layout and its gate. Starts a run (input snapshot, manifest), says where each stage reads and writes, and after each stage checks contract, independent validator, privacy, integrity and Z3 obligations. Use to start, gate, check or verify a pipeline run.",
       "scripts": [
+        "__pycache__",
         "approve.py",
         "harness.py",
         "lint_skills.py",
@@ -411,7 +411,8 @@
       "refs": [
         "TOOL_POLICY.md",
         "contracts.yaml",
-        "layout.yaml"
+        "layout.yaml",
+        "roles.yaml"
       ],
       "assets": [
         "guardrails"
@@ -427,6 +428,7 @@
         "estimate_rt.R",
         "fit_delay.R",
         "gp_renewal.R",
+        "prepare_rt_inputs.py",
         "python",
         "rt_lib.R",
         "tests",
@@ -483,7 +485,7 @@
     {
       "folder": "teamb4-sitrep",
       "name": "teamb4-sitrep",
-      "description": "Write outbreak reports from line-list data as one self-contained HTML page with tabs. Situation report and dashboard by default, plus Disease Outbreak News, rapid risk assessment, external sitrep or EIS posting.",
+      "description": "Write outbreak reports as one self-contained HTML page with tabs, bringing together line-list counts and the outputs of any other analyses already run (data quality, descriptive epidemiology, nowcast, reproduction number, forecast, severity, vaccine effectiveness, reviews). Situation report and area-switching dashboard by default, plus Disease Outbreak News, rapid risk assessment, external sitrep or EIS posting.",
       "scripts": [
         "build_actions.py",
         "build_interactive.py",
@@ -493,6 +495,7 @@
         "compute_indicators.py",
         "data_brief.py",
         "draft_don.py",
+        "embed.py",
         "epi_indicators.py",
         "fill_template.py",
         "inspect_data.py",
@@ -504,6 +507,7 @@
         "unified.py"
       ],
       "refs": [
+        "composing.md",
         "default_gaps.json",
         "disease_library.json",
         "epi-indicators.md",
@@ -522,7 +526,7 @@
         "don.css",
         "eis-template.md",
         "interactive-template.html",
-        "narrative-template.md",
+        "report-starter.html",
         "report-template.html",
         "report.css",
         "rra-template.md",

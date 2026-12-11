@@ -45,11 +45,20 @@ Approvals: the tests write the approval record that `approve.py` writes after a 
 | `semantic_categorical_without_domain` | a categorical column without a code list; every Z3 obligation holds | SHACL `categorical_has_domain` only | failed |
 | `package_end_to_end` | none: aims, extract, mapping gated and approved, then packaged | package gate, `verify`, `verify_formal.py` in the crate | passed, proofs reproduced |
 | `package_row_level_leak` | an extracted CSV copied into a crate built with the default policy | `row_level_policy_respected` | failed |
-| `multi_skill_one_fails` | two skills fill the nowcast stage; one is clean, one leaks a name | per-skill gate records; the stage fails if any skill failed | failed |
+| `multi_skill_one_fails` | two skills fill the forecast stage; one is clean, one leaks a name | per-skill gate records; the stage fails if any skill failed | failed |
+| `publish_end_to_end` | none: extraction, mapping (with roles) and dedup gated, then the dataset published | export gate, 19 obligations and the semantic set `published` | passed |
+| `publish_pipeline_column` | a published column still named `date_onset__clean` | `plain_columns_only` | failed |
+| `publish_name_left_in` | one real name left in a published name column | `identifiers_pseudonymised` (and the privacy scan) | failed |
+| `publish_link_broken` | the contact table's links to cases replaced by unknown tokens | `links_preserved` | failed |
+| `publish_rows_dropped` | ten records dropped from the published line list | `content_equals_sources` | failed |
+| `mapping_without_roles` | mapping configs without `semantic_role` | SHACL `variable_has_role` | failed |
+| `one_denominator` | a Domain 2 stage reports fewer records than published (a second de-duplication) | `one_denominator` | failed |
+| `record_level_ages_in_report` | a report page embeds a list of individual ages | `no_record_level_arrays` | failed |
+| `other_scenario` | a made-up scenario: CSV inputs with other names and columns in another folder; a name in an analysis table | init and layout work; `no_identifying_values` | failed |
 
 ## Result
 
-11 December 2026, on the scenario B raw workbook: **27 of 27 probes behaved as expected.**
+11 December 2026, on the scenario B raw workbook: **36 of 36 probes behaved as expected.**
 
 ## Adding a probe
 

@@ -12,7 +12,7 @@ import json
 import os
 import re
 
-from pipeline_lib import csv_header, read_csv, workbook_sheets, iso_day  # noqa: F401
+from pipeline_lib import csv_header, read_csv, read_table_file, iso_day  # noqa: F401
 
 
 class Ctx:
@@ -39,18 +39,25 @@ class Ctx:
     def files(self, pattern, base=None):
         return sorted(glob.glob(os.path.join(base or self.dir, pattern), recursive=True))
 
-    def raw_workbooks(self):
-        return self.p.input_files("raw_workbook")
+    def raw_files(self):
+        return self.p.input_files("raw_data")
 
-    def workbook(self, path):
-        """Sheets of a raw workbook, read once per gate (read only)."""
-        if self._wb is None or self._wb[0] != path:
-            self._wb = (path, workbook_sheets(path))
-        return self._wb[1]
+    def raw_tables(self):
+        """{table: (header, rows)} over every raw data file (all sheets of a workbook, or the
+        file itself for a CSV). Read once per gate, read only. Unreadable formats are a failed check."""
+        if self._wb is None:
+            out = {}
+            for f in self.raw_files():
+                try:
+                    out.update(read_table_file(f))
+                except ValueError as e:
+                    self.check("raw_format_readable", False, str(e))
+            self._wb = out
+        return self._wb
 
-    def data_sheets(self, path):
+    def data_tables(self):
         excl = set(self.settings.get("clean_exclude_sheets", ["data_dictionary"]))
-        return {s: v for s, v in self.workbook(path).items() if s not in excl}
+        return {s: v for s, v in self.raw_tables().items() if s not in excl}
 
     def aims_window(self):
         p = os.path.join(self.p.stage_dir("aims"), "aims.json")

@@ -39,7 +39,7 @@ def validate(ctx):
     for p in glob.glob(os.path.join(ctx.p.root, "**", "_pii_vault.enc.json"), recursive=True):
         if os.path.abspath(os.path.dirname(p)) != os.path.abspath(ctx.dir) and "/runs/" not in p.replace(os.sep, "/"):
             inplace += 1
-    for ro in ctx.p.layout["read_only"]:
+    for ro in ctx.p.read_only():
         for p in glob.glob(os.path.join(ctx.p.root, ro, "**", "*.csv"), recursive=True):
             if "pii_key" in csv_header(p)[:1]:
                 inplace += 1

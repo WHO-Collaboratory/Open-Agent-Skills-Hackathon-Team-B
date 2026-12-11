@@ -6,6 +6,7 @@
   python harness.py gate    <stage> [--skill NAME]                      check a finished stage
   python harness.py skip    <stage> --reason "..."                      skip an optional stage
   python harness.py set     key=value ...                               change a run setting (logged)
+  python harness.py inputs  <stage> [--skill NAME] --dataset F --records table=N   what a Domain 2-4 stage read
   python harness.py status                                              table of every stage
   python harness.py verify                                              re-check the whole run
   python harness.py layout  [--scan]                                    prove layout.yaml; find drift
@@ -57,7 +58,7 @@ def wjson(path, obj):
 # ================================================================ init
 def tree_snapshot(P):
     snap = {"top_level": sorted(os.listdir(P.root)), "read_only": {}}
-    for ro in P.layout["read_only"]:
+    for ro in P.read_only():
         base = os.path.join(P.root, ro)
         if os.path.isdir(base):
             for f in L.files_under(base):
@@ -81,9 +82,14 @@ def pii_columns(P, header, sheet):
 
 def build_fingerprints(P, salt):
     fps, nfps, cols_used = set(), set(), {}
-    for iid in ("raw_workbook", "processed_workbook"):
+    for iid in ("raw_data", "processed_data"):
         for wb in P.input_files(iid):
-            for sheet, (header, rows) in L.workbook_sheets(wb).items():
+            try:
+                tables = L.read_table_file(wb)
+            except ValueError as e:
+                print(f"  note: {e}; its identifying values are not fingerprinted")
+                continue
+            for sheet, (header, rows) in tables.items():
                 if sheet.lower() in ("data_dictionary",):
                     continue
                 cols = pii_columns(P, header, sheet)
@@ -150,8 +156,9 @@ def cmd_init(P, a):
     inputs = {}
     for iid, spec in P.layout["inputs"].items():
         inputs[iid] = {P.rel(f): {"sha256": L.sha256_file(f), "bytes": os.path.getsize(f)} for f in P.input_files(iid)}
-    if not inputs.get("raw_workbook") and not inputs.get("processed_workbook"):
-        die("No input workbook found where layout.yaml says (data-scenario-B/raw or processed).")
+    if not inputs.get("raw_data") and not inputs.get("processed_data"):
+        die(f"No input data found in {P.resolve('${raw_dir}')} or {P.resolve('${processed_dir}')}. "
+            "Set the folders: init --set raw_dir=<folder> --set processed_dir=<folder>.")
     wjson(os.path.join(P.pipe, "input_manifest.json"), {"created": L.now(), "inputs": inputs})
     wjson(os.path.join(P.pipe, "tree_snapshot.json"), tree_snapshot(P))
     fp = build_fingerprints(P, secrets.token_hex(16))
@@ -182,7 +189,7 @@ def cmd_paths(P, a):
     info = {"stage": a.stage, "write_to": P.rel(out), "read_stages": {s: P.rel(P.stage_dir(s)) for s in sreads},
             "read_inputs": {i: [P.rel(f) for f in P.input_files(i)] for i in ireads},
             "pii_policy": st.get("pii"), "checkpoint": bool(st.get("checkpoint")),
-            "never_write": P.layout["read_only"]}
+            "never_write": P.read_only()}
     if a.mkdir:
         os.makedirs(out, exist_ok=True)
     print(json.dumps(info, indent=2))
@@ -220,7 +227,7 @@ def stray_writes(P):
     for name in os.listdir(P.root):
         if name not in allowed_top:
             det.append(f"new at project root: {name}")
-    for ro in P.layout["read_only"]:
+    for ro in P.read_only():
         base = os.path.join(P.root, ro)
         if os.path.isdir(base):
             for f in L.files_under(base):
@@ -504,6 +511,29 @@ def cmd_gate(P, a):
     return 2 if st.get("checkpoint") else 0
 
 
+# ================================================================ inputs of a Domain 2-4 stage
+def cmd_inputs(P, a):
+    st = P.stage(a.stage)
+    base = P.stage_dir(a.stage)
+    if len(st.get("skills", [])) > 1 and a.skill:
+        base = os.path.join(base, a.skill)
+    ds = os.path.join(P.root, a.dataset)
+    if not os.path.isfile(ds):
+        die(f"no such file: {a.dataset} (give the file the skill read, e.g. outputs/12_export/published/<table>.csv)")
+    used, reasons = {}, {}
+    for kv in a.records or []:
+        t, _, n = kv.partition("=")
+        used[t] = int(n)
+    for kv in a.reason or []:
+        t, _, r = kv.partition("=")
+        reasons[t] = r
+    m = {"stage": a.stage, "skill": a.skill, "dataset": P.rel(ds), "sha256": L.sha256_file(ds),
+         "records_used": used, "reason": reasons, "written": L.now()}
+    wjson(os.path.join(base, "_inputs.json"), m)
+    print(f"{P.rel(os.path.join(base, '_inputs.json'))}: {m['dataset']} ({', '.join(f'{k}={v}' for k, v in used.items()) or 'no counts'})")
+    return 0
+
+
 # ================================================================ settings
 def cmd_set(P, a):
     settings = P.settings()
@@ -610,12 +640,12 @@ def cmd_layout(P, a):
                 unknown.append(f"{s['id']} reads unknown {r}")
         if s["domain"] >= 2:
             for r in reads:
-                if r in ("raw_workbook", "raw_boundaries") or (r in idx and P.stage(r)["domain"] == 1 and r not in ("export", "aims")):
+                if r in ("raw_data", "raw_boundaries") or (r in idx and P.stage(r)["domain"] == 1 and r not in ("export", "aims")):
                     d24_bad.append(f"{s['id']} (domain {s['domain']}) reads {r}")
             if s.get("row_level"):
                 d24_rowlevel.append(s["id"])
     for w in lay.get("external_writes", []):
-        if any(w["path"].startswith(ro) for ro in lay["read_only"]):
+        if any(w["path"].startswith(ro) for ro in P.read_only()):
             ext_bad.append(w["path"])
     facts.update(n_unknown_reads=len(unknown), n_backward_reads=len(backward), n_domain24_reads_unpublished=len(d24_bad),
                  n_domain24_row_level=len(d24_rowlevel), n_external_writes_into_read_only=len(ext_bad),
@@ -683,12 +713,15 @@ def main(argv=None):
     p.add_argument("--disable"); p.add_argument("-v", "--verbose", action="store_true")
     p = sub.add_parser("skip"); p.add_argument("stage"); p.add_argument("--reason", required=True)
     p = sub.add_parser("set"); p.add_argument("pairs", nargs="+", metavar="key=value")
+    p = sub.add_parser("inputs"); p.add_argument("stage"); p.add_argument("--skill"); p.add_argument("--dataset", required=True)
+    p.add_argument("--records", action="append", metavar="table=N"); p.add_argument("--reason", action="append", metavar="table=text")
     sub.add_parser("status"); sub.add_parser("verify")
     p = sub.add_parser("layout"); p.add_argument("--scan", action="store_true")
     a = ap.parse_args(argv)
     P = L.Project(a.project)
     return {"init": cmd_init, "paths": cmd_paths, "gate": cmd_gate, "skip": cmd_skip, "status": cmd_status,
-            "verify": cmd_verify, "layout": cmd_layout, "set": cmd_set}[a.cmd](P, a)
+            "verify": cmd_verify, "layout": cmd_layout, "set": cmd_set,
+            "inputs": cmd_inputs}[a.cmd](P, a)
 
 
 if __name__ == "__main__":

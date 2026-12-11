@@ -24,3 +24,9 @@ tbs:categorical_has_domain a sh:NodeShape ;
     sh:targetClass tb:CategoricalVariable ;
     sh:description "A categorical column names the reference list or code list its values come from." ;
     sh:property [ sh:path tb:domainFrom ; sh:minCount 1 ; sh:message "categorical column without a reference or code list" ] .
+
+tbs:variable_has_role a sh:NodeShape ;
+    sh:targetClass tb:Variable ;
+    sh:description "Every mapped column has a role from the role vocabulary (semantic_role), so the published schema can say what it means." ;
+    sh:property [ sh:path tb:hasRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tb:Role ;
+                  sh:message "column without a semantic_role from roles.yaml" ] .

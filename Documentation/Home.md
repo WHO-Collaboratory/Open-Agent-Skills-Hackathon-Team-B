@@ -10,7 +10,7 @@ The wiki holds what the team knows and has decided. Update it as soon as somethi
 |---|---|---|
 | Sample data understood and profiled | Done (first pass, 10 Dec 2026) | [Data](Data.md) |
 | Data management skills (Domain 1) | Proposed: eleven step skills and the pipeline skill drafted; paths moved to the shared layout (11 Dec 2026) | [Data Management](Data-Management.md) |
-| Pipeline assurance: one folder layout, a gate after every stage, approvals, OWL/SHACL, FAIR package | Proposed (11 Dec 2026): four skills built (`pipeline-harness`, `semantic-check`, `fair-package`, `full-pipeline`); 27 of 27 fault probes behave as expected; not yet run end to end on every stage | [Pipeline](Pipeline.md) |
+| Pipeline assurance: one folder layout, a gate after every stage, approvals, OWL/SHACL, FAIR package | Proposed (11 Dec 2026): four skills built (`pipeline-harness`, `semantic-check`, `fair-package`, `full-pipeline`); 36 of 36 fault probes behave as expected; published dataset with `schema.json` and column roles, scenario-agnostic inputs (after the integration graph); not yet run end to end on every stage | [Pipeline](Pipeline.md) |
 | SitRep structure and indicators | Proposed, needs team review | [SitRep](SitRep.md) |
 | SitRep output specification (interactive HTML file) | Draft 0.2 (10 Dec 2026), needs team review. A working prototype is in `_prototype/sitrep/` | [Specification](SitRep/Specification.md) |
 | Skill `teamb4-sitrep` | Built and tested five times by an agent (10 Dec 2026), all checks passing. Since D13 it hands over one HTML page with the products as tabs. How to use it: [Running the Skill](Skill/Running-the-Skill.md) | [Skill](Skill.md) |

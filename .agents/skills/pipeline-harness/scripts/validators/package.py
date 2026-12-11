@@ -26,7 +26,7 @@ def validate(ctx):
     settings = ctx.settings
     allow = settings.get("row_level_data", "reference_only") == "include"
     row_dirs = [x["folder"] for x in ctx.p.layout["stages"] if x.get("row_level")]
-    raw_roots = list(ctx.p.layout["read_only"])
+    raw_roots = ctx.p.read_only()
     def row_level(f):
         return (any(f.startswith(f"outputs/{d}/") for d in row_dirs) or any(f.startswith(r + "/") for r in raw_roots)) \
             and f.endswith((".csv", ".xlsx", ".parquet"))

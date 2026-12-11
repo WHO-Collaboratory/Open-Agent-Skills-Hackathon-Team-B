@@ -69,9 +69,12 @@ Below, `H` stands for `python .agents/skills/pipeline-harness/scripts/harness.py
 | 9 | Personal data: pseudonymisation & vault | `pii-redaction` | `pii` · `09_pii/` | New files | Yes | yes |
 | 10 | Linked data (cross-table relational linkage check) | Handled via `pii-redaction` (`PER-` tokens) + `data-mapping-configs` (`_reference_datasets.json`), verified in `validation` | `linked` · `10_linked/` | No | Yes | |
 | 11 | Validation and readiness gate | `data-validation` | `validation` · `11_validation/` | No | No | yes |
-| 12 | Export (the published dataset) | `export-data` | `export` · `12_export/` | New files | No | |
+| 12 | Publish the dataset (`publish_dataset.py`), then any extra formats | `export-data` | `export` · `12_export/` | New files | No | |
 
-`12_export/` is what Domains 2 to 4 read when the whole pipeline runs. A step
+`12_export/published/` is what Domains 2 to 4 read when the whole pipeline runs: one table per
+mapping config, plain column names, duplicates removed once, identifiers pseudonymised so links
+still join, and `schema.json` saying what every column means (its role). At step 3, make sure
+every column gets a `semantic_role` and every link a `links_to`: the gate of step 3 requires them. A step
 never writes outside its folder, and never changes an earlier step's folder.
 
 ### Key boundary rules (no duplicated or broken work)

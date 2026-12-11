@@ -41,9 +41,17 @@ common_formal:
 
 # Contracts for Domains 2-4 stages without their own entry: at least one output, no personal data.
 defaults:
-  domain2: {outputs: [{glob: "**/*", min: 1}], validator: aggregate}
-  domain3: {outputs: [{glob: "**/*", min: 1}], validator: aggregate}
-  domain4: {outputs: [{glob: "**/*", min: 1}], validator: aggregate}
+  domain2: &analysis
+    outputs: [{glob: "**/*", min: 1}]
+    validator: aggregate
+    formal:
+      - {id: one_denominator, kind: theorem,
+         expr: "(=> inputs_required (and (= n_inputs_manifest_missing 0) (= n_inputs_mismatch 0)))",
+         desc: "the stage read the published dataset as published (checksum) and used its record count, not a re-deduplicated one (end-to-end runs)"}
+      - {id: no_record_level_arrays, kind: theorem, expr: "(= n_record_level_arrays 0)",
+         desc: "no list of individual values (ages, dates of birth) embedded in a report, page or table"}
+  domain3: *analysis
+  domain4: *analysis
 
 stages:
   pipeline:
@@ -79,7 +87,7 @@ stages:
     formal:
       - {id: every_sheet_extracted, kind: theorem, expr: "(= n_sheets_missing 0)",
          desc: "every sheet of every raw workbook has its CSV"}
-      - {id: rows_match_workbook, kind: theorem, each: xlsx_rows, expr: "(= xlsx_rows__{k} csv_rows__{k})",
+      - {id: rows_match_workbook, kind: theorem, each: source_rows, expr: "(= source_rows__{k} extracted_rows__{k})",
          desc: "each CSV has exactly the non-empty data rows of its sheet, counted from the workbook"}
       - {id: headers_match_workbook, kind: theorem, expr: "(= n_header_mismatch 0)",
          desc: "each CSV header equals its sheet's header row"}
@@ -212,21 +220,38 @@ stages:
          desc: "the read-only validation says the data are ready for export"}
 
   export:
+    # The ONE dataset Domains 2-4 read: export-data/scripts/publish_dataset.py. Scenario-agnostic:
+    # checked against the approved mapping configs and roles.yaml, not against any given file.
     outputs:
-      - {glob: export_manifest.md}
-      - {glob: "**/*.csv", min: 1}
+      - {glob: published/schema.json}
+      - {glob: published/publish_manifest.json}
+      - {glob: published/_data_dictionary.csv, columns: [table, column, role, type, description]}
+      - {glob: "published/*.csv", min: 2}
     validator: export
     formal:
-      - {id: every_export_has_source, kind: theorem, expr: "(= n_exports_unmatched 0)",
-         desc: "every exported table matches a table of 09_pii (or 08_dedup when PII redaction was skipped)"}
-      - {id: content_read_back_equal, kind: theorem, expr: "(= n_content_mismatch 0)",
-         desc: "each exported table, read back, has the same header and the same multiset of rows as its source"}
-      - {id: published_tables_pseudonymised, kind: theorem, expr: "(=> pii_stage_ran (= n_exports_from_unredacted 0))",
-         desc: "when PII redaction ran, only redacted tables are published"}
+      - {id: every_table_listed, kind: theorem, expr: "(and (= n_tables_unlisted 0) (= n_tables_unmapped 0))",
+         desc: "the published tables are exactly those of schema.json, which are exactly the approved mapping configs"}
+      - {id: schema_is_the_approved_mapping, kind: theorem, expr: "(= n_schema_differs_from_mapping 0)",
+         desc: "every published column has the name, role, link and pseudonymisation the mapping config states"}
+      - {id: every_column_has_a_role, kind: theorem, expr: "(= n_columns_without_role 0)",
+         desc: "every column has a role from roles.yaml and a type, so later skills find it by meaning, not by name"}
+      - {id: plain_columns_only, kind: theorem, expr: "(and (= n_pipeline_columns 0) (= n_header_mismatch 0))",
+         desc: "no pipeline column (__clean, __raw, row_id, record_uid, ...) is published; headers equal schema.json"}
+      - {id: one_row_per_record, kind: theorem, expr: "(= n_record_id_duplicates 0)",
+         desc: "the record id is unique in every table: duplicates are removed once, in Domain 1"}
+      - {id: content_equals_sources, kind: theorem,
+         expr: "(and (= n_tables_without_source 0) (= n_rows_mismatch 0) (= n_columns_without_source 0) (= n_value_mismatch 0))",
+         desc: "every row and every value equals the cleaned (and pseudonymised) source it was published from"}
+      - {id: identifiers_pseudonymised, kind: theorem, expr: "(and (= n_identifiers_not_pseudonymised 0) (= n_token_inconsistent 0))",
+         desc: "personal-data columns hold tokens; one source value gives one token and different values different tokens"}
+      - {id: links_preserved, kind: theorem, expr: "(and (= n_joins_unresolvable 0) (= n_joins_weakened 0))",
+         desc: "every declared link joins at least as well as it did in the sources"}
+      - {id: workbook_equals_csv, kind: theorem, expr: "(= n_xlsx_mismatch 0)",
+         desc: "the workbook, if written, holds exactly the CSV tables"}
+      - {id: reference_layout_if_given, kind: theorem, expr: "(=> reference_check_on (= n_reference_mismatch 0))",
+         desc: "optional: where a run names a reference layout (settings.reference_schema), tables and columns equal it"}
+    semantic: published
 
-  modeling_audit:
-    outputs: [{glob: "**/*", min: 1}]
-    validator: aggregate
   package:
     outputs:
       - {glob: crate/ro-crate-metadata.json}

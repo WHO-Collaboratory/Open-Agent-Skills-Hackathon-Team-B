@@ -7,8 +7,7 @@ from validators import sheet_key
 
 
 def validate(ctx):
-    wb = ctx.raw_workbooks()[0]
-    sheets = ctx.data_sheets(wb)
+    sheets = ctx.data_tables()
     mh, mrows = read_csv(os.path.join(ctx.dir, "dedup_merge_log.csv"))
     merged_logged = set()
     if "sheet" in mh and "kept_excel_row" in mh:

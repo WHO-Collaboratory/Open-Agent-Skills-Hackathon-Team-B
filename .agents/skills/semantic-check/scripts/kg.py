@@ -47,8 +47,11 @@ def dictionary_descriptions(P):
                 if (r.get("column") or "").strip():
                     out[(r["sheet"].strip().lower(), r["column"].strip())] = (r.get("description") or "").strip()
         return out
-    for wb in P.input_files("raw_workbook"):
-        sheets = L.workbook_sheets(wb)
+    for wb in P.input_files("raw_data"):
+        try:
+            sheets = L.read_table_file(wb)
+        except ValueError:
+            continue
         if "data_dictionary" in sheets:
             h, rows = sheets["data_dictionary"]
             i, j, k = h.index("sheet"), h.index("column"), h.index("description")
@@ -71,6 +74,7 @@ def add_dictionary_only(g, desc):
 
 def dictionary_graph(P, sources):
     g = new_graph()
+    roles = add_roles(g)
     desc = dictionary_descriptions(P)
     for path in sorted(glob.glob(os.path.join(P.stage_dir("mapping"), "*.json"))):
         if os.path.basename(path).startswith("_"):
@@ -85,12 +89,17 @@ def dictionary_graph(P, sources):
         g.add((tab, SCHEMA.name, Literal(t)))
         refs = {c for r in cfg.get("reference_datasets", []) for c in r.get("linked_columns", [])}
         for c in cfg.get("columns", []):
-            v = u("var", t, c.get("source_column"))
+            v = u("var", t, c.get("target_column") or c.get("source_column"))
             g.add((v, RDF.type, TB.Variable))
             g.add((v, TB.inTable, tab))
             g.add((v, SCHEMA.name, Literal(c.get("source_column"))))
             if c.get("inferred_type"):
                 g.add((v, TB.valueType, Literal(c["inferred_type"])))
+            if c.get("semantic_role"):
+                g.add((v, TB.hasRole, role_iri(c["semantic_role"])))
+            if c.get("links_to"):
+                t2, c2 = c["links_to"].split(".", 1)
+                g.add((v, TB.linksTo, u("var", t2, c2)))
             if isinstance(c.get("contains_pii"), bool):
                 g.add((v, TB.containsPersonalData, Literal(c["contains_pii"], datatype=XSD.boolean)))
             d = desc.get((t, c.get("source_column"))) or (c.get("notes") or "").strip()
@@ -100,6 +109,49 @@ def dictionary_graph(P, sources):
                 "reference dataset" if c.get("target_column") in refs else None)
             if dom:
                 g.add((v, TB.domainFrom, Literal(json.dumps(dom) if not isinstance(dom, str) else dom)))
+    return g
+
+
+# ------------------------------------------------------------------ roles and the published schema
+ACCEPTS = {"identifier": ["identifier", "string"], "date": ["date", "datetime"], "number": ["integer", "float"],
+           "categorical": ["categorical", "string"], "boolean": ["boolean"], "text": ["string", "unknown"], "any": ["any"]}
+
+
+def role_iri(name):
+    return URIRef(str(TB) + "role_" + str(name))
+
+
+def add_roles(g):
+    import yaml
+    roles = yaml.safe_load(open(os.path.join(SKILLS, "pipeline-harness", "references", "roles.yaml"), encoding="utf-8"))["roles"]
+    for r, spec in roles.items():
+        g.add((role_iri(r), RDF.type, TB.Role))
+        for t in ACCEPTS.get(spec.get("type", "any"), ["any"]):
+            g.add((role_iri(r), TB.acceptsType, Literal(t)))
+    return roles
+
+
+def published_graph(P, sources):
+    g = new_graph()
+    add_roles(g)
+    path = os.path.join(P.stage_dir("export"), "published", "schema.json")
+    sources.append(P.rel(path))
+    sc = json.load(open(path, encoding="utf-8"))
+    for t, spec in sc.get("tables", {}).items():
+        tab = u("table", t)
+        g.add((tab, RDF.type, TB.PublishedTable))
+        for c in spec.get("columns", []):
+            v = u("var", t, c["name"])
+            g.add((v, RDF.type, TB.Variable))
+            g.add((v, TB.inTable, tab))
+            g.add((v, SCHEMA.name, Literal(c["name"])))
+            if c.get("role"):
+                g.add((v, TB.hasRole, role_iri(c["role"])))
+            if c.get("type"):
+                g.add((v, TB.valueType, Literal(c["type"])))
+            if c.get("links_to"):
+                t2, c2 = c["links_to"].split(".", 1)
+                g.add((v, TB.linksTo, u("var", t2, c2)))
     return g
 
 

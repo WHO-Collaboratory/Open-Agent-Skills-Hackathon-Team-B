@@ -1,0 +1,45 @@
+@prefix tbs:    <https://w3id.org/teamb-pipeline/shapes#> .
+@prefix tb:     <https://w3id.org/teamb-pipeline#> .
+@prefix schema: <http://schema.org/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+
+# Set 'published' (gate of stage 'export'): outputs/12_export/published/schema.json with the role
+# vocabulary. Scenario-agnostic: it checks meanings and links, never names.
+
+tbs:published_column_has_role a sh:NodeShape ;
+    sh:targetClass tb:Variable ;
+    sh:description "Every published column has exactly one role from the role vocabulary." ;
+    sh:property [ sh:path tb:hasRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tb:Role ;
+                  sh:message "column without a role from roles.yaml" ] .
+
+tbs:role_fits_type a sh:NodeShape ;
+    sh:targetClass tb:Variable ;
+    sh:description "A column's declared type fits its role (a date role holds dates, a count numbers, ...)." ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "declared type does not fit the column's role" ;
+        sh:prefixes [ sh:declare [ sh:prefix "tb" ; sh:namespace "https://w3id.org/teamb-pipeline#"^^<http://www.w3.org/2001/XMLSchema#anyURI> ] ] ;
+        sh:select """SELECT $this WHERE {
+            $this tb:hasRole ?r ; tb:valueType ?t .
+            FILTER NOT EXISTS { ?r tb:acceptsType ?t }
+            FILTER NOT EXISTS { ?r tb:acceptsType "any" }
+        }""" ] .
+
+tbs:person_link_declared a sh:NodeShape ;
+    sh:targetClass tb:PersonLinkVariable ;
+    sh:description "Every person-link column says which column it refers to." ;
+    sh:property [ sh:path tb:linksTo ; sh:minCount 1 ; sh:message "person link without links_to" ] .
+
+tbs:link_targets_identity a sh:NodeShape ;
+    sh:targetSubjectsOf tb:linksTo ;
+    sh:description "A link refers to a column that identifies a person or a record (person_name, record_id), in a published table." ;
+    sh:property [ sh:path ( tb:linksTo tb:hasRole ) ; sh:minCount 1 ;
+                  sh:in ( tb:role_person_name tb:role_record_id ) ;
+                  sh:message "link to a column that identifies neither a person nor a record" ] ;
+    sh:property [ sh:path ( tb:linksTo tb:inTable ) ; sh:minCount 1 ; sh:class tb:PublishedTable ;
+                  sh:message "link to a column that is not published" ] ;
+    tb:vacuousAllowed "a dataset may have a single table and no links" .
+
+tbs:published_table_has_record_key a sh:NodeShape ;
+    sh:targetClass tb:PublishedTable ;
+    sh:description "Every published table has at least one column, and names its record id where it has one." ;
+    sh:property [ sh:path tb:hasVariable ; sh:minCount 1 ; sh:message "published table without columns" ] .

@@ -11,8 +11,7 @@ from validators import sheet_key
 
 
 def validate(ctx):
-    wb = ctx.raw_workbooks()[0]
-    sheets = ctx.workbook(wb)
+    sheets = ctx.raw_tables()
     s0, s1 = ctx.aims_window()
     logged = {}
     lh, lrows = read_csv(os.path.join(ctx.dir, "date_change_log.csv"))

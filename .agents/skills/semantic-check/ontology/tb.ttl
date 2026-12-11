@@ -30,6 +30,16 @@ tb:CategoricalVariable a owl:Class ; rdfs:subClassOf tb:Variable ;
 tb:PersonalDataVariable a owl:Class ; rdfs:subClassOf tb:Variable ;
     owl:equivalentClass [ a owl:Restriction ; owl:onProperty tb:containsPersonalData ; owl:hasValue true ] .
 
+# ---- roles (pipeline-harness/references/roles.yaml): what a column means, in any scenario
+tb:Role a owl:Class ; rdfs:label "semantic role of a column" .
+tb:hasRole a owl:ObjectProperty ; rdfs:range tb:Role .
+tb:acceptsType a owl:DatatypeProperty ; rdfs:label "a declared type that fits the role" .
+tb:linksTo a owl:ObjectProperty ; rdfs:label "refers to a row of another table through this column" .
+tb:role_person_link a tb:Role .
+tb:PersonLinkVariable a owl:Class ; rdfs:subClassOf tb:Variable ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty tb:hasRole ; owl:hasValue tb:role_person_link ] .
+tb:PublishedTable a owl:Class ; rdfs:subClassOf tb:Table ; rdfs:label "table of the published dataset (schema.json)" .
+
 # ---- aims (PICOT)
 tb:Aim a owl:Class ; rdfs:subClassOf schema:Thing .
 tb:Requirement a owl:Class .

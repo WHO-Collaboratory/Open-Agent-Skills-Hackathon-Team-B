@@ -23,6 +23,9 @@ about itself. Adapted from AJ's `epi-pipeline` harness (albertjanvanhoek/Hackath
 - `references/contracts.yaml`: per stage the outputs, its own formal report, its validator
   and its Z3 obligations; the obligations every stage shares.
 - `references/TOOL_POLICY.md`: what agents may and may not do. **Read it.**
+- `references/roles.yaml`: what a column can mean (`onset_date`, `person_link`, `count`, ...). The
+  mapping gives every column a role; the published dataset's `schema.json` carries them; later
+  skills find their columns by role. Nothing in the harness names a scenario's files or columns.
 - `scripts/harness.py`: `init`, `paths`, `gate`, `skip`, `set`, `status`, `verify`, `layout`.
 - `scripts/approve.py`: for a **person** at a terminal. Agents never run it.
 - `scripts/validators/`: one independent validator per Domain 1 stage, `aggregate` for
@@ -39,7 +42,9 @@ run from the project root (`python3` on macOS and Linux).
 
 ## Instructions
 1. **Start a run** once, after the user has confirmed the settings:
-   `H init --set language=R --set 'formats=["csv"]'`. It snapshots every input file
+   `H init --set raw_dir=<folder of the raw export> --set processed_dir=<folder, if any> --set briefing=<file> --set language=R`.
+   The folders default to `layout.yaml`'s `defaults` (this scenario's `data-scenario-B/...`); for
+   another scenario, set them. Both folders become read-only for the run. It snapshots every input file
    (sha256), records the git commit, package versions and a digest of every skill, and
    builds salted fingerprints of identifying values (names, ids) for the privacy check.
    If a run exists it refuses: show `H status` and ask the user.
@@ -62,6 +67,11 @@ run from the project root (`python3` on macOS and Linux).
      stage by following its skill again. After three failures, stop and report.
    - exit 3: an input or an earlier stage's outputs changed. Stop and tell the user which.
 5. **Skip** an optional stage only with the user's reason: `H skip <stage> --reason "..."`.
+   **Domains 2 to 4** in an end-to-end run (`H set analysis_input=export`): after a skill has run,
+   record what it read: `H inputs <stage> --skill <name> --dataset outputs/12_export/published/<table>.csv --records <table>=<rows it loaded>`.
+   The gate then checks that the dataset is the published one, unchanged, and that the skill used
+   its record count: no second de-duplication. (Case-definition filters applied later in the
+   analysis are not counted here.)
 6. **At the end**, `H verify`: the log chain is intact, every gated folder is unchanged,
    every checkpoint is approved for its current outputs, every formal result passed.
 7. **Report** with `H status`, quoting gate results, never values from the data.

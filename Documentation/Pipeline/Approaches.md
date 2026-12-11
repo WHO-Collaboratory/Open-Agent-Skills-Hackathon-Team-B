@@ -30,6 +30,8 @@ An agent can produce outputs that look right and are wrong. A review of AJ's ear
 | 12 | Privacy scan at every gate | new | no identifying value from the raw data appears verbatim in an output that must be free of them | `harness.py gate` |
 | 13 | Pseudonymisation with an encrypted vault | existing, changed | names and ids replaced by keyed tokens that still link across tables; originals only in the vault; now on copies, never in place | `pii-redaction` |
 | 14 | OWL 2 RL and SHACL beside Z3 | new | the metadata is consistent and linked: columns defined, categories with code lists, aims bound to columns, lineage back to the raw data, checkpoints approved | `semantic-check` ([Semantic Checks](Semantic-Checks.md)) |
+| 15a | One published dataset with `schema.json` and column roles | new | Domains 2 to 4 read one cleaned, de-duplicated, pseudonymised dataset whose columns are found by meaning, in any scenario; every declared link still joins | `export-data`, `roles.yaml` ([Published Dataset](Published-Dataset.md)) |
+| 15b | One denominator | new | every analysis used the published record count; nobody de-duplicated again | `harness.py inputs`, gate |
 | 15 | FAIR package (RO-Crate 1.2) | new | one folder with data or their checksums, dictionary, materials, provenance per stage and approval, and re-runnable proofs | `fair-package` ([FAIR Package](FAIR-Package.md)) |
 | 16 | Analytical integrity audit | existing | no data leakage in hindcasts, real estimation, honest calibration, models beat naive baselines | `modeling-audit`, P11 and P13 |
 | 17 | Uncertainty and human review of results | existing | uncertainty is propagated and stated; a separate review file helps a person judge a result | `uncertainty-analysis`, `human-review-report` |
@@ -38,6 +40,8 @@ An agent can produce outputs that look right and are wrong. A review of AJ's ear
 | 20 | Baseline and versioned skill tests | existing | each skill version is compared with a no-skill baseline in its own worktree | `ai-hackathon-testing` |
 
 ## 1. Aims in PICOT form, traced to the briefing
+
+Approach 5 and 15a together make the pipeline **scenario-agnostic**: the input folders are run settings, and columns are found by their role, not their name ([Published Dataset](Published-Dataset.md#scenario-agnostic-inputs)).
 
 `picot-aims` reads the briefing, extracts the requirements with their exact words and line numbers, and states each aim as Population, Intervention, Comparison, Outcome and Time, linked to columns of the data dictionary. A Z3 check (40 rules for one aim on the briefing) must pass before `formalized_aim.md` is written. The `aims` stage is a **checkpoint**: the question is fixed and approved before any data are processed. This is the counterpart of AJ's PECO question, locked before the data.
 
@@ -79,6 +83,8 @@ Six stages are checkpoints: `aims`, `mapping`, `clean_data`, `pii`, `validation`
 
 At `init`, the harness reads the identifying columns of the raw and processed workbooks (from the mapping configs once they exist, and from column names) and keeps a salted hash of every value, never the values. Every gate hashes every CSV cell and every phrase of every text output, and fails the stage if one matches, without showing it. Stages allowed to hold personal data are declared in the layout (`02_extract`, `08_dedup`); `09_pii` onwards must be pseudonymised, and Domains 2 to 4 must be free of identifying values. `pii-redaction` now redacts **copies** in `outputs/09_pii/`, never the extracted files in place.
 
+The gate also looks for lists of individual values the name scan cannot see: an embedded list of ages or birth dates in a page, JSON or table fails `no_record_level_arrays`.
+
 Not guaranteed: a name that was misspelt or abbreviated on its way into an output is not matched. Numeric identifiers are matched only in identifier-like CSV columns, because short numbers collide with counts and file sizes.
 
 ## 14. OWL 2 RL and SHACL beside Z3
@@ -99,7 +105,7 @@ A tool policy names what is the agent's and what is a person's (approving, choos
 
 ## 19. Fault probes
 
-A guard that has never been seen to fail is a guess. `run_probes.py` breaks the pipeline in 27 ways, one at a time, in a copy of the project, and checks that the right gate step refuses each for the right reason. All 27 behave as expected (11 December 2026). Details: [Fault Probes](Fault-Probes.md).
+A guard that has never been seen to fail is a guess. `run_probes.py` breaks the pipeline in 36 ways, one at a time, in a copy of the project, and checks that the right gate step refuses each for the right reason. All 36 behave as expected (11 December 2026). Details: [Fault Probes](Fault-Probes.md).
 
 ## 20. Baseline and versioned skill tests
 

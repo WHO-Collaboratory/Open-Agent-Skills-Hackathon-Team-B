@@ -103,10 +103,19 @@ class Project:
     def rel(self, p):
         return os.path.relpath(p, self.root).replace(os.sep, "/")
 
+    def resolve(self, template):
+        """`${name}` from the run's settings, else layout.yaml's defaults."""
+        vals = {**(self.layout.get("defaults") or {}), **{k: v for k, v in self.settings().items() if isinstance(v, str)}}
+        return re.sub(r"\$\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), template)
+
+    def read_only(self):
+        return [self.resolve(r).rstrip("/") for r in self.layout["read_only"]]
+
     def input_files(self, iid):
-        pat = self.layout["inputs"][iid]["path"]
-        return sorted(f for f in glob.glob(os.path.join(self.root, pat)) if os.path.isfile(f)
-                      and not os.path.basename(f).startswith("~$"))
+        spec = self.layout["inputs"][iid]
+        excl = spec.get("exclude", ["~$*"])
+        return sorted(f for f in glob.glob(os.path.join(self.root, self.resolve(spec["path"]))) if os.path.isfile(f)
+                      and not any(fnmatch.fnmatch(os.path.basename(f), e) for e in excl))
 
     def settings(self):
         p = os.path.join(self.pipe, "settings.json")
@@ -268,6 +277,21 @@ def workbook_sheets(path):
         out[ws.title] = ([canon_cell(h) for h in header], rows)
     wb.close()
     return out
+
+
+def read_table_file(path):
+    """{table: (header, data rows)} for one data file: every sheet of an .xlsx/.xlsm, or the file
+    itself for .csv/.tsv (table = file stem). Other formats raise ValueError (not checkable)."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xlsx", ".xlsm"):
+        return workbook_sheets(path)
+    if ext in (".csv", ".tsv", ".txt"):
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            r = csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
+            header = [canon_cell(h) for h in next(r, [])]
+            rows = [row for row in r if any(c.strip() for c in row)]
+        return {os.path.splitext(os.path.basename(path))[0]: (header, rows)}
+    raise ValueError(f"{os.path.basename(path)}: format {ext or '(none)'} is not readable by the gate's validators")
 
 
 # ---------------------------------------------------------------- personal data fingerprints

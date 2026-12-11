@@ -378,7 +378,10 @@ scan_dir_candidates <- function(dir_path, max_depth = 2L) {
     if (depth > max_depth) return()
     entries <- list.files(d, full.names = TRUE, all.files = FALSE)
     for (e in entries) {
-      if (grepl(ignore_re, e)) next
+      # match the skip list against the path BELOW the folder being scanned, so that an input
+      # folder that itself lies under outputs/ (e.g. outputs/12_export/published) can be read
+      rel <- substring(e, nchar(dir_path) + 2L)
+      if (grepl(ignore_re, rel)) next
       if (dir.exists(e)) walk(e, depth + 1L)
       else if (get_ext_lower(e) %in% ALL_SUPPORTED_EXTS) files <<- c(files, e)
     }

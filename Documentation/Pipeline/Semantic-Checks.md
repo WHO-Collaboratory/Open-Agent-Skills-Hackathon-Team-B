@@ -12,7 +12,7 @@ Z3 is good at values and counts: these rows add up, this date lies in that windo
 
 1. **A knowledge graph is built from upstream files**, never by the stage under check: the mapping configs and data dictionary, `aims.json`, the gate's stage records and approvals, or the RO-Crate.
 2. **It is closed under OWL 2 RL** with a small ontology (`ontology/tb.ttl`) that reuses schema.org, PROV-O and Dublin Core and adds a term only where none fits. Inference does three jobs:
-   - it **classifies**: a column declared `categorical` becomes a `CategoricalVariable`; a column flagged as personal data becomes a `PersonalDataVariable`;
+   - it **classifies**: a column declared `categorical` becomes a `CategoricalVariable`; a column flagged as personal data becomes a `PersonalDataVariable`; a column with role `person_link` becomes a `PersonLinkVariable`, which must then declare its target;
    - it **closes relations**: a table's columns (inverse of "column of"); lineage, which is transitive;
    - it **exposes contradictions**: a stage run, a gate run and an approval are declared disjoint, as are the five PICOT elements.
 3. **`graph_consistent`** checks the closed graph: nothing in `owl:Nothing`, no node in two disjoint classes. As with Z3's `facts_consistent`, an inconsistent graph would make every other check meaningless.
@@ -23,7 +23,8 @@ Z3 is good at values and counts: these rows add up, this date lies in that windo
 | Set | Run by the gate of | Shapes |
 |---|---|---|
 | `aims` | `aims` | `aim_picot_complete` (exactly one P, I, C, O and T; serves a requirement), `picot_element_stated` (stated, or not applicable with a reason), `population_bound_to_data`, `outcome_bound_to_data` (bound to columns the data dictionary defines), `requirement_traced` (quote and line numbers), `requirement_served` (by an aim, or out of scope with a reason) |
-| `dictionary` | `mapping` | `table_has_variables`, `variable_defined` (description, one type, says whether it is personal data), `categorical_has_domain` (a reference list or code list) |
+| `dictionary` | `mapping` | `table_has_variables`, `variable_defined` (description, one type, says whether it is personal data), `categorical_has_domain` (a reference list or code list), `variable_has_role` (a `semantic_role` from `roles.yaml`) |
+| `published` | `export` | `published_column_has_role` (exactly one known role), `role_fits_type` (a SHACL-SPARQL rule: the declared type fits the role), `person_link_declared` (a person link names its target), `link_targets_identity` (a link points to a person or record column of a published table), `published_table_has_record_key` |
 | `run` | on request | `stage_outputs_verified` (every output checked by a gate whose validator and Z3 passed), `lineage_reaches_raw_data` (every published output depends, through the stages, on the raw workbook), `checkpoints_approved` (approved for exactly the outputs gated) |
 | `crate` | `package` | the `run` shapes, plus `root_dataset_fair` (name, description, date, licence IRI, creator, keywords), `data_entity_integrity` (sha256, size, media type, description for every file), `table_columns_defined`, `stages_published` (a CreateAction per stage), `actions_complete` |
 

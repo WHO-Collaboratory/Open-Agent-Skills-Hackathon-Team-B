@@ -6,11 +6,11 @@ The one file system of the pipeline: where every stage writes, what it may read,
 
 ## Rules
 
-1. **Inputs are read-only.** Nothing is written under `data-scenario-B/raw/` or `data-scenario-B/processed/`: no extracted CSVs, no redacted copies, no logs. The gate detects any new or changed file there (`no_stray_writes`, `inputs_unchanged`).
+1. **Inputs are read-only.** Nothing is written under the run's input folders (`raw_dir`, `processed_dir`; for scenario B `data-scenario-B/raw/` and `data-scenario-B/processed/`): no extracted CSVs, no redacted copies, no logs. The gate detects any new or changed file there (`no_stray_writes`, `inputs_unchanged`). The folders are run settings (`harness.py init --set raw_dir=...`), so the layout names no scenario's files ([Published Dataset](Published-Dataset.md#scenario-agnostic-inputs)).
 2. **Every write goes under `outputs/`**, into the folder of the stage that wrote it. `outputs/` is git-ignored. The only declared write outside it is `wiki-publisher` publishing aggregates to `Documentation/`.
 3. **A stage never changes an earlier stage's folder.** It writes new files in its own. The gate detects a change to any folder that already passed (`upstream_unchanged`, exit 3).
 4. **A stage reads only what the layout lists for it.** `harness.py paths <stage>` prints the list.
-5. **Domains 2 to 4 read published data.** In an end-to-end run that is `outputs/12_export/`; standalone, as the briefing allows, the organisers' `data-scenario-B/processed/`. Never the raw workbook, never a Domain 1 intermediate folder. They write aggregates only.
+5. **Domains 2 to 4 read published data.** In an end-to-end run that is `outputs/12_export/published/`, described by its `schema.json`; standalone, as the briefing allows, the organisers' `data-scenario-B/processed/`. Never the raw workbook, never a Domain 1 intermediate folder. They write aggregates only.
 6. **One folder per stage; one subfolder per skill** where several skills fill the same stage (`outputs/33_forecast/forecasting/`, `outputs/33_forecast/transmission-modelling/`), so they cannot overwrite each other.
 7. **Scratch is allowed and never read as data**: `scripts/` (scripts an agent writes from a specification), `runs/` (test worktrees), `.claude/`, `.venv/`.
 
@@ -81,8 +81,8 @@ The answer is JSON with `write_to`, the stage folders and input files it may rea
 | `outputs/intervention_effectiveness/`, `outputs/vaccine-effectiveness/` | `outputs/36_intervention/` | Domain 3 (as above) |
 | `outputs/sitrep/` | `outputs/40_reports/` | Domain 4 (as above) |
 
-> [!WARNING]
-> `data-scenario-B/raw/extracted_files/` is still in the repository from the first extraction, with files redacted in place. The layout treats it as part of the read-only input (it is in the snapshot, so it does not fail a gate), but no stage reads it. Whether to remove it from the repository and its history is open question T14.
+> [!NOTE]
+> `data-scenario-B/raw/extracted_files/`, the first extraction with files redacted in place, was removed from the repository in PR #26. Whether to remove it from the history too is open question T14.
 
 ## Checking the layout
 

@@ -7,10 +7,18 @@
 # still use another path. Changing this file is a team decision.
 version: "1.0"
 
+# Where this scenario's inputs are. Nothing below names a scenario's files: a run sets these
+# at its start (`harness.py init --set raw_dir=... --set processed_dir=... --set briefing=...`),
+# and `${name}` in this file is replaced by the run's setting, or by the default here.
+defaults:
+  raw_dir: data-scenario-B/raw              # the raw export (Domain 1 input)
+  processed_dir: data-scenario-B/processed  # an organisers' processed version, if any (Domains 2-4 standalone input)
+  briefing: README.md
+
 # Read-only roots. No stage, script or agent writes anything under them.
 read_only:
-  - data-scenario-B/raw          # the organisers' raw export (Domain 1 input)
-  - data-scenario-B/processed    # the organisers' processed workbook (Domains 2-4 standalone input)
+  - "${raw_dir}"
+  - "${processed_dir}"
 
 # Every write of the pipeline goes under this folder (git-ignored).
 outputs_root: outputs
@@ -28,13 +36,14 @@ scratch:
   - __pycache__
   - .git
 
-# Named inputs. A stage lists them in `reads` like a stage id.
+# Named inputs. A stage lists them in `reads` like a stage id. Patterns match files directly in
+# the folder (not subfolders); `exclude` drops lock files, notes and boundary files from data.
 inputs:
-  raw_workbook:       {path: "data-scenario-B/raw/outbreak_data_*.xlsx", row_level: true, pii: true}
-  raw_boundaries:     {path: "data-scenario-B/raw/*.geojson", row_level: false, pii: false}
-  processed_workbook: {path: "data-scenario-B/processed/outbreak_data_processed_*.xlsx", row_level: true, pii: true}
-  processed_boundaries: {path: "data-scenario-B/processed/*.geojson", row_level: false, pii: false}
-  briefing:           {path: "README.md", row_level: false, pii: false}
+  raw_data:             {path: "${raw_dir}/*", exclude: ["~$*", ".*", "_*", "*.geojson", "*.md", "*.txt", "*.pdf"], row_level: true, pii: true}
+  raw_boundaries:       {path: "${raw_dir}/*.geojson", row_level: false, pii: false}
+  processed_data:       {path: "${processed_dir}/*", exclude: ["~$*", ".*", "_*", "*.geojson", "*.md", "*.txt", "*.pdf"], row_level: true, pii: true}
+  processed_boundaries: {path: "${processed_dir}/*.geojson", row_level: false, pii: false}
+  briefing:             {path: "${briefing}", row_level: false, pii: false}
 
 # Stages in pipeline order. `folder` is relative to outputs_root.
 #   domain:     1-4 as in the briefing; 0 = pipeline (the harness itself, packaging)
@@ -59,7 +68,7 @@ stages:
     folder: 01_aims
     domain: 1
     skills: [picot-aims]
-    reads: [briefing, raw_workbook]
+    reads: [briefing, raw_data]
     row_level: false
     pii: forbidden
     checkpoint: true
@@ -69,7 +78,7 @@ stages:
     folder: 02_extract
     domain: 1
     skills: [data-extraction-skill]
-    reads: [raw_workbook, raw_boundaries]
+    reads: [raw_data, raw_boundaries]
     row_level: true
     pii: allowed
     legacy: ["data-scenario-B/raw/extracted_files"]
@@ -88,7 +97,7 @@ stages:
     folder: 04_quality
     domain: 1
     skills: [dq-dimensions]
-    reads: [raw_workbook, raw_boundaries, briefing, aims, mapping]
+    reads: [raw_data, raw_boundaries, briefing, aims, mapping]
     row_level: false
     pii: forbidden
     legacy: ["outputs/02_quality"]
@@ -97,7 +106,7 @@ stages:
     folder: 05_date_flags
     domain: 1
     skills: [dq-date-flags]
-    reads: [raw_workbook, aims, quality]
+    reads: [raw_data, aims, quality]
     row_level: true
     pii: forbidden
     legacy: ["outputs/03_dates"]
@@ -106,7 +115,7 @@ stages:
     folder: 06_clean_dates
     domain: 1
     skills: [dq-date-clean]
-    reads: [raw_workbook, quality, date_flags]
+    reads: [raw_data, quality, date_flags]
     row_level: true
     pii: forbidden
     legacy: ["outputs/04_clean_dates"]
@@ -115,7 +124,7 @@ stages:
     folder: 07_clean_data
     domain: 1
     skills: [dq-data-clean]
-    reads: [raw_workbook, aims, mapping, quality, clean_dates]
+    reads: [raw_data, aims, mapping, quality, clean_dates]
     row_level: true
     pii: forbidden
     checkpoint: true
@@ -155,7 +164,7 @@ stages:
     folder: 11_validation
     domain: 1
     skills: [data-validation]
-    reads: [raw_workbook, raw_boundaries, aims, mapping, clean_data, dedup, pii, linked]
+    reads: [raw_data, raw_boundaries, aims, mapping, clean_data, dedup, pii, linked]
     row_level: false
     pii: forbidden
     checkpoint: true
@@ -177,7 +186,7 @@ stages:
     domain: 2
     skills: [B2_epi_descriptive-epi, B2_epi_case-counts, B2_epi_epi-curve, B2_epi_onset-to-outcome,
              B2_epi_cfr_skill, b2-attack-rate, b2-time-to-clinical-presentation]
-    reads: [export, processed_workbook, processed_boundaries, aims]
+    reads: [export, processed_data, processed_boundaries, aims]
     row_level: false
     pii: forbidden
     legacy: ["outputs/descriptive-epi", "outputs/descriptive", "outputs/attack_rates", "outputs/epicurves", "outputs/time_to_clinical_presentation", "outputs/case-fatality"]
@@ -187,14 +196,14 @@ stages:
     folder: 30_delays
     domain: 3
     skills: [delay-distribution]
-    reads: [export, processed_workbook, aims]
+    reads: [export, processed_data, aims]
     row_level: false
     pii: forbidden
   - id: nowcast
     folder: 31_nowcast
     domain: 3
     skills: [nowcasting]
-    reads: [export, processed_workbook, processed_boundaries, delays]
+    reads: [export, processed_data, processed_boundaries, delays]
     row_level: false
     pii: forbidden
     legacy: ["outputs/nowcast", "nowcast_realtime"]   # flat files (outputs/daily_nowcast.csv, nowcast_draws.csv) go here too
@@ -202,14 +211,14 @@ stages:
     folder: 32_rt
     domain: 3
     skills: [rt-estimation]
-    reads: [export, processed_workbook, delays, nowcast]
+    reads: [export, processed_data, delays, nowcast]
     row_level: false
     pii: forbidden
   - id: forecast
     folder: 33_forecast
     domain: 3
     skills: [forecasting, transmission-modelling]
-    reads: [export, processed_workbook, processed_boundaries, delays, nowcast, rt]
+    reads: [export, processed_data, processed_boundaries, delays, nowcast, rt]
     row_level: false
     pii: forbidden
     legacy: ["outputs/forecast", "forecast_4weeks", "outputs/transmission-modelling", "outputs/forecasting_report"]
@@ -217,14 +226,14 @@ stages:
     folder: 34_forecast_eval
     domain: 3
     skills: [forecast-evaluation]
-    reads: [export, processed_workbook, nowcast, forecast]
+    reads: [export, processed_data, nowcast, forecast]
     row_level: false
     pii: forbidden
   - id: severity
     folder: 35_severity
     domain: 3
     skills: [severity-estimation]
-    reads: [export, processed_workbook, processed_boundaries, delays]
+    reads: [export, processed_data, processed_boundaries, delays]
     row_level: false
     pii: forbidden
     legacy: ["outputs/severity", "severity_estimates"]
@@ -232,7 +241,7 @@ stages:
     folder: 36_intervention
     domain: 3
     skills: [intervention-effectiveness]
-    reads: [export, processed_workbook, processed_boundaries, aims]
+    reads: [export, processed_data, processed_boundaries, aims]
     row_level: false
     pii: forbidden
     legacy: ["outputs/intervention_effectiveness", "outputs/vaccine-effectiveness", "outputs/vaccine"]
@@ -256,7 +265,7 @@ stages:
     folder: 40_reports
     domain: 4
     skills: [teamb4-sitrep]
-    reads: [export, processed_workbook, processed_boundaries, descriptive, nowcast, rt, forecast, severity, intervention, uncertainty, modeling_audit]
+    reads: [export, processed_data, processed_boundaries, descriptive, nowcast, rt, forecast, severity, intervention, uncertainty, modeling_audit]
     row_level: false
     pii: forbidden
     checkpoint: true

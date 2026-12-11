@@ -18,7 +18,7 @@ In pipeline order. Each step writes to its own folder under `outputs/` ([Data La
 |---|---|---|---|---|---|
 | 1 | `picot-aims` | Requirements from the briefing with their line numbers, and aims in PICOT form linked to the data dictionary; Z3-checked | `01_aims/` ✋ | No | time windows, requirements served |
 | 2 | `data-extraction-skill` | One CSV per sheet, values as stored, with an advisory | `02_extract/` | No | rows, header and non-blank cells per sheet, from the workbook |
-| 3 | `data-mapping-configs` | One mapping config per table: names, types, personal data, reference lists, decisions | `03_mapping/` ✋ | No | every CSV column mapped, none left for review |
+| 3 | `data-mapping-configs` | One mapping config per table: names, types, roles, links, personal data, reference lists, decisions | `03_mapping/` ✋ | No | every CSV column mapped, none left for review, every column with a role |
 | 4 | `dq-dimensions` | Every way the data could be wrong, in 12 dimensions, checked on every column and sheet; Z3-checked | `04_quality/` | No | one finding per check |
 | 5 | `dq-date-flags` | Date problems flagged, nothing changed; Z3-checked | `05_date_flags/` | No | one flag row per data row |
 | 6 | `dq-date-clean` | Cleaned dates beside raw dates, every changed cell logged; Z3-checked | `06_clean_dates/` | New files | raw kept verbatim, every change logged, dates in the study window |
@@ -26,7 +26,7 @@ In pipeline order. Each step writes to its own folder under `outputs/` ([Data La
 | 8 | `deduplicate-records` | Duplicates removed in tiers, every removal documented | `08_dedup/` | New files | rows in = kept + removed |
 | 9 | `pii-redaction` (optional) | Names and identifiers replaced by keyed tokens on copies; originals in an encrypted vault | `09_pii/` ✋ | New files | rows kept, every column classed, nothing redacted in place |
 | 11 | `data-validation` | Read-only validation across tables and boundaries, with a readiness gate | `11_validation/` ✋ | No | readiness gate passed |
-| 12 | `export-data` | The published dataset in the chosen formats, read back | `12_export/` | New files | every table read back equal to its source |
+| 12 | `export-data` | The published dataset with `schema.json` (`publish_dataset.py`), then any extra formats | `12_export/` | New files | the dataset against the approved mapping and its sources; links still join |
 
 Each skill finds, decides or writes new files; none changes the source files or an earlier step's folder. As the brief requires, Domain 1 works from the **raw** workbook (see [Hackathon Brief](Project/Hackathon-Brief.md#the-four-domains)). Step 10 (linked data) has no skill yet.
 
@@ -39,7 +39,7 @@ Written relative to the project root, so in a test run they land inside the run 
 | `outputs/01_aims/aims.json`, `formalized_aim.md` | `picot-aims` | The requirements and the aims; the readable version only if the check passes |
 | `outputs/03_mapping/<table>.json` | `data-mapping-configs` | Column names, types, personal-data flags and reference lists of each table |
 | `outputs/04_quality/dq_findings.csv`, `dq_profile.md` | `dq-dimensions` | One row per check; the readable profile only if the check passes |
-| `outputs/12_export/` | `export-data` | The published, pseudonymised dataset Domains 2 to 4 read in an end-to-end run |
+| `outputs/12_export/published/` | `export-data` | The published, pseudonymised dataset Domains 2 to 4 read in an end-to-end run, with `schema.json` ([Published Dataset](Pipeline/Published-Dataset.md)) |
 | `outputs/00_pipeline/` | `pipeline-harness` | The gate's records of every step, approvals and the log ([Stage Gate](Pipeline/Stage-Gate.md#what-the-gate-writes)) |
 | `*.smt2`, `*z3_report.json` | the Z3-checked skills | The formalisation and its result. See [Formal Checks](Data-Management/Formal-Checks.md) |
 

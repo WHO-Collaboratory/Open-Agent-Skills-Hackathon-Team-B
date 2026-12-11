@@ -1,0 +1,52 @@
+# roles.yaml: what a column MEANS, independent of what it is called in a given scenario.
+#
+# The mapping configs (data-mapping-configs, approved by a person at the `mapping` checkpoint)
+# give every column one `semantic_role` from this list, and person-link columns a `links_to`.
+# fair-package, export-data's publisher (schema.json), the gate and the Domain 2-4 adapters
+# find "the onset date" or "the link from contacts to cases" through these roles, never
+# through a scenario's column names. A column that fits none is `other`, said explicitly.
+# Changing this list is a team decision.
+version: "1.0"
+roles:
+  # identity and linkage
+  record_id:            {type: identifier, desc: "identifies one record (alert, case, participant) within its table"}
+  person_name:          {type: identifier, desc: "a person's name; published only as a pseudonymous token"}
+  person_link:          {type: identifier, desc: "refers to a person in another table (give links_to); published as a token"}
+  # case classification and events
+  classification:       {type: categorical, desc: "case status (confirmed, suspected, not a case, ...)"}
+  onset_date:           {type: date, desc: "date of symptom onset"}
+  report_date:          {type: date, desc: "date the record was reported or notified"}
+  test_date:            {type: date, desc: "date of the diagnostic test"}
+  test_result:          {type: categorical, desc: "result of a test (positive, negative, ...)"}
+  admission_date:       {type: date, desc: "date of hospital admission"}
+  facility:             {type: categorical, desc: "health facility or hospital"}
+  outcome:              {type: categorical, desc: "clinical outcome (recovered, died, ...)"}
+  outcome_date:         {type: date, desc: "date of the outcome"}
+  exposure_start:       {type: date, desc: "first day of exposure (contact) window"}
+  exposure_end:         {type: date, desc: "last day of exposure (contact) window"}
+  sample_date:          {type: date, desc: "date a sample was taken"}
+  # person attributes (quasi-identifiers: kept, aggregated in reports)
+  sex:                  {type: categorical, desc: "sex"}
+  age:                  {type: number, desc: "age in years"}
+  age_group:            {type: categorical, desc: "age band"}
+  # interventions
+  vaccination_status:   {type: categorical, desc: "vaccinated or not"}
+  vaccination_date:     {type: date, desc: "date of vaccination"}
+  # place
+  area_l1:              {type: categorical, desc: "higher administrative area (region, health zone, district)"}
+  area_l2:              {type: categorical, desc: "lower administrative area (ward, sub-district)"}
+  area_origin:          {type: categorical, desc: "origin area in a flow or mobility table"}
+  area_destination:     {type: categorical, desc: "destination area in a flow or mobility table"}
+  longitude:            {type: number, desc: "longitude of a place (not of a person)"}
+  latitude:             {type: number, desc: "latitude of a place (not of a person)"}
+  # aggregate tables
+  date:                 {type: date, desc: "the date an aggregate row refers to"}
+  count:                {type: number, desc: "a count (alerts, doses, beds, population, ...)"}
+  share:                {type: number, desc: "a proportion between 0 and 1"}
+  status:               {type: categorical, desc: "a follow-up or process status"}
+  flag:                 {type: boolean, desc: "a yes/no attribute"}
+  # metadata
+  table_name:           {type: categorical, desc: "names a table (data dictionary)"}
+  column_name:          {type: categorical, desc: "names a column (data dictionary)"}
+  description:          {type: text, desc: "free description (data dictionary)"}
+  other:                {type: any, desc: "none of the above, said explicitly"}

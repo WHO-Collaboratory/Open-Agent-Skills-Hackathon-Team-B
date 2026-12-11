@@ -3,7 +3,8 @@
 
   python check.py <set> [--project .] [--out outputs/00_pipeline/semantic]
 
-<set>: dictionary (stage mapping) · aims (stage aims) · run (provenance of the run so far) ·
+<set>: dictionary (stage mapping) · aims (stage aims) · published (stage export: schema.json) ·
+run (provenance of the run so far) ·
 crate (stage package: the RO-Crate plus the run's provenance). Steps:
   1. knowledge graph (kg.py), built from upstream files, never by the stage under check;
   2. OWL 2 RL closure (owlrl) with ontology/tb.ttl;
@@ -48,6 +49,7 @@ SETS = {
     "dictionary": (["dictionary.ttl"], kg.dictionary_graph),
     "aims": (["aims.ttl"], kg.aims_graph),
     "run": (["run.ttl"], kg.run_graph),
+    "published": (["published.ttl"], kg.published_graph),
     "crate": (["run.ttl", "crate.ttl"], kg.crate_graph),
 }
 

@@ -44,20 +44,25 @@ RO-Crate. This skill holds no analysis: each stage is done by following its own 
 1. **Agree the run** with the user in one exchange: which stages, which skills where a stage
    has several, the settings Domain 1 needs, and the analysis input:
    - `analysis_input: export` (default for an end-to-end run): Domains 2-4 read
-     `outputs/12_export/`, the dataset Domain 1 published and gated;
-   - `analysis_input: processed` (the hackathon's standalone mode): they read
-     `data-scenario-B/processed/`, as the briefing allows.
-   Record it with `H set analysis_input=export` after `init`.
+     `outputs/12_export/published/`, the dataset Domain 1 published and gated, with its
+     `schema.json` saying what each column means;
+   - `analysis_input: processed` (a scenario's standalone mode, where the organisers supply a
+     processed version): they read the run's `processed_dir`.
+   Record it with `H set analysis_input=export` after `init`. For a new scenario, `init` also
+   needs the input folders: `--set raw_dir=... --set processed_dir=... --set briefing=...`.
 2. **Domain 1**: follow `../data-management-pipeline/SKILL.md` from its step 0. It starts the
    run (`H init`), gates every step and stops at its checkpoints for a person. Continue only
    when `H status` shows `export` passed (or the user chose `processed`).
 3. **Each later stage, in the order of the table**:
-   1. `H paths <stage> --skill <skill> --mkdir`. Use `write_to` as the skill's output folder,
-      **overriding any default the skill names** (several skills still default to flat files
-      in `outputs/`, which would overwrite each other: `nowcasting`, `forecasting`, `rt-estimation` and
-      `intervention-effectiveness` each must write `outputs/modeling_assumptions.csv`). Give
-      it the input folder from step 1, and the upstream folders `paths` lists.
-   2. Follow the stage's skill as written.
+   1. `H paths <stage> --skill <skill> --mkdir`. Use `write_to` as the skill's output folder
+      (`--output-dir`, `--out-dir` or the skill's equivalent), **overriding the skill's own
+      default** (the folders the skills name by default are outside the layout).
+      Give it the input from step 1 and the upstream folders `paths` lists. Point a skill at the
+      published folder or one of its files; find columns through `schema.json` roles. For
+      `rt-estimation`, first run its `scripts/prepare_rt_inputs.py`.
+   2. Follow the stage's skill as written. Do not de-duplicate the published data again:
+      Domain 1 did that once. Then record what the skill read:
+      `H inputs <stage> --skill <skill> --dataset <file it read> --records <table>=<rows loaded>`.
    3. `H gate <stage> --skill <skill>`. Exit 0: next. Exit 2 (`reports`): a person reviews the
       report and approves in their own terminal; wait. Exit 1: fix by following the skill
       again, at most three times, then stop and report. Exit 3: stop.

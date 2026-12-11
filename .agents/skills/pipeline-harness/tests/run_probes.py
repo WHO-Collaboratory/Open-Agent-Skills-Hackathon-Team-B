@@ -10,6 +10,7 @@ check or obligation. Needs the scenario data in data-scenario-B/raw/.
 """
 import argparse
 import csv
+import glob
 import json
 import os
 import shutil
@@ -58,7 +59,36 @@ def ref_extract(proj):
     sh(proj, os.path.join(HERE, "fixtures", "ref_extract.py"), "data-scenario-B/raw", "outputs/02_extract")
 
 
-def mapping_fixture(proj):
+# roles of the scenario's columns, as a person would confirm them at the mapping checkpoint
+ROLES = {
+    "id": ("record_id", "identifier", True), "case_name": ("person_name", "identifier", True),
+    "participant_id": ("record_id", "identifier", True), "to": ("person_name", "identifier", True),
+    "from": ("person_link", "identifier", True), "named_by": ("person_link", "identifier", True),
+    "contact_name": ("person_link", "identifier", True),
+    "case_type": ("classification", "categorical", False), "sex": ("sex", "categorical", False),
+    "contact_sex": ("sex", "categorical", False), "age": ("age", "integer", False), "contact_age": ("age", "integer", False),
+    "health_zone": ("area_l1", "categorical", False), "ward": ("area_l2", "categorical", False),
+    "date_onset": ("onset_date", "date", False), "date_reporting": ("report_date", "date", False),
+    "date_test": ("test_date", "date", False), "date_admission": ("admission_date", "date", False),
+    "hospital": ("facility", "categorical", False), "outcome": ("outcome", "categorical", False),
+    "date_outcome": ("outcome_date", "date", False), "date_first_contact": ("exposure_start", "date", False),
+    "date_last_contact": ("exposure_end", "date", False), "vaccination_status": ("vaccination_status", "categorical", False),
+    "date_vaccination": ("vaccination_date", "date", False), "was_case": ("flag", "boolean", False),
+    "status": ("status", "categorical", False), "date": ("date", "date", False), "doses": ("count", "integer", False),
+    "date_sampled": ("sample_date", "date", False), "result": ("test_result", "categorical", False),
+    "alerts": ("count", "integer", False), "investigated": ("count", "integer", False), "validated": ("count", "integer", False),
+    "type": ("other", "categorical", False), "beds": ("count", "integer", False), "longitude": ("longitude", "float", False),
+    "latitude": ("latitude", "float", False), "age_group": ("age_group", "categorical", False),
+    "population": ("count", "integer", False), "origin": ("area_origin", "categorical", False),
+    "destination": ("area_destination", "categorical", False), "share_of_contacts": ("share", "float", False),
+    "sheet": ("table_name", "categorical", False), "column": ("column_name", "categorical", False),
+    "description": ("description", "string", False),
+}
+LINKS = {("contacts", "from"): "linelist.case_name", ("serosurvey", "named_by"): "linelist.case_name",
+         ("serosurvey", "contact_name"): "contacts.to"}
+
+
+def mapping_fixture(proj, roles=True):
     """One confirmed mapping config per extracted CSV (what data-mapping-configs hands over)."""
     out = os.path.join(proj, "outputs", "03_mapping")
     os.makedirs(out, exist_ok=True)
@@ -67,23 +97,85 @@ def mapping_fixture(proj):
         for f in os.listdir(os.path.join(ext, wb)):
             if not f.endswith(".csv") or f.startswith("_"):
                 continue
+            t = f[:-4]
             with open(os.path.join(ext, wb, f), encoding="utf-8") as fh:
                 header = next(csv.reader(fh))
-            cat = {"case_type", "sex", "outcome", "vaccination_status", "status", "result", "type", "contact_sex",
-                   "health_zone", "ward", "hospital", "age_group", "origin", "destination"}
-            cfg = {"schema_version": "1.0", "dataset_name": f[:-4], "source_file": f"outputs/02_extract/{wb}/{f}",
-                   "dataset_role": "metadata" if f == "data_dictionary.csv" else "transactional",
+            cols = []
+            for h in header:
+                role, typ, pii = ROLES.get(h, ("other", "string", False))
+                col = {"source_column": h, "target_column": h, "inferred_type": typ, "nullable": True,
+                       "contains_pii": pii, "status": "confirmed", "confidence": "high",
+                       "reference_dataset": ("areas.ward" if role.startswith("area") or role == "facility"
+                                             else ("code_list." + h if typ == "categorical" else None))}
+                if roles:
+                    col["semantic_role"] = role
+                    if (t, h) in LINKS:
+                        col["links_to"] = LINKS[(t, h)]
+                cols.append(col)
+            cfg = {"schema_version": "1.1", "dataset_name": t, "source_file": f"outputs/02_extract/{wb}/{f}",
+                   "dataset_role": "metadata" if t == "data_dictionary" else
+                                   ("transactional" if t in ("linelist", "contacts", "serosurvey") else "reference"),
                    "naming_convention": "lowercase_snake_case",
                    "created_at": "2026-12-11T00:00:00Z", "updated_at": "2026-12-11T00:00:00Z",
-                   "columns": [{"source_column": h, "target_column": h.lower().replace(" ", "_") or f"col{i}",
-                                "inferred_type": "categorical" if h in cat else "string", "nullable": True,
-                                "contains_pii": h in ("case_name", "id", "from", "to", "contact_name", "named_by", "participant_id"),
-                                "status": "confirmed", "confidence": "high",
-                                "reference_dataset": ("areas.ward" if h in ("ward", "health_zone", "origin", "destination", "hospital")
-                                                      else ("code_list." + h if h in cat else None))}
-                               for i, h in enumerate(header)],
-                   "reference_datasets": [], "decisions": []}
-            json.dump(cfg, open(os.path.join(out, f[:-4] + ".json"), "w"), indent=1)
+                   "columns": cols, "reference_datasets": [], "decisions": []}
+            json.dump(cfg, open(os.path.join(out, t + ".json"), "w"), indent=1)
+
+
+def dedup_fixture(proj):
+    """08_dedup as deduplicate-records hands it over: one table per sheet, exact duplicate ids removed."""
+    out = os.path.join(proj, "outputs", "08_dedup")
+    os.makedirs(out, exist_ok=True)
+    ext = os.path.join(proj, "outputs", "02_extract", "outbreak_data_2026-04-29")
+    for f in os.listdir(ext):
+        if not f.endswith(".csv") or f.startswith("_") or f == "data_dictionary.csv":
+            continue
+        t = f[:-4]
+        rows = list(csv.reader(open(os.path.join(ext, f), encoding="utf-8")))
+        h, body = rows[0], rows[1:]
+        kept, removed, seen = [], [], set()
+        idc = h.index("id") if "id" in h else None
+        for i, r in enumerate(body, start=1):
+            key = r[idc] if idc is not None and r[idc] else None
+            if key is not None and key in seen:
+                removed.append([f"r{i}"])
+                continue
+            if key is not None:
+                seen.add(key)
+            kept.append([f"r{i}"] + r)
+        write_csv(os.path.join(out, f"{t}_deduplicated.csv"), ["row_id"] + h, kept)
+        write_csv(os.path.join(out, f"{t}_duplicates_removed.csv"), ["row_id"], removed)
+    open(os.path.join(out, "deduplication_report.md"), "w").write("# Deduplication (test fixture)\n")
+
+
+def test_key(tmp):
+    import base64, secrets
+    p = os.path.join(tmp, "pii-test.key")
+    if not os.path.exists(p):
+        open(p, "w").write(base64.b64encode(secrets.token_bytes(32)).decode() + "\n")
+    return p
+
+
+def pass_stage(proj, sid):
+    """Record a stage as passed (and approved, for checkpoints) exactly as the gate and approve.py
+    would, so a probe can gate a later stage without re-running every earlier one. Tests only."""
+    sys.path.insert(0, os.path.join(proj, ".agents/skills/pipeline-harness/scripts"))
+    import importlib
+    import pipeline_lib as PL
+    importlib.reload(PL)
+    P = PL.Project(proj)
+    folder = P.stage_dir(sid)
+    os.makedirs(folder, exist_ok=True)
+    if not PL.files_under(folder):
+        open(os.path.join(folder, "placeholder.md"), "w").write("test fixture\n")
+    files, digest = PL.digest_folder(folder, proj)
+    rec = {"stage": sid, "status": "approved" if P.stage(sid).get("checkpoint") else "passed", "time": PL.now(),
+           "outputs": files, "outputs_digest": digest, "nonce": "test"}
+    os.makedirs(os.path.join(P.pipe, "stages"), exist_ok=True)
+    json.dump(rec, open(P.record_path(sid), "w"))
+    if P.stage(sid).get("checkpoint"):
+        os.makedirs(os.path.join(P.pipe, "approvals"), exist_ok=True)
+        json.dump({"stage": sid, "by": "Test Person", "outputs_digest": digest},
+                  open(os.path.join(P.pipe, "approvals", f"{sid}.json"), "w"))
 
 
 def a_name(proj):
@@ -274,7 +366,7 @@ def p_layout_backward_read(proj):
         if s["id"] == "extract":
             s["reads"].append("export")
         if s["id"] == "nowcast":
-            s["reads"].append("raw_workbook")
+            s["reads"].append("raw_data")
     alt = os.path.join(proj, "layout_mutant.yaml")
     yaml.safe_dump(lay, open(alt, "w"))
     return harness(proj, "layout", env={"PIPELINE_LAYOUT": alt})
@@ -352,6 +444,123 @@ def p_multi_skill_one_fails(proj):
     return (1 if rec["status"] == "failed" else 0), json.dumps(rec.get("skills", {}))
 
 
+def _publish_ready(proj):
+    """Extraction and mapping gated (mapping approved), dedup gated from the fixture, the
+    other Domain 1 stages recorded as passed, PII skipped: what step 12 finds in a real run."""
+    harness(proj, "gate", "extract")
+    mapping_fixture(proj)
+    harness(proj, "gate", "mapping")
+    approve_as_test(proj, "mapping")
+    dedup_fixture(proj)
+    for sid in ("aims", "quality", "date_flags", "clean_dates", "clean_data"):
+        pass_stage(proj, sid)
+    rc, out = harness(proj, "gate", "dedup")
+    assert rc == 0, out
+    harness(proj, "skip", "pii", "--reason", "probe: the publisher tokenises from 08_dedup")
+    pass_stage(proj, "validation")
+    rc, out = sh(proj, ".agents/skills/export-data/scripts/publish_dataset.py", "--key-file", test_key(os.path.dirname(proj)),
+                 "--extract-date", "2026-04-29")
+    assert rc == 0, out
+
+
+def _edit_published(proj, table, fn):
+    p = os.path.join(proj, f"outputs/12_export/published/{table}.csv")
+    rows = list(csv.reader(open(p, encoding="utf-8")))
+    rows = fn(rows)
+    write_csv(p, rows[0], rows[1:])
+    for x in glob.glob(os.path.join(proj, "outputs/12_export/published/*.xlsx")):
+        os.remove(x)  # keep the workbook check out of these probes
+
+
+def p_publish_end_to_end(proj):
+    _publish_ready(proj)
+    return harness(proj, "gate", "export")
+
+
+def p_publish_pipeline_column(proj):
+    _publish_ready(proj)
+    def f(rows):
+        rows[0] = [c + "__clean" if c == "date_onset" else c for c in rows[0]]
+        return rows
+    _edit_published(proj, "linelist", f)
+    return harness(proj, "gate", "export")
+
+
+def p_publish_name_left_in(proj):
+    _publish_ready(proj)
+    name = a_name(proj)
+    def f(rows):
+        j = rows[0].index("case_name")
+        rows[1][j] = name
+        return rows
+    _edit_published(proj, "linelist", f)
+    return harness(proj, "gate", "export")
+
+
+def p_publish_link_broken(proj):
+    _publish_ready(proj)
+    import secrets
+    def f(rows):
+        j = rows[0].index("from")
+        for r in rows[1:]:
+            if r[j]:
+                r[j] = "PER-" + secrets.token_hex(6)
+        return rows
+    _edit_published(proj, "contacts", f)
+    return harness(proj, "gate", "export")
+
+
+def p_publish_rows_dropped(proj):
+    _publish_ready(proj)
+    _edit_published(proj, "linelist", lambda rows: rows[:-10])
+    return harness(proj, "gate", "export")
+
+
+def p_mapping_without_roles(proj):
+    harness(proj, "gate", "extract")
+    mapping_fixture(proj, roles=False)
+    return harness(proj, "gate", "mapping")
+
+
+def p_one_denominator(proj):
+    _publish_ready(proj)
+    harness(proj, "gate", "export")
+    harness(proj, "set", "analysis_input=export")
+    write_csv(os.path.join(proj, "outputs/20_descriptive/B2_epi_case-counts/case_counts.csv"), ["ward", "cases"], [["W1", "3"]])
+    n = sum(1 for _ in open(os.path.join(proj, "outputs/12_export/published/linelist.csv"))) - 1
+    harness(proj, "inputs", "descriptive", "--skill", "B2_epi_case-counts", "--dataset",
+            "outputs/12_export/published/linelist.csv", "--records", f"linelist={n - 7}")
+    return harness(proj, "gate", "descriptive", "--skill", "B2_epi_case-counts")
+
+
+def p_record_level_ages_in_report(proj):
+    d = os.path.join(proj, "outputs/40_reports")
+    os.makedirs(d)
+    ages = ",".join(str(20 + i % 50) for i in range(40))
+    open(os.path.join(d, "dashboard.html"), "w").write(f'<script>const D={{"wards":[{{"ward":"W1","ages":[{ages}]}}]}}</script>')
+    return harness(proj, "gate", "reports")
+
+
+def p_other_scenario(proj):
+    """A different scenario: CSV files with other names and columns, in another folder."""
+    raw = os.path.join(proj, "scenario-X", "raw")
+    os.makedirs(raw)
+    write_csv(os.path.join(raw, "cases.csv"), ["pid", "full_name", "district", "onset"],
+              [[f"P{1000 + i}", f"Anna Testperson{i}", "North", "2026-01-0" + str(1 + i % 9)] for i in range(30)])
+    write_csv(os.path.join(raw, "clinics.csv"), ["clinic", "district", "beds"], [["C1", "North", "20"]])
+    shutil.rmtree(os.path.join(proj, "outputs"))
+    rc, out = harness(proj, "init", "--set", "raw_dir=scenario-X/raw", "--set", "processed_dir=scenario-X/processed",
+                      "--set", "briefing=scenario-X/raw/cases.csv")
+    if rc != 0:
+        return rc, out
+    rc, out = harness(proj, "layout")
+    if rc != 0:
+        return rc, out
+    write_csv(os.path.join(proj, "outputs/20_descriptive/B2_epi_case-counts/counts.csv"), ["district", "cases", "first"],
+              [["North", "30", "Anna Testperson3"]])
+    return harness(proj, "gate", "descriptive", "--skill", "B2_epi_case-counts")
+
+
 PROBES = [
     # id, function, expected exit, text that must appear
     ("extract_pass", p_extract_pass, 0, "PASSED"),
@@ -380,6 +589,15 @@ PROBES = [
     ("semantic_categorical_without_domain", p_semantic_categorical_without_domain, 1, "categorical_has_domain"),
     ("package_end_to_end", p_package_end_to_end, 0, "differ"),
     ("package_row_level_leak", p_package_row_level_leak, 1, "row_level_policy_respected"),
+    ("publish_end_to_end", p_publish_end_to_end, 0, "PASSED"),
+    ("publish_pipeline_column", p_publish_pipeline_column, 1, "plain_columns_only"),
+    ("publish_name_left_in", p_publish_name_left_in, 1, "identifiers_pseudonymised"),
+    ("publish_link_broken", p_publish_link_broken, 1, "links_preserved"),
+    ("publish_rows_dropped", p_publish_rows_dropped, 1, "content_equals_sources"),
+    ("mapping_without_roles", p_mapping_without_roles, 1, "without a semantic_role"),
+    ("one_denominator", p_one_denominator, 1, "one_denominator"),
+    ("record_level_ages_in_report", p_record_level_ages_in_report, 1, "no_record_level_arrays"),
+    ("other_scenario", p_other_scenario, 1, "no_identifying_values"),
     ("multi_skill_one_fails", p_multi_skill_one_fails, 1, '"transmission-modelling": {"status": "failed"'),
 ]
 

@@ -6,10 +6,9 @@ from validators import sheet_key
 
 
 def validate(ctx):
-    wbs = ctx.raw_workbooks()
     bad = 0
-    for wb in wbs:
-        for sheet, (header, rows) in ctx.workbook(wb).items():
+    if True:
+        for sheet, (header, rows) in ctx.raw_tables().items():
             p = os.path.join(ctx.dir, f"date_flags_{sheet}.csv")
             if not os.path.exists(p):
                 continue  # a sheet without dates has no flag table; coverage is check_date_flags' rule

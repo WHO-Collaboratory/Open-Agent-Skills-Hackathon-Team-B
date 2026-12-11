@@ -31,6 +31,39 @@ the format only, never the content.
   - An output folder.
   - Companion files that belong with the data, such as boundary files (`*.geojson`).
 
+## In the pipeline: publish the one dataset Domains 2 to 4 read
+
+In a pipeline run (`outputs/00_pipeline/` exists), step 12 first **publishes** the dataset,
+then exports any extra formats the user chose:
+
+```bash
+python .agents/skills/export-data/scripts/publish_dataset.py [--key-file <pii-redaction key>] [--extract-date YYYY-MM-DD]
+```
+
+It writes `outputs/12_export/published/`: one CSV per table, a workbook with the same tables,
+`schema.json`, `_data_dictionary.csv`, `_record_map_<table>.csv` and `publish_manifest.json`.
+What it publishes comes from the mapping configs approved at the `mapping` checkpoint, not from
+any scenario-specific file: the configs' `target_column` names, their `semantic_role` (from
+`../pipeline-harness/references/roles.yaml`) and their `links_to`. So it works on any scenario.
+
+- Sources, per table: `09_pii`, else `08_dedup`, else `07_clean_data` (reference and metadata
+  tables may come from `02_extract`). Per column: `<name>__clean` if present, else `<name>`.
+- Columns marked `contains_pii` hold pseudonymous tokens computed as `pii-redaction` does (its
+  specification, section 5), so a declared link (a contact's `from` → the line list's name)
+  still joins. A column the cleaning stripped is recovered from the extracted table and
+  tokenised. That needs `pii-redaction`'s key; it is never created here.
+- No pipeline column (`__clean`, `__raw`, `row_id`, `record_uid`, `source_excel_rows`) is
+  published. The map from each published row back to the pipeline's record and the raw rows
+  is in `_record_map_<table>.csv`.
+- A table or column with no source, or a column without a role, is an error. Nothing is filled
+  in.
+
+Then `harness.py gate export` checks it against the mapping configs and the sources: tables,
+names, roles, record ids unique, every value equal to its source, identifiers pseudonymised
+consistently, every declared link joining at least as well as before, and the workbook equal to
+the CSVs. A reference layout (for example an organisers' processed workbook) is checked only if
+the run names one: `harness.py set reference_schema=<file>`.
+
 ## Tools and resources
 
 - Use the programming language already chosen in this conversation or

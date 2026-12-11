@@ -21,9 +21,9 @@ tbs:stage_outputs_verified a sh:NodeShape ;
 
 tbs:lineage_reaches_raw_data a sh:NodeShape ;
     sh:targetClass tb:PublishedOutput ;
-    sh:description "Every published output depends, through the stages that made it, on the raw workbook." ;
-    sh:property [ sh:path ( prov:wasGeneratedBy tb:dependsOn ) ; sh:qualifiedValueShape [ sh:class tb:InputFile ; sh:property [ sh:path schema:additionalType ; sh:hasValue "raw_workbook" ] ] ;
-                  sh:qualifiedMinCount 1 ; sh:message "published output whose lineage does not reach the raw workbook" ] ;
+    sh:description "Every published output depends, through the stages that made it, on the raw data." ;
+    sh:property [ sh:path ( prov:wasGeneratedBy tb:dependsOn ) ; sh:qualifiedValueShape [ sh:class tb:InputFile ; sh:property [ sh:path schema:additionalType ; sh:hasValue "raw_data" ] ] ;
+                  sh:qualifiedMinCount 1 ; sh:message "published output whose lineage does not reach the raw data" ] ;
     tb:vacuousAllowed "a run that has not reached the export stage publishes nothing" .
 
 tbs:checkpoints_approved a sh:NodeShape ;
